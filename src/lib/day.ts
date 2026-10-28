@@ -20,5 +20,10 @@ export const addDays = (day: string, n: number) => new Date(toUtc(day) + n * DAY
 /** a − b, em dias. */
 export const diffDays = (a: string, b: string) => Math.round((toUtc(a) - toUtc(b)) / DAY_MS)
 
+const short = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/** '2026-10-28' → '28 de out' (como no canvas). */
+export const formatDay = (day: string) => short.format(toUtc(day)).replace('.', '')
+
 /** Segunda-feira da semana do dia (semana de segunda a domingo). */
 export const weekStart = (day: string) => addDays(day, -((new Date(toUtc(day)).getUTCDay() + 6) % 7))

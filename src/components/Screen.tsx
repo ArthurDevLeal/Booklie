@@ -1,14 +1,12 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useBack } from '../lib/useBack'
 import { IconButton } from './IconButton'
 
 type Props = { title: string; back?: boolean; children?: ReactNode }
 
 export function Screen({ title, back, children }: Props) {
-  const navigate = useNavigate()
-  // aberto direto pela URL não tem para onde voltar: cai na tela Hoje
-  const goBack = () => ((history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/'))
+  const goBack = useBack()
 
   return (
     <main className="px-5 pt-[calc(env(safe-area-inset-top)+12px)]">

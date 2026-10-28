@@ -80,14 +80,26 @@ db.version(1).stores({
 })
 
 /** Única porta de escrita da UI: grava a linha e o outbox juntos, e dispara o sync. */
-export async function save<T extends SyncedTable>(table: T, row: Rows[T]): Promise<Rows[T]> {
-  const saved = { ...row, updated_at: new Date().toISOString() }
-  await db.transaction('rw', db.table(table), db.outbox, async () => {
-    await db.table(table).put(saved)
-    await db.outbox.add({ table, id: saved.id })
+export async function save<T extends SyncedTable>(table: T, row: Omit<Rows[T], 'updated_at'>): Promise<Rows[T]> {
+  const [saved] = await saveMany([[table, row] as Entry])
+  return saved as Rows[T]
+}
+
+type Entry = { [T in SyncedTable]: [T, Omit<Rows[T], 'updated_at'>] }[SyncedTable]
+
+/** Várias linhas numa transação só: ou entram todas ou nenhuma (ex.: livro + leitura). */
+export async function saveMany(entries: Entry[]) {
+  const updated_at = new Date().toISOString()
+  const saved = entries.map(([table, row]) => [table, { ...row, updated_at }] as const)
+  const tables = [...new Set(entries.map(([table]) => db.table(table)))]
+  await db.transaction('rw', [...tables, db.outbox], async () => {
+    for (const [table, row] of saved) {
+      await db.table(table).put(row)
+      await db.outbox.add({ table, id: row.id })
+    }
   })
   void sync()
-  return saved
+  return saved.map(([, row]) => row)
 }
 
 /** Apagar = soft delete, que também sincroniza. */

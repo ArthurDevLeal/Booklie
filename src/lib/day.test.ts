@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, diffDays, today, weekStart } from './day'
+import { addDays, diffDays, formatDay, today, weekStart } from './day'
 
 describe('day', () => {
   it('hoje depende do fuso: 01:30 UTC ainda é ontem em São Paulo', () => {
@@ -16,6 +16,11 @@ describe('day', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
     expect(diffDays('2026-11-06', '2026-10-28')).toBe(9)
+  })
+
+  it('formata o dia como no canvas', () => {
+    expect(formatDay('2026-10-28')).toBe('28 de out')
+    expect(formatDay('2026-05-01')).toBe('1 de mai')
   })
 
   it('a semana começa na segunda', () => {

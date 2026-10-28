@@ -93,6 +93,15 @@ export function startAutoSync() {
   })
 }
 
+/** Dono das linhas novas. Vem do perfil local (profiles.id = user_id): offline, a sessão pode estar expirada. */
+export async function currentUserId() {
+  const profile = await db.profiles.toCollection().first()
+  if (profile) return profile.id
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) throw new Error('sem sessão')
+  return data.session.user.id
+}
+
 /** Apaga os dados locais antes de sair, para a próxima conta não ver nada da anterior. */
 export async function signOut() {
   if ((await db.outbox.count()) > 0 && !confirm('Há mudanças não enviadas. Sair mesmo assim?')) return
