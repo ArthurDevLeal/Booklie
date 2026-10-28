@@ -3,6 +3,9 @@
 **Regra:** `01` é a referência principal de layout. As outras (`02`–`06`) servem só para mostrar o padrão visual Apple que queremos seguir (respiro, tipografia, vidro). Não copiar o layout delas.
 
 ## Direção geral
+
+> Superado em 28/10/2026: cores e tema agora vêm do canvas e de `docs/DESIGN.md` (rosa pastel `#F7C6D3` e rosa antigo `#B94A6C`, só tema claro). As linhas de cor e de tema abaixo ficam só como histórico.
+
 - Estilo de app nativo iOS: limpo, informação no lugar certo, nada com "cara de IA", simples de entender mas completo.
 - **Cor de destaque: rosa.** `#FF2D55` (claro) / `#FF375F` (escuro), definido como variável CSS e consumido pelo Tailwind para ser fácil de trocar.
 - **Liquid Glass imitado em CSS** (`backdrop-filter` blur + saturate, fundo translúcido, borda com reflexo de luz). Usar na tab bar, nos painéis que sobem de baixo (bottom sheets), nos botões sobre imagens, no header ao rolar e nos chips. Nunca usar em cima de blocos de texto.

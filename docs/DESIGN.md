@@ -12,7 +12,7 @@ Referências em `docs/design/references/` (leia o README de lá). **Layout: refe
 
 ## 2. Tokens (`src/styles/tokens.css`)
 
-Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar o rosa ou o tema é mudar um valor só. **Tema claro é o principal** (decisão revista em 28/10/2026; substitui o "escuro primeiro").
+Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar o rosa ou o tema é mudar um valor só. **O app só tem o tema claro do canvas**, mesmo com o celular em modo escuro (decidido em 28/10/2026). O tema escuro só entra no código depois de desenhado e aprovado no canvas.
 
 ```css
 :root {                       /* claro: biblioteca aconchegante */
@@ -32,26 +32,7 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --glass-border:rgb(255 255 255 / 0.9);
   --glass-shine: #FFFFFF;
   --shadow-tint: rgb(90 50 60 / 0.12);   /* sombras puxadas pro vinho, nunca cinza */
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {                     /* escuro: café com abajur (provisório, desenhar depois) */
-    --bg:          #1C1513;
-    --surface:     #271E1B;
-    --surface-2:   #33282C;
-    --text:        #F5ECE6;
-    --text-2:      #BFAEA6;
-    --text-body:   #DDCFC8;
-    --separator:   rgb(255 255 255 / 0.08);
-    --rose:        #F7C6D3;
-    --rose-ink:    #F2A9BE;
-    --rose-ink-strong: #7A2742;
-    --glass-bg:    rgb(39 30 27 / 0.6);
-    --glass-border:rgb(255 255 255 / 0.12);
-    --glass-shine: rgb(255 255 255 / 0.18);
-    --shadow-tint: rgb(0 0 0 / 0.35);
-    color-scheme: dark;
-  }
+  color-scheme: light;        /* + <meta name="color-scheme" content="light"> no index.html */
 }
 @theme {
   --color-*: initial;                 /* só as cores do BookLie; some a paleta padrão */
@@ -162,12 +143,12 @@ Espaçamento: grade de 4 px. Margem lateral das telas: 20 px.
 
 ## 9. Para o Claude Design
 
-**Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. as 13 telas estão no tema claro aconchegante (v2, aprovado em 28/10/2026). O tema escuro café ainda não foi desenhado. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
+**Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. as telas estão no tema claro aconchegante (v2, aprovado em 28/10/2026), que é a fonte da verdade das cores. Não há tema escuro. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
 
 **Tela Hoje v2:** carrossel de "livro do momento" (capa desfocada de fundo + anel de % que preenche ao abrir), semana em foguinhos (seg–dom), card da Amelie com a meta do dia, "Próximos da fila".
 
 
-Telas a desenhar, em ordem, no tema escuro e depois no claro:
+Ordem em que as telas foram desenhadas (todas já existem no canvas, no tema claro):
 1. Detalhe do livro (com hero desfocado)
 2. Hoje
 3. Estante (lista, aba Lendo) + Estante (prateleira)

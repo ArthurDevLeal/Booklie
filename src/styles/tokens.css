@@ -17,26 +17,8 @@
   --glass-border:rgb(255 255 255 / 0.9);
   --glass-shine: #FFFFFF;
   --shadow-tint: rgb(90 50 60 / 0.12);
+  /* só o tema claro do canvas; o escuro entra quando for desenhado lá */
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {                     /* escuro: café com abajur (provisório) */
-    --bg:          #1C1513;
-    --surface:     #271E1B;
-    --surface-2:   #33282C;
-    --text:        #F5ECE6;
-    --text-2:      #BFAEA6;
-    --text-body:   #DDCFC8;
-    --separator:   rgb(255 255 255 / 0.08);
-    --rose:        #F7C6D3;
-    --rose-ink:    #F2A9BE;
-    --rose-ink-strong: #7A2742;
-    --glass-bg:    rgb(39 30 27 / 0.6);
-    --glass-border:rgb(255 255 255 / 0.12);
-    --glass-shine: rgb(255 255 255 / 0.18);
-    --shadow-tint: rgb(0 0 0 / 0.35);
-    color-scheme: dark;
-  }
 }
 
 @theme {
