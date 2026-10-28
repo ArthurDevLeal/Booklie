@@ -140,7 +140,7 @@ Requisitos do iOS (WebKit): iOS/iPadOS **16.4+**, app **adicionado à Tela de In
 
 | Nome | Onde |
 |---|---|
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Vercel + `.env.local` |
+| `VITE_PUBLIC_SUPABASE_URL`, `VITE_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | criadas pela integração Supabase da Vercel + `.env.local` |
 | `VITE_GOOGLE_BOOKS_KEY` | Vercel + `.env.local` (restrita por referrer) |
 | `VITE_VAPID_PUBLIC_KEY` | Vercel (v1.1) |
 | `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:`) | secrets da Edge Function (v1.1) |
