@@ -8,6 +8,7 @@ import { Button } from '../components/Button'
 import { CountUp } from '../components/CountUp'
 import { IconButton } from '../components/IconButton'
 import { Sheet } from '../components/Sheet'
+import { coverOf } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatLongDay, hourIn } from '../lib/day'
 import { db, type Profile, type ReadingLog } from '../lib/db'
@@ -73,7 +74,7 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
     <main className="relative overflow-x-clip">
       {/* topo: a capa do livro ativo ampliada e desfocada, com véu escuro */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[440px] overflow-hidden bg-accent transition-colors duration-500 motion-reduce:transition-none" style={current && { background: current.book.spine_color ?? colorFor(current.book.title) }}>
-        {current?.book.cover_url && <img key={current.book.id} src={current.book.cover_url} alt="" decoding="async" className="size-full scale-125 object-cover blur-[42px] saturate-115" />}
+        {current && coverOf(current.book) && <img key={current.book.id} src={coverOf(current.book)} alt="" decoding="async" className="size-full scale-125 object-cover blur-[42px] saturate-115" />}
         <div className="absolute inset-0 bg-linear-to-b from-ink/30 via-ink/18 to-ink/40" />
       </div>
 
@@ -158,7 +159,7 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
               {queue.slice(0, 3).map(({ book }) => (
                 <li key={book.id}>
                   <Link to={`/livro/${book.id}`} className="flex items-center gap-3.5 py-2.5">
-                    <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[52px]" />
+                    <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[52px]" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate font-display text-[17px] font-bold">{book.title}</span>
                       <span className="truncate text-sm text-ink-2">{book.authors.join(', ')}</span>
@@ -206,7 +207,7 @@ function ReadingCard({ item: { book, logs }, onLog }: { item: ShelfItem; onLog: 
   return (
     <article className="flex w-[calc(100%-36px)] shrink-0 snap-start gap-4">
       <Link to={`/livro/${book.id}`} aria-label={`Abrir ${book.title}`} className="shrink-0">
-        <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[122px] shadow-[0_16px_32px_var(--shadow-tint)]" />
+        <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[122px] shadow-[0_16px_32px_var(--shadow-tint)]" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
         <div>

@@ -1,4 +1,5 @@
 import { db, SYNCED_TABLES, type SyncedTable } from './db'
+import { uploadPhotos } from './photos'
 import { unsubscribePush } from './push'
 import { supabase } from './supabase'
 
@@ -27,6 +28,7 @@ export async function sync(): Promise<void> {
     if (!data.session) return
     // separados: uma linha que o servidor sempre recusa não pode impedir de receber as outras
     // shortcut: sem chip de erro ("Não consegui sincronizar") até a Fase 4
+    await uploadPhotos().catch((error) => console.warn('foto não subiu, tenta de novo depois', error))
     await push().catch((error) => console.warn('push falhou, tenta de novo depois', error))
     await pull().catch((error) => console.warn('pull falhou, tenta de novo depois', error))
   } finally {

@@ -6,6 +6,7 @@ import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Spine } from '../components/Spine'
 import { Stars } from '../components/Stars'
+import { coverOf } from '../lib/photos'
 import type { Reading } from '../lib/db'
 import { currentPage, percent } from '../lib/reading'
 import { byTime, lastLog, lastReadLabel, matches, shelfRows, useShelf, type ShelfItem } from '../lib/shelf'
@@ -141,7 +142,7 @@ export default function Shelf() {
             <li key={i.book.id}>
               <Link to={`/livro/${i.book.id}`} className="flex flex-col gap-1.5">
                 <span className="relative">
-                  <BookCover title={i.book.title} url={i.book.cover_url} color={i.book.spine_color} className="w-full" />
+                  <BookCover title={i.book.title} url={coverOf(i.book)} color={i.book.spine_color} className="w-full" />
                   {i.reading.reading_number >= 2 && (
                     <span className="absolute right-1.5 bottom-1.5 rounded-lg bg-rose px-1.5 text-[11px] font-bold text-rose-ink-strong">
                       {i.reading.reading_number}x
@@ -164,7 +165,7 @@ function ReadingRow({ item: { book, reading, logs }, today }: { item: ShelfItem;
   const abandoned = reading.status === 'abandoned'
   return (
     <Link to={`/livro/${book.id}`} className={`flex items-center gap-4 py-3.5 ${abandoned ? 'opacity-50' : ''}`}>
-      <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[72px]" />
+      <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[72px]" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-display text-[19px] leading-tight font-bold">{book.title}</span>
         <span className="truncate text-sm text-ink-2">{book.authors.join(', ')}</span>

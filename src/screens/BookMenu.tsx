@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
+import { PhotoButtons } from '../components/PhotoButtons'
 import { Sheet } from '../components/Sheet'
+import { addPhoto } from '../lib/photos'
 import { clip } from '../lib/text'
-import { abandonReading, deleteBook, rereadBook, resumeReading, save, type Book, type Reading } from '../lib/db'
+import { abandonReading, db, deleteBook, rereadBook, resumeReading, save, type Book, type PendingUpload, type Reading } from '../lib/db'
 
 type Props = { open: boolean; onClose: () => void; onRate: () => void; book: Book; reading: Reading; today: string }
 
@@ -69,14 +71,17 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
   const [publisher, setPublisher] = useState(book.publisher ?? '')
   const [year, setYear] = useState(book.published_year ? String(book.published_year) : '')
   const [synopsis, setSynopsis] = useState(book.synopsis ?? '')
+  const [taken, setTaken] = useState<PendingUpload['kind'][]>([])
 
   const pageCount = Number(pages)
   const validPages = Number.isInteger(pageCount) && pageCount >= 1 && pageCount <= 20000
   const valid = title.trim().length > 0 && validPages
 
   async function onSave() {
+    // relê: uma foto tirada aqui muda a cor da lombada e, depois do envio, o caminho da foto
+    const current = (await db.books.get(book.id)) ?? book
     await save('books', {
-      ...book,
+      ...current,
       title: clip(title.trim(), 300),
       authors: author.split(',').map((a) => a.trim()).filter(Boolean),
       page_count: pageCount,
@@ -90,6 +95,14 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
   return (
     <Sheet open onClose={onClose} title="Editar livro">
       <div className="flex flex-col gap-4">
+        {/* foto vale na hora (vai para a fila do sync); o Salvar é só para os campos */}
+        <PhotoButtons
+          taken={taken}
+          onPhoto={(kind, blob) => {
+            void addPhoto(book.id, kind, blob)
+            setTaken((t) => [...t, kind])
+          }}
+        />
         <Form.Group>
           <Form.Row label="Título">
             <Form.Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} />

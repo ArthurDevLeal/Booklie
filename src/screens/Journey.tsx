@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { IconButton } from '../components/IconButton'
 import { Stars } from '../components/Stars'
+import { coverOf } from '../lib/photos'
 import { db, type Book, type Reading } from '../lib/db'
 import { useBack } from '../lib/useBack'
 import { EmptyState } from '../components/Amelie'
@@ -73,7 +74,7 @@ export default function Journey() {
                     <span className="text-xs text-ink-2">{month.format(at(reading.finished_on)).replace('.', '')}</span>
                   </span>
                   <Link to={`/livro/${book.id}`} className="mb-3 flex gap-3 rounded-[20px] bg-surface p-3 shadow-[0_8px_24px_var(--shadow-tint)]">
-                    <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[52px]" />
+                    <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[52px]" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex items-center gap-1.5">
                         <span className="truncate font-display text-[17px] font-bold">{book.title}</span>

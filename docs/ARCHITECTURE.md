@@ -104,7 +104,7 @@ Tudo vira um `BookCandidate`: `{ source, sourceId, title, authors[], isbn13?, pa
 
 - A capa remota (`books.cover_url`) é usada direto no `<img>`. O service worker guarda as imagens com `CacheFirst` (cache `covers`, até 300 itens, 60 dias), para funcionar offline.
 - **Cor da lombada:** ao salvar o livro, desenhar a capa em um canvas 1×1 e ler a cor média. Se o canvas ficar "tainted" (imagem sem CORS) ou falhar, usar uma cor fixa escolhida por hash do título numa paleta de 8 tons. Salvar em `books.spine_color`.
-- **Fotos (v1.1):** `<input type="file" accept="image/*" capture="environment">`. Reduzir no cliente para no máximo 1200 px no maior lado, JPEG 0,8, via canvas. Guardar o Blob em `pending_uploads` do Dexie (funciona offline). O sync envia para `book-images/{user_id}/{book_id}/{cover|spine}.jpg` e grava o caminho em `books.cover_path`/`spine_path`. A foto dela tem prioridade sobre `cover_url`.
+- **Fotos (v1.1):** `<input type="file" accept="image/*" capture="environment">`. Reduzir no cliente para no máximo 1200 px no maior lado, JPEG 0,8, via canvas. Guardar o Blob em `pending_uploads` do Dexie (funciona offline). O sync envia para `book-images/{user_id}/{book_id}/{cover|spine}-{horário}.jpg` e grava o caminho em `books.cover_path`/`spine_path`. A foto dela tem prioridade sobre `cover_url`.
 
 ## 7. Autenticação
 

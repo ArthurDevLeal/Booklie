@@ -9,6 +9,7 @@ import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Segmented } from '../components/Segmented'
 import { Stars } from '../components/Stars'
+import { coverOf } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatDay } from '../lib/day'
 import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog } from '../lib/db'
@@ -79,7 +80,7 @@ export default function BookDetail() {
       {/* hero: a capa ampliada e desfocada, derretendo no fundo */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[400px] overflow-hidden" style={{ background: book.spine_color ?? colorFor(book.title) }}>
         {/* a cor da capa fica por baixo enquanto a imagem carrega (ou se ela não existir) */}
-        {book.cover_url && <img src={book.cover_url} alt="" decoding="async" className="size-full scale-130 object-cover blur-[40px] saturate-120" />}
+        {coverOf(book) && <img src={coverOf(book)} alt="" decoding="async" className="size-full scale-130 object-cover blur-[40px] saturate-120" />}
         {/* degradê do canvas: 0 → 25% (38%) → 85% (66%) → fundo (82%) */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--bg)_25%,transparent)_38%,color-mix(in_srgb,var(--bg)_85%,transparent)_66%,var(--bg)_82%)]" />
       </div>
@@ -95,7 +96,7 @@ export default function BookDetail() {
         </div>
 
         <div className="mt-10 flex items-end gap-[18px]">
-          <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[120px] shadow-[0_18px_38px_var(--shadow-tint)]" />
+          <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[120px] shadow-[0_18px_38px_var(--shadow-tint)]" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pb-0.5">
             <div className="flex gap-1.5">
               <span className="flex h-[26px] items-center rounded-full bg-rose px-3 text-[13px] font-bold text-accent">{STATUS_LABEL[reading.status]}</span>

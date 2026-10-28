@@ -194,7 +194,7 @@ create policy "own folder delete" on storage.objects for delete to authenticated
   using (bucket_id = 'book-images' and (storage.foldername(name))[1] = auth.uid()::text);
 ```
 
-Caminho: `{user_id}/{book_id}/cover.jpg` e `{user_id}/{book_id}/spine.jpg`. No upload, usar `upsert: true` e acrescentar `?v={updated_at}` na URL para furar o cache.
+Caminho: `{user_id}/{book_id}/cover-{horário da foto}.jpg` (e `spine-…`). Cada foto nova ganha um nome novo, então a URL só muda quando a foto muda e o cache offline continua valendo; a foto anterior é apagada depois do envio. Migration: `0005_book_images.sql` (inclui a policy de select, que o upload com `upsert` precisa).
 
 ## 5. Agendamento do push (v1.1)
 

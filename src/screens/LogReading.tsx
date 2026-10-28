@@ -5,6 +5,7 @@ import { Celebration } from '../components/Celebration'
 import { Button } from '../components/Button'
 import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
+import { coverOf } from '../lib/photos'
 import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { currentPage, dailyGoal, pagesFromInput, percent } from '../lib/reading'
@@ -53,7 +54,7 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
         onClose={onClose}
         title={book.title}
         subtitle={`Você está na página ${page} de ${book.page_count}`}
-        cover={<BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-10 shrink-0 rounded-[6px]" />}
+        cover={<BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-10 shrink-0 rounded-[6px]" />}
       >
         {/* montado só aberto: cada abertura começa vazia e com o foco no campo */}
         {open && <LogForm page={page} pageCount={book.page_count} goalLeft={goal?.left ?? 0} onSave={submit} />}

@@ -1,16 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarClock, ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
 import { IconButton } from '../components/IconButton'
+import { PhotoButtons } from '../components/PhotoButtons'
 import { useBack } from '../lib/useBack'
 import { Segmented } from '../components/Segmented'
 import { findSynopsis, type BookCandidate } from '../lib/books-api'
 import { spineColor } from '../lib/covers'
-import { db, saveMany, type Reading } from '../lib/db'
+import { db, saveMany, type PendingUpload, type Reading } from '../lib/db'
+import { addPhoto } from '../lib/photos'
 import { pagesPerDayPreview } from '../lib/reading'
 import { clip } from '../lib/text'
 import { currentUserId } from '../lib/sync'
@@ -42,6 +44,12 @@ export function ConfirmBook() {
   const [addAnyway, setAddAnyway] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
+  // fotos tiradas antes de salvar: só viram pending_uploads quando o livro existir
+  const [photos, setPhotos] = useState<Partial<Record<PendingUpload['kind'], Blob>>>({})
+  const coverPreview = useMemo(() => photos.cover && URL.createObjectURL(photos.cover), [photos.cover])
+  useEffect(() => () => {
+    if (coverPreview) URL.revokeObjectURL(coverPreview)
+  }, [coverPreview])
 
   const authors = author.split(',').map((a) => a.trim()).filter(Boolean)
   const pageCount = Number(pages)
@@ -115,6 +123,7 @@ export function ConfirmBook() {
         deleted_at: null,
       }],
     ])
+    for (const [kind, blob] of Object.entries(photos)) await addPhoto(bookId, kind as PendingUpload['kind'], blob)
     navigate(`/livro/${bookId}`, { replace: true })
   }
 
@@ -127,7 +136,8 @@ export function ConfirmBook() {
         <h1 className="font-display text-[26px] font-bold">Adicionar à estante</h1>
       </div>
 
-      <BookCover title={title || 'Novo livro'} url={candidate?.coverUrl} className="w-[88px] self-center" />
+      <BookCover key={coverPreview} title={title || 'Novo livro'} url={coverPreview ?? candidate?.coverUrl} className="w-[88px] self-center" />
+      <PhotoButtons taken={Object.keys(photos) as PendingUpload['kind'][]} onPhoto={(kind, blob) => setPhotos((p) => ({ ...p, [kind]: blob }))} />
 
       {existing && !addAnyway && (
         <div role="alert" className="flex flex-col gap-3 rounded-lg bg-amber-soft p-4">
