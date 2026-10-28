@@ -1,0 +1,93 @@
+// Regras do PRD §4 como funções puras. Nada aqui é salvo: tudo é derivado dos registros.
+// A regra da meta também existe em SQL (supabase/migrations/0002_pages_remaining_today.sql):
+// mudou uma, muda a outra, e os casos M1 a M6 continuam passando nos dois.
+import type { Reading, ReadingLog } from './db'
+import { addDays, diffDays, weekStart } from './day'
+
+type Log = Pick<ReadingLog, 'logged_on' | 'pages' | 'deleted_at'>
+
+const live = <T extends { deleted_at: string | null }>(rows: T[]) => rows.filter((r) => !r.deleted_at)
+const sum = (logs: Pick<ReadingLog, 'pages'>[]) => logs.reduce((total, l) => total + l.pages, 0)
+
+// ===== progresso (PRD §4.1) =====
+
+/** Página atual = soma dos registros, limitada entre 0 e o total. */
+export const currentPage = (pageCount: number, logs: Log[]) => Math.min(Math.max(sum(live(logs)), 0), pageCount)
+
+/** % arredondada para baixo: 100% só na última página. */
+export const percent = (page: number, pageCount: number) => Math.floor((page * 100) / pageCount)
+
+/**
+ * Converte o que ela digitou em `pages` a gravar. null = valor inválido (Salvar desabilitado).
+ * pages < 0 é uma correção válida, mas a tela pede confirmação ("Voltar para a página N?").
+ */
+export function pagesFromInput(mode: 'at' | 'read', value: number, current: number, pageCount: number) {
+  if (!Number.isInteger(value)) return null
+  const pages = mode === 'at' ? value - current : value
+  const page = current + pages
+  if (pages === 0 || page < 0 || page > pageCount) return null
+  return { pages, page }
+}
+
+// ===== meta diária (PRD §4.2) =====
+
+const goalFor = (remaining: number, targetEndOn: string, today: string) =>
+  Math.ceil(Math.max(remaining, 0) / Math.max(diffDays(targetEndOn, today) + 1, 1))
+
+/** Meta de hoje de uma leitura. null = não entra na meta (sem prazo ou não está lendo). */
+export function dailyGoal(
+  reading: Pick<Reading, 'status' | 'target_end_on'>,
+  pageCount: number,
+  logs: Log[],
+  today: string,
+) {
+  if (reading.status !== 'reading' || !reading.target_end_on) return null
+  const logsNow = live(logs)
+  // calculada com o progresso do início do dia: não muda enquanto ela lê
+  const goal = goalFor(pageCount - sum(logsNow.filter((l) => l.logged_on < today)), reading.target_end_on, today)
+  const readToday = sum(logsNow.filter((l) => l.logged_on === today))
+  return { goal, readToday, left: Math.max(goal - readToday, 0), overdue: today > reading.target_end_on }
+}
+
+/** Total do dia (tela Hoje e push): soma do que falta de todas as leituras com prazo. */
+export const totalLeftToday = (goals: (ReturnType<typeof dailyGoal>)[]) =>
+  goals.reduce((total, g) => total + (g?.left ?? 0), 0)
+
+/** Prévia ao escolher o prazo: "≈ X páginas/dia", com hoje como primeiro dia. */
+export const pagesPerDayPreview = (pageCount: number, page: number, targetEndOn: string, today: string) =>
+  goalFor(pageCount - page, targetEndOn, today)
+
+// ===== streak (PRD §4.3) =====
+
+/**
+ * Streak com 1 congelamento por semana (seg–dom): o primeiro dia sem leitura da semana,
+ * em ordem cronológica, é perdoado; o segundo quebra. Hoje nunca conta como falta.
+ */
+export function streak(logs: Log[], today: string) {
+  const positive = new Map<string, number>()
+  for (const l of live(logs)) if (l.pages > 0) positive.set(l.logged_on, (positive.get(l.logged_on) ?? 0) + l.pages)
+  const read = new Set([...positive.keys()].filter((day) => day <= today))
+
+  let run = 0
+  let longest = 0
+  let freezeWeek = '' // semana em que o congelamento já foi usado
+  const frozen: string[] = []
+  const first = [...read].sort()[0]
+
+  for (let day = first; day && day < today; day = addDays(day, 1)) {
+    if (read.has(day)) run++
+    else if (freezeWeek !== weekStart(day)) {
+      freezeWeek = weekStart(day)
+      frozen.push(day) // perdoado: não soma, mas não quebra
+    } else run = 0
+    longest = Math.max(longest, run)
+  }
+
+  const current = run + (read.has(today) ? 1 : 0)
+  return {
+    current,
+    longest: Math.max(longest, current),
+    frozen,
+    freezeUsedThisWeek: freezeWeek === weekStart(today),
+  }
+}

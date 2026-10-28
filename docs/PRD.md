@@ -76,6 +76,8 @@ Widget (impossível em PWA no iOS), número no ícone, exportar dados, excluir c
 - Um dia **conta** se a soma de `pages` positivos do dia for ≥ 1. Qualquer livro serve, com ou sem prazo.
 - `streak_atual` = dias seguidos que contaram, voltando a partir de hoje. Se hoje ainda não contou, a contagem começa em ontem (hoje ainda não "quebrou").
 - **Congelamento:** em cada semana (segunda a domingo), **o primeiro** dia sem leitura é perdoado. O dia perdoado não soma, mas também não quebra. O segundo dia sem leitura na mesma semana quebra a streak.
+  - "Primeiro" é em ordem cronológica: pulou seg e qua → seg é perdoada, qua quebra.
+  - Hoje nunca gasta o congelamento: enquanto o dia não acaba, hoje sem leitura não conta como falta.
 - Mostrar o congelamento como um floco ❄️ no calendário e no chip da streak ("1 congelamento usado esta semana").
 - `maior_streak` = maior sequência no histórico, com as mesmas regras.
 - O cálculo é feito no cliente a partir dos registros. Nada é salvo.
