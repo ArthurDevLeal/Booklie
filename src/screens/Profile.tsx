@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Amelie } from '../components/Amelie'
 import * as Form from '../components/Form'
 import { db, save, type Profile as ProfileRow } from '../lib/db'
+import { pushSupported, REMINDER_TIMES, subscribePush } from '../lib/push'
 import { signOut } from '../lib/sync'
 import { clip } from '../lib/text'
 
@@ -11,7 +12,7 @@ import { clip } from '../lib/text'
 const ZONES: string[] = Intl.supportedValuesOf?.('timeZone') ?? ['America/Sao_Paulo']
 const zoneLabel = (zone: string) => zone.split('/').at(-1)!.replaceAll('_', ' ')
 
-/** Perfil (SCREENS §9, canvas "Perfil"). O lembrete diário entra com o push (v1.1). */
+/** Perfil (SCREENS §9, canvas "Perfil"). */
 export default function Profile() {
   const profile = useLiveQuery(() => db.profiles.toCollection().first(), [])
   return (
@@ -54,6 +55,8 @@ function Settings({ profile }: { profile: ProfileRow }) {
         </Form.Row>
       </Form.Group>
 
+      {pushSupported && <Reminder profile={profile} />}
+
       <Form.Group>
         <Form.Row label="Fuso horário">
           <Form.Select value={profile.timezone} onChange={(e) => void save('profiles', { ...profile, timezone: e.target.value })}>
@@ -70,5 +73,49 @@ function Settings({ profile }: { profile: ProfileRow }) {
         </button>
       </Form.Group>
     </>
+  )
+}
+
+/** Lembrete diário (v1.1): ligar pede a permissão e assina este aparelho; desligar só avisa o servidor para não mandar. */
+function Reminder({ profile }: { profile: ProfileRow }) {
+  const [error, setError] = useState('')
+  const denied = error === 'denied' || Notification.permission === 'denied'
+
+  async function toggle(on: boolean) {
+    setError('')
+    if (on) {
+      try {
+        await subscribePush()
+      } catch (e) {
+        return setError(e instanceof Error && e.message === 'denied' ? 'denied' : 'Não deu certo. Confira a internet e tente de novo')
+      }
+    }
+    await save('profiles', { ...profile, reminder_enabled: on })
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Form.Group>
+        <Form.Row label="Lembrete diário">
+          <Form.Switch checked={profile.reminder_enabled} onChange={toggle} />
+        </Form.Row>
+        {profile.reminder_enabled && (
+          <Form.Row label="Horário">
+            <Form.Select value={profile.reminder_time} onChange={(e) => void save('profiles', { ...profile, reminder_time: e.target.value })}>
+              {REMINDER_TIMES.map((time) => (
+                <option key={time} value={time}>
+                  {time.slice(0, 5)}
+                </option>
+              ))}
+            </Form.Select>
+          </Form.Row>
+        )}
+      </Form.Group>
+      {(error || denied) && (
+        <p role="alert" className="px-4 text-[13px] text-ink-2">
+          {denied ? 'Ative as notificações em Ajustes > Notificações > BookLie' : error}
+        </p>
+      )}
+    </div>
   )
 }

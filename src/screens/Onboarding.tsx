@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Amelie } from '../components/Amelie'
 import { Button } from '../components/Button'
+import * as Form from '../components/Form'
 import { db, save, type Profile } from '../lib/db'
+import { pushSupported, REMINDER_TIMES, subscribePush } from '../lib/push'
 import { loginFailed, supabase } from '../lib/supabase'
 import { clip } from '../lib/text'
 
@@ -17,8 +19,8 @@ const installed = matchMedia('(display-mode: standalone)').matches || (navigator
 type Props = { session: Session | null; profile?: Profile | null }
 
 /**
- * Onboarding (SCREENS §1): instalar (só iPhone/iPad fora do app) → entrar → nome → primeiro livro.
- * Sem sessão mostra os dois primeiros; com sessão e onboarded = false, os dois últimos.
+ * Onboarding (SCREENS §1): instalar (só iPhone/iPad fora do app) → entrar → nome → lembrete → primeiro livro.
+ * Sem sessão mostra os dois primeiros; com sessão e onboarded = false, os outros.
  */
 export default function Onboarding({ session, profile }: Props) {
   if (!session) return isIos && !installed ? <Install /> : <SignIn />
@@ -30,8 +32,8 @@ function Page({ step, children }: { step?: number; children: React.ReactNode }) 
   return (
     <main className="flex min-h-dvh flex-col gap-7 bg-linear-to-b from-rose/70 via-bg via-35% to-bg px-5 pt-[calc(env(safe-area-inset-top)+28px)] pb-[calc(env(safe-area-inset-bottom)+44px)]">
       {step && (
-        <div role="img" aria-label={`Passo ${step} de 3`} className="flex justify-center gap-1.5">
-          {[1, 2, 3].map((i) => (
+        <div role="img" aria-label={`Passo ${step} de 4`} className="flex justify-center gap-1.5">
+          {[1, 2, 3, 4].map((i) => (
             <span key={i} className={`h-1.5 rounded-full ${i === step ? 'w-[22px] bg-accent' : 'w-1.5 bg-accent/25'}`} />
           ))}
         </div>
@@ -112,10 +114,10 @@ function SignIn() {
   )
 }
 
-/** Passos com sessão: nome e primeiro livro. O nome é salvo ao continuar; onboarded só no último passo. */
+/** Passos com sessão: nome, lembrete e primeiro livro. Cada um salva ao continuar; onboarded só no último passo. */
 function Welcome({ profile }: { profile: Profile }) {
   const navigate = useNavigate()
-  const [named, setNamed] = useState(false)
+  const [step, setStep] = useState<'name' | 'reminder' | 'book'>('name')
   const [nickname, setNickname] = useState(profile.nickname || 'Poquela')
   const valid = nickname.trim().length > 0
 
@@ -127,7 +129,7 @@ function Welcome({ profile }: { profile: Profile }) {
     navigate('/bem-vinda', { replace: true, state: { next: to } })
   }
 
-  if (!named) {
+  if (step === 'name') {
     return (
       <Page step={3}>
         <div className="mt-8 flex items-end gap-3">
@@ -170,7 +172,8 @@ function Welcome({ profile }: { profile: Profile }) {
           disabled={!valid}
           onClick={async () => {
             await save('profiles', { ...profile, nickname: clip(nickname.trim(), 40) })
-            setNamed(true)
+            // sem push (computador, Safari fora do app): pula o lembrete
+            setStep(pushSupported ? 'reminder' : 'book')
           }}
         >
           Continuar
@@ -178,6 +181,8 @@ function Welcome({ profile }: { profile: Profile }) {
       </Page>
     )
   }
+
+  if (step === 'reminder') return <ReminderStep profile={profile} onDone={() => setStep('book')} />
 
   return (
     <Page>
@@ -190,6 +195,63 @@ function Welcome({ profile }: { profile: Profile }) {
         <Button onClick={() => finish('/adicionar')}>Buscar livro</Button>
         <Button variant="text" className="mt-2" onClick={() => finish('/')}>
           Depois
+        </Button>
+      </div>
+    </Page>
+  )
+}
+
+/** Lembrete (v1.1): horário + permissão. A permissão só pode ser pedida no toque do botão. */
+function ReminderStep({ profile, onDone }: { profile: Profile; onDone: () => void }) {
+  const [time, setTime] = useState(profile.reminder_time)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function enable() {
+    setBusy(true)
+    setError('')
+    try {
+      await subscribePush()
+    } catch (e) {
+      setBusy(false)
+      // negou: segue sem lembrete (dá para ligar depois no Perfil)
+      if (e instanceof Error && e.message === 'denied') return onDone()
+      return setError('Não deu certo. Confira a internet e tente de novo')
+    }
+    const current = (await db.profiles.get(profile.id)) ?? profile
+    await save('profiles', { ...current, reminder_enabled: true, reminder_time: time })
+    onDone()
+  }
+
+  return (
+    <Page step={4}>
+      <div className="mt-8 flex items-end gap-3">
+        <Amelie className="size-[72px] shrink-0 shadow-[0_12px_28px_var(--shadow-tint)]" />
+        <p className="glass rounded-[22px_22px_22px_6px] px-4 py-3.5 font-display text-xl leading-snug font-bold">Posso te lembrar de ler todo dia?</p>
+      </div>
+      <Form.Group>
+        <Form.Row label="Horário">
+          <Form.Select value={time} onChange={(e) => setTime(e.target.value)}>
+            {REMINDER_TIMES.map((t) => (
+              <option key={t} value={t}>
+                {t.slice(0, 5)}
+              </option>
+            ))}
+          </Form.Select>
+        </Form.Row>
+      </Form.Group>
+      <p className="text-[15px] text-ink-body">Só aviso se ainda faltar leitura no dia.</p>
+      <div className="mt-auto flex flex-col">
+        {error && (
+          <p role="alert" className="mb-3 text-center text-sm text-accent">
+            {error}
+          </p>
+        )}
+        <Button disabled={busy} onClick={enable}>
+          Ativar lembretes da Amelie
+        </Button>
+        <Button variant="text" className="mt-2" onClick={onDone}>
+          Agora não
         </Button>
       </div>
     </Page>

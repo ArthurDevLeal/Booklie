@@ -1,4 +1,5 @@
 import { db, SYNCED_TABLES, type SyncedTable } from './db'
+import { unsubscribePush } from './push'
 import { supabase } from './supabase'
 
 const PAGE = 1000 // limite padrão de linhas do PostgREST
@@ -105,6 +106,7 @@ export async function currentUserId() {
 /** Apaga os dados locais antes de sair, para a próxima conta não ver nada da anterior. */
 export async function signOut() {
   if ((await db.outbox.count()) > 0 && !confirm('Há mudanças não enviadas. Sair mesmo assim?')) return
+  await unsubscribePush().catch(() => {}) // sem rede ou sem permissão: sai mesmo assim
   // local: sem rede, nunca falha; assim o app não fica logado com o banco local já apagado
   await supabase.auth.signOut({ scope: 'local' })
   await db.delete()

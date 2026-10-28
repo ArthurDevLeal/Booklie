@@ -14,6 +14,7 @@ export default defineConfig({
       // fonte e Amelie no precache: o app abre offline já com a cara certa
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,ico}'],
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             // capas (Open Library redireciona 2x até o archive.org; Google Books): baixa uma vez e serve do aparelho.
