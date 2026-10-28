@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estante em prateleira</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div style="position: absolute; top: 58px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Estante</h1>
+      <div style="display: flex; gap: 10px">
+        <button aria-label="Buscar na estante" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 0; color: #2B2024; cursor: pointer; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="Estante.dc.html" aria-label="Ver como lista" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #9A3A58; background: #F7C6D3; box-shadow: inset 0 1px 0 rgba(255,255,255,0.7)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v15M9 4v15M13.5 5l4 14M3 20h18"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Status" style="display: flex; gap: 8px; margin: 0 -20px; padding: 0 20px; overflow: hidden">
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Lendo 3</button>
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Quero ler 8</button>
+      <button role="tab" aria-selected="true" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: #9A3A58; background: #F7C6D3; cursor: pointer">Lidos 14</button>
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Abandonados 1</button>
+    </div>
+
+    <a href="Jornada.dc.html" style="align-self: flex-start; height: 36px; padding: 0 14px 0 10px; border-radius: 18px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 14px; font-weight: 700; color: #9A3A58; background: #FFFDFA; border: 1px solid #F7C6D3">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M11 5h9M11 19h9M11 12h6"/><circle cx="6" cy="12" r="2"/></svg>
+      Ver minha jornada
+    </a>
+
+    <sc-for list="{{shelves}}" as="shelf" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 22px; font-weight: 700">{{shelf.year}}</h2>
+          <span style="font-size: 14px; color: #75656B">{{shelf.count}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <div style="height: 190px; padding: 0 12px; display: flex; align-items: flex-end; gap: 4px">
+            <sc-for list="{{shelf.books}}" as="b" hint-placeholder-count="7">
+              <a href="Main.dc.html" aria-label="{{b.title}}" style="flex: none; width: {{b.w}}; height: {{b.h}}; border-radius: 4px 4px 2px 2px; position: relative; overflow: hidden; display: flex; justify-content: center; padding-top: 10px; box-sizing: border-box; text-decoration: none; background: {{b.bg}}; box-shadow: inset -3px 0 0 rgba(0,0,0,0.14), inset 2px 0 0 rgba(255,255,255,0.18), 0 6px 12px rgba(90,50,60,0.16)">
+                <span style="writing-mode: vertical-rl; font-family: Quicksand, -apple-system, sans-serif; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; max-height: 82%; color: {{b.ink}}">{{b.title}}</span>
+                <sc-if value="{{b.again}}" hint-placeholder-val="{{ false }}">
+                  <span style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 700; color: #9A3A58; background: #F7C6D3; border-radius: 6px; padding: 1px 4px">2x</span>
+                </sc-if>
+              </a>
+            </sc-for>
+          </div>
+          <div aria-hidden="true" style="height: 14px; border-radius: 7px; background: linear-gradient(180deg, #E9D9CF, #DCC8BC); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 10px 18px rgba(90,50,60,0.14)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Navegação principal" style="position: absolute; left: 16px; right: 16px; bottom: 26px; height: 68px; border-radius: 34px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 36px rgba(90,50,60,0.16)">
+    <a href="Hoje.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</a>
+    <a href="Estante.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #B94A6C; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></svg>Estante</a>
+    <a href="Adicionar.dc.html" aria-label="Adicionar livro" style="justify-self: center; width: 52px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; color: #B94A6C; background: #F7C6D3; box-shadow: 0 8px 20px rgba(185,74,108,0.25), inset 0 1px 0 rgba(255,255,255,0.7)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+    <a href="Estatisticas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Estatísticas</a>
+    <a href="Perfil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const spine = (title, pages, bg, ink, i, again) => ({
+      title: title,
+      bg: bg,
+      ink: ink,
+      again: !!again,
+      w: Math.round(28 + Math.min(pages, 900) / 900 * 28) + 'px',
+      h: (150 + (i * 17) % 31) + 'px'
+    });
+    return {
+      shelves: [
+        { year: '2026', count: '8 livros', books: [
+          spine('Dom Casmurro', 256, '#E8DCC4', '#6B1F1F', 1, true),
+          spine('A Hora da Estrela', 88, '#E9B949', '#2A1E05', 2),
+          spine('O Avesso da Pele', 192, '#1F3A5F', '#E6EEF8', 3),
+          spine('Quarto de Despejo', 200, '#8C2F39', '#F8E6E8', 4),
+          spine('Ensaio sobre a Cegueira', 312, '#D9D9D9', '#222222', 5),
+          spine('Vidas Secas', 176, '#B5652B', '#FFF1E2', 6),
+          spine('O Alienista', 96, '#7A8F4E', '#F4F7EC', 7),
+          spine('Água Viva', 96, '#6FA8B8', '#0E2A33', 8)
+        ] },
+        { year: '2025', count: '6 livros', books: [
+          spine('Memórias Póstumas', 240, '#4B3B6B', '#EEE8FA', 9),
+          spine('Capitães da Areia', 280, '#2F5D8A', '#E8F1FA', 10),
+          spine('Um Defeito de Cor', 952, '#6A2E5A', '#FBE9F5', 11),
+          spine('Becos da Memória', 200, '#A6573A', '#FFEFE6', 12),
+          spine('Olhos d’Água', 116, '#2E4B4F', '#E3F1F2', 13),
+          spine('Macunaíma', 220, '#D1843B', '#2B1600', 14)
+        ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

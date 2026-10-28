@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Hoje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+.strip{scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.top-bg{transition:background-color .5s ease}
+@media (prefers-reduced-motion: reduce){.top-bg{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div class="top-bg" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 440px; overflow: hidden; background: {{cur.bg}}">
+    <div style="position: absolute; left: -60px; top: -60px; width: 510px; height: 520px; filter: blur(42px) saturate(1.15)">
+      <div style="position: absolute; left: 190px; top: 60px; width: 260px; height: 260px; border-radius: 50%; background: {{cur.shape}}"></div>
+      <div style="position: absolute; left: 0; bottom: 0; width: 510px; height: 200px; background: {{cur.deep}}"></div>
+    </div>
+    <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(43,32,36,0.30) 0%, rgba(43,32,36,0.18) 50%, rgba(43,32,36,0.40) 100%)"></div>
+  </div>
+
+  <header style="position: absolute; top: 58px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; color: #FFFFFF">
+    <div>
+      <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.85)">Quarta, 28 de outubro</p>
+      <h1 style="margin: 2px 0 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.5px">Lendo agora</h1>
+    </div>
+    <a href="Adicionar.dc.html" aria-label="Buscar livro" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: rgba(255,255,255,0.18); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(255,255,255,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </a>
+  </header>
+
+  <section aria-label="Livros que você está lendo" class="strip" onScroll="{{onScroll}}" style="position: absolute; top: 136px; left: 0; right: 0; display: flex; gap: 14px; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory">
+    <sc-for list="{{books}}" as="book" hint-placeholder-count="3">
+      <article style="flex: none; width: 314px; display: flex; gap: 16px; scroll-snap-align: start; color: #FFFFFF">
+        <a href="Main.dc.html" aria-label="Abrir {{book.title}}" style="flex: none; width: 122px; height: 183px; border-radius: 8px; overflow: hidden; position: relative; display: block; background: {{book.bg}}; box-shadow: 0 16px 32px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.18)">
+          <span style="position: absolute; left: 34px; top: 58px; width: 76px; height: 76px; border-radius: 50%; background: {{book.shape}}"></span>
+          <span style="position: absolute; left: 0; bottom: 0; width: 122px; height: 56px; background: {{book.deep}}"></span>
+          <span style="position: absolute; left: 10px; top: 11px; right: 10px; font-family: Georgia, serif; font-size: 16px; line-height: 1.05; color: {{book.ink}}">{{book.title}}</span>
+        </a>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0">
+          <div>
+            <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 24px; line-height: 1.1; font-weight: 700">{{book.title}}</h2>
+            <p style="margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,0.85)">{{book.author}}</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <p style="margin: 0; font-size: 14px"><strong style="font-family: Quicksand, -apple-system, sans-serif; font-size: 20px">{{book.pct}}</strong>, {{book.left}}</p>
+            <div style="height: 5px; border-radius: 3px; background: rgba(255,255,255,0.28); overflow: hidden">
+              <div style="width: {{book.pct}}; height: 5px; border-radius: 3px; background: #F7C6D3"></div>
+            </div>
+            <a href="Registrar.dc.html" style="margin-top: 4px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: 700; color: #9A3A58; background: #F7C6D3; box-shadow: 0 8px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.7)">Registrar leitura</a>
+          </div>
+        </div>
+      </article>
+    </sc-for>
+  </section>
+
+  <div aria-hidden="true" style="position: absolute; top: 340px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px">
+    <sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+      <span style="height: 6px; border-radius: 3px; width: {{d.w}}; background: {{d.bg}}; transition: width .25s"></span>
+    </sc-for>
+  </div>
+
+  <section aria-label="Seu dia" style="position: absolute; top: 380px; left: 0; right: 0; bottom: 0; border-radius: 32px 32px 0 0; background: #FDF1F4; box-shadow: 0 -12px 30px rgba(43,32,36,0.18); padding: 10px 20px 0; display: flex; flex-direction: column; gap: 16px">
+    <div aria-hidden="true" style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: #E3D3CC"></div>
+
+    <div style="display: flex; gap: 12px; align-items: center">
+      <img src="/_blob/e53b2aaf41dc3023c52509e39d8fcd8d" alt="Amelie" style="flex: none; width: 52px; height: 52px; border-radius: 26px; object-fit: cover">
+      <p style="flex: 1; margin: 0; font-size: 15px; line-height: 1.4">Oi, Poquela! Faltam só <strong style="color: #B94A6C">10 páginas</strong> hoje. A Amelie guardou seu lugar no sofá.</p>
+      <span aria-label="Sequência de 12 dias" style="flex: none; height: 36px; padding: 0 12px 0 8px; border-radius: 18px; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; background: #FCEBD3">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#E8A33D" stroke="#C7841F" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        12
+      </span>
+    </div>
+
+    <div style="background: #FFFDFA; border-radius: 22px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(90,50,60,0.05); display: flex; flex-direction: column; gap: 10px">
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+          <div aria-label="{{d.label}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+            <span style="font-size: 12px; font-weight: {{d.weight}}; color: {{d.dayInk}}">{{d.day}}</span>
+            <span style="width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; border: {{d.border}}">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="{{d.fill}}" stroke="{{d.stroke}}" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="flex: 1; height: 6px; border-radius: 3px; background: #F1E6E0; overflow: hidden">
+          <div style="width: 66%; height: 6px; border-radius: 3px; background: #B94A6C"></div>
+        </div>
+        <span style="font-size: 13px; color: #75656B">20 de 30 páginas hoje</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 21px; font-weight: 700">Próximos da fila</h2>
+        <a href="Estante.dc.html" style="font-size: 15px; font-weight: 600; text-decoration: none">Ver todos</a>
+      </div>
+      <sc-for list="{{queue}}" as="q" hint-placeholder-count="3">
+        <a href="Main.dc.html" style="display: flex; gap: 14px; align-items: center; padding: 10px 0; text-decoration: none; color: #2B2024">
+          <span role="img" aria-label="Capa de {{q.title}}" style="flex: none; width: 52px; height: 78px; border-radius: 6px; overflow: hidden; position: relative; background: {{q.bg}}; box-shadow: 0 6px 14px rgba(90,50,60,0.16)">
+            <span style="position: absolute; left: 14px; top: 30px; width: 32px; height: 32px; border-radius: 50%; background: {{q.shape}}"></span>
+            <span style="position: absolute; left: 5px; top: 5px; right: 5px; font-family: Georgia, serif; font-size: 8px; line-height: 1.05; color: {{q.ink}}">{{q.title}}</span>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-family: Quicksand, -apple-system, sans-serif; font-size: 17px; font-weight: 700">{{q.title}}</span>
+            <span style="font-size: 14px; color: #75656B">{{q.author}}</span>
+          </span>
+          <span style="flex: none; font-size: 13px; color: #75656B">{{q.pages}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <nav aria-label="Navegação principal" style="position: absolute; left: 16px; right: 16px; bottom: 26px; height: 68px; border-radius: 34px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 36px rgba(90,50,60,0.16)">
+    <a href="Hoje.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #B94A6C; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</a>
+    <a href="Estante.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></svg>Estante</a>
+    <a href="Adicionar.dc.html" aria-label="Adicionar livro" style="justify-self: center; width: 52px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; color: #B94A6C; background: #F7C6D3; box-shadow: 0 8px 20px rgba(185,74,108,0.25), inset 0 1px 0 rgba(255,255,255,0.7)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+    <a href="Estatisticas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Estatísticas</a>
+    <a href="Perfil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { active: 0 };
+  }
+  renderVals() {
+    const books = [
+      { title: 'Torto Arado', author: 'Itamar Vieira Junior', pct: '42%', left: 'faltam 153 páginas', bg: '#C4642A', shape: '#F2B35B', deep: '#6E3418', ink: '#FFF4E2' },
+      { title: 'Tudo é Rio', author: 'Carla Madeira', pct: '63%', left: 'faltam 77 páginas', bg: '#2F6F6A', shape: '#8FC9BF', deep: '#1D4744', ink: '#EAF6F3' },
+      { title: 'Grande Sertão: Veredas', author: 'Guimarães Rosa', pct: '12%', left: 'faltam 493 páginas', bg: '#3D5A3A', shape: '#C9B26B', deep: '#24371F', ink: '#F3EEDC' }
+    ];
+    const active = this.state.active;
+    const day = (d, label, state) => ({
+      day: d,
+      label: label,
+      weight: state === 'today' ? '700' : '500',
+      dayInk: state === 'today' ? '#B94A6C' : '#75656B',
+      bg: state === 'future' ? 'transparent' : state === 'today' ? '#F7C6D3' : '#FCEBD3',
+      border: state === 'future' ? '1.5px dashed #E3D3CC' : '0',
+      fill: state === 'future' ? 'none' : '#E8A33D',
+      stroke: state === 'future' ? '#D9C8C0' : '#C7841F'
+    });
+    return {
+      books: books,
+      cur: books[active],
+      onScroll: (e) => {
+        const i = Math.max(0, Math.min(books.length - 1, Math.round(e.currentTarget.scrollLeft / 328)));
+        if (i !== this.state.active) this.setState({ active: i });
+      },
+      dots: books.map((b, i) => ({ w: i === active ? '18px' : '6px', bg: i === active ? '#FFFFFF' : 'rgba(255,255,255,0.45)' })),
+      week: [
+        day('S', 'Segunda: leu', 'done'),
+        day('T', 'Terça: leu', 'done'),
+        day('Q', 'Quarta, hoje: leu', 'today'),
+        day('Q', 'Quinta', 'future'),
+        day('S', 'Sexta', 'future'),
+        day('S', 'Sábado', 'future'),
+        day('D', 'Domingo', 'future')
+      ],
+      queue: [
+        { title: 'Um Defeito de Cor', author: 'Ana Maria Gonçalves', pages: '952 págs', bg: '#6A2E5A', shape: '#E7A3C9', ink: '#FBE9F5' },
+        { title: 'A Vegetariana', author: 'Han Kang', pages: '176 págs', bg: '#E8E2D0', shape: '#7FA36B', ink: '#2D3A26' },
+        { title: 'Solitária', author: 'Eliana Alves Cruz', pages: '168 págs', bg: '#4C6A8C', shape: '#C9D8E8', ink: '#EEF3F9' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

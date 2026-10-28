@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Avaliar livro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div aria-hidden="true" style="position: absolute; left: -70px; top: -90px; width: 530px; height: 520px; background: #2F6F6A; filter: blur(40px) saturate(1.1)">
+    <div style="position: absolute; left: 120px; top: 120px; width: 280px; height: 280px; border-radius: 50%; background: #8FC9BF"></div>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253,241,244,0) 0%, rgba(253,241,244,0.55) 34%, #FDF1F4 58%)"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 300px">
+    <sc-for list="{{confetti}}" as="c" hint-placeholder-count="20">
+      <div style="position: absolute; left: {{c.x}}; top: {{c.y}}; width: {{c.w}}; height: {{c.h}}; border-radius: 2px; background: {{c.color}}; transform: rotate({{c.rot}})"></div>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; top: 64px; left: 20px; right: 20px; padding: 14px; border-radius: 26px; display: flex; gap: 12px; align-items: center; background: rgba(255,253,250,0.7); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(40,70,66,0.18)">
+    <img src="/_blob/e53b2aaf41dc3023c52509e39d8fcd8d" alt="Amelie" style="width: 54px; height: 54px; border-radius: 27px; object-fit: cover">
+    <div style="flex: 1; min-width: 0">
+      <p style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 19px; font-weight: 700">Você terminou Tudo é Rio!</p>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: #4E3F44">A Amelie tá dando piruetas pela casa.</p>
+    </div>
+  </div>
+
+  <section aria-label="Avaliar livro" style="position: absolute; left: 0; right: 0; bottom: 0; height: 580px; border-radius: 32px 32px 0 0; padding: 10px 20px 34px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; background: rgba(255,253,250,0.92); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); border-top: 1px solid #FFFFFF; box-shadow: 0 -20px 50px rgba(60,30,40,0.18)">
+    <div aria-hidden="true" style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: #DCCDC5"></div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+      <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 26px; font-weight: 700">Que nota ele merece?</h2>
+      <p style="margin: 0; font-size: 15px; color: #75656B">Toque na metade da estrela para dar meia nota</p>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 6px">
+      <sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
+        <div style="position: relative; width: 48px; height: 48px">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="#F1E7E1" stroke="#DCCDC5" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6 12 2.5"/></svg>
+          <div style="position: absolute; left: 0; top: 0; height: 48px; overflow: hidden; width: {{s.fill}}">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="#E8A33D" stroke="#C7841F" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6 12 2.5"/></svg>
+          </div>
+          <button aria-label="{{s.halfLabel}}" onClick="{{s.pickHalf}}" style="position: absolute; left: 0; top: 0; width: 24px; height: 48px; border: 0; padding: 0; background: transparent; cursor: pointer"></button>
+          <button aria-label="{{s.fullLabel}}" onClick="{{s.pickFull}}" style="position: absolute; left: 24px; top: 0; width: 24px; height: 48px; border: 0; padding: 0; background: transparent; cursor: pointer"></button>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: -6px 0 0; text-align: center; font-family: Quicksand, -apple-system, sans-serif; font-size: 19px; font-weight: 700; color: #8A5A00">{{ratingLabel}}</p>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="review" style="font-size: 15px; font-weight: 600">O que você achou?</label>
+      <textarea id="review" rows="4" style="box-sizing: border-box; width: 100%; resize: none; border-radius: 18px; border: 1px solid #EADFD8; background: #FDF1F4; color: #2B2024; font: inherit; font-size: 16px; line-height: 1.45; padding: 12px 14px; outline: none">Chorei no final. A Amelie ficou do meu lado o livro inteiro.</textarea>
+    </div>
+
+    <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <button style="height: 56px; border-radius: 28px; font: inherit; font-size: 17px; font-weight: 600; color: #4E3F44; cursor: pointer; background: #F1E7E1; border: 0">Depois</button>
+      <button style="height: 56px; border-radius: 28px; border: 0; font: inherit; font-size: 18px; font-weight: 700; color: #9A3A58; cursor: pointer; background: #F7C6D3; box-shadow: 0 10px 24px rgba(185,74,108,0.18), inset 0 1px 0 rgba(255,255,255,0.7)">Salvar</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rating: 4.5 };
+  }
+  renderVals() {
+    const rating = this.state.rating;
+    const words = { 1: 'Não gostei', 1.5: 'Não gostei', 2: 'Meh', 2.5: 'Ok', 3: 'Bom', 3.5: 'Muito bom', 4: 'Gostei muito', 4.5: 'Amei!', 5: 'Favorito da vida' };
+    const fmt = (v) => String(v).replace('.', ',');
+    const stars = [1, 2, 3, 4, 5].map((i) => ({
+      fill: rating >= i ? '48px' : rating >= i - 0.5 ? '24px' : '0px',
+      halfLabel: fmt(i - 0.5) + ' estrelas',
+      fullLabel: fmt(i) + (i === 1 ? ' estrela' : ' estrelas'),
+      pickHalf: () => this.setState({ rating: Math.max(1, i - 0.5) }),
+      pickFull: () => this.setState({ rating: i })
+    }));
+    const palette = ['#F7C6D3', '#E8A33D', '#B94A6C', '#F4D9A8', '#FFFFFF'];
+    const confetti = [];
+    for (let k = 0; k < 26; k++) {
+      confetti.push({
+        x: ((k * 53) % 370 + 6) + 'px',
+        y: ((k * 37) % 120 + 156) + 'px',
+        w: (k % 3 === 0 ? 10 : 6) + 'px',
+        h: (k % 2 === 0 ? 14 : 8) + 'px',
+        rot: ((k * 47) % 180) + 'deg',
+        color: palette[k % palette.length]
+      });
+    }
+    return {
+      stars: stars,
+      ratingLabel: fmt(rating) + ', ' + words[rating],
+      confetti: confetti
+    };
+  }
+}
+</script>
+</body>
+</html>

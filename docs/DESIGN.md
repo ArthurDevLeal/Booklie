@@ -1,0 +1,170 @@
+# BookLie: Design
+
+Referências em `docs/design/references/` (leia o README de lá). **Layout: referência 01 (app de mangá).** Estilo: padrão Apple (iOS 26), limpo, informação no lugar certo, sem cara de IA. Ícone: `docs/design/app-icon.png`.
+
+## 1. Princípios
+1. **Parece nativo do iPhone:** fonte do sistema, títulos grandes, tab bar e sheets de vidro, safe areas, toque mínimo de 44×44 pt.
+2. **Biblioteca aconchegante:** fundo rosinha, tons quentes, títulos em Quicksand (arredondada). A capa é o único elemento saturado da tela; o resto é calmo.
+3. **Rosa pastel, nunca neon:** o pastel é fundo de destaque (botões, chips, anel); o rosa antigo é texto, ícone e barra de progresso.
+4. **Um destaque por tela:** um botão pastel principal por tela.
+5. **Movimento com propósito:** sheets subindo, confete, anel da % preenchendo ao abrir. Nada de animação decorativa.
+6. **Sem cara de template:** nada de rótulos em CAIXA ALTA, sem metadados colados com "·", sem cards idênticos para tudo (separadores finos também valem).
+
+## 2. Tokens (`src/styles/tokens.css`)
+
+Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar o rosa ou o tema é mudar um valor só. **Tema claro é o principal** (decisão revista em 28/10/2026; substitui o "escuro primeiro").
+
+```css
+:root {                       /* claro: biblioteca aconchegante */
+  --bg:          #FDF1F4;     /* rosinha (substituiu o creme #FAF4EE em 28/10/2026) */
+  --surface:     #FFFDFA;     /* folha: cards */
+  --surface-2:   #F1E7E1;     /* trilhos, segmentado, campos */
+  --text:        #2B2024;     /* tinta */
+  --text-2:      #75656B;     /* secundário (≥4.5:1 sobre --bg) */
+  --text-body:   #4E3F44;     /* sinopse e textos longos */
+  --separator:   #EADFD8;
+  --rose:        #F7C6D3;     /* rosa pastel: fundo de botões, chips, anel */
+  --rose-ink:    #B94A6C;     /* rosa antigo: texto/ícone/barra */
+  --rose-ink-strong: #9A3A58; /* texto dentro de botão pastel (4.5:1) */
+  --amber:       #E8A33D;     /* foguinho e estrelas */
+  --amber-soft:  #FCEBD3;
+  --glass-bg:    rgb(255 253 250 / 0.62);
+  --glass-border:rgb(255 255 255 / 0.9);
+  --glass-shine: #FFFFFF;
+  --shadow-tint: rgb(90 50 60 / 0.12);   /* sombras puxadas pro vinho, nunca cinza */
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 26px; --radius-xl: 32px;
+  --font-display: "Quicksand", -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {                     /* escuro: café com abajur (provisório, desenhar depois) */
+    --bg:          #1C1513;
+    --surface:     #271E1B;
+    --surface-2:   #33282C;
+    --text:        #F5ECE6;
+    --text-2:      #BFAEA6;
+    --text-body:   #DDCFC8;
+    --separator:   rgb(255 255 255 / 0.08);
+    --rose:        #F7C6D3;
+    --rose-ink:    #F2A9BE;
+    --rose-ink-strong: #7A2742;
+    --glass-bg:    rgb(39 30 27 / 0.6);
+    --glass-border:rgb(255 255 255 / 0.12);
+    --glass-shine: rgb(255 255 255 / 0.18);
+    --shadow-tint: rgb(0 0 0 / 0.35);
+    color-scheme: dark;
+  }
+}
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-body: var(--text-body);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --color-amber: var(--amber);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display: var(--font-display);
+}
+```
+
+- **Quicksand** (Google Fonts, pesos 600/700; títulos em 700): títulos de tela, nome do livro, % grande, números de estatística. Todo o resto usa a fonte do sistema. Sem itálico (a Quicksand não tem). Substituiu a Fraunces em 28/10/2026.
+- **Poucas divisórias:** listas (estante, fila, busca, timeline) separam itens só com espaçamento, sem linhas finas. Cards sem a linha de 1 px embaixo, só sombra suave. Linhas separadoras ficam apenas dentro de grupos de formulário (Confirmar, Perfil).
+- O ícone (fundo vinho) **não** dita a paleta: o fundo dele pode mudar ou sair.
+- Escala do calendário (5 tons): `--surface-2`, depois `--rose-ink` com 25%, 50%, 75% e 100% de opacidade.
+
+## 3. Liquid Glass (imitação em CSS)
+
+O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
+
+```css
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),      /* reflexo de luz na borda de cima */
+    0 8px 32px rgb(0 0 0 / 0.28);
+}
+```
+
+**Usar em:** tab bar (cápsula flutuante com 16 px de margem), sheets, botões sobre imagens (voltar e menu no hero), header quando a página rola, chips (streak, status, offline), controles segmentados, tiles de estatística, prateleiras.
+**Não usar em:** listas longas (pesa no iPhone), atrás de blocos de texto corrido, nem vidro sobre vidro.
+**Fallback:** `@supports not (backdrop-filter: blur(1px))` → `background: var(--surface)`.
+
+## 4. Tipografia (fonte do sistema)
+
+| Estilo | Tamanho/peso | Uso |
+|---|---|---|
+| Large Title | 34/700, tracking −0.4 | título de tela (Estante, Estatísticas) |
+| Title 1 | 28/700 | título do livro no detalhe |
+| Title 2 | 22/700 | títulos de seção ("Lendo agora") |
+| Headline | 17/600 | títulos de cards, títulos de livros em listas |
+| Body | 17/400 | texto, sinopse |
+| Callout | 16/400 | mensagens da Amelie |
+| Subhead | 15/400 | autor, metadados |
+| Footnote | 13/400 | "último registro há 2 dias" |
+| Caption | 12/500 | rótulos de tab bar, legendas |
+| Número grande | 48/700 `tabular-nums` | % no registrar, números das estatísticas |
+
+## 5. Componentes
+
+| Componente | Especificação |
+|---|---|
+| **Botão primário** | Fundo `--rose`, texto `--rose-ink-strong` **18/700** (4,5:1), altura 54, pílula. Nunca texto branco sobre o pastel. Sobre a capa (hero da tela Hoje), usar o botão de vidro claro com texto `--text` |
+| **Botão secundário** | `.glass` ou `--surface-2`, texto `--text` |
+| **Botão de ícone** | 44×44, `.glass`, redondo |
+| **Tab bar** | Cápsula `.glass` flutuante, 64 de altura + safe area. Ativo: ícone e rótulo em `--accent`. O (+) central: círculo de 52 px, `--accent`, ícone branco |
+| **Sheet** | `.glass`, `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
+| **Card** | `--surface`, `--radius-lg`, padding 16 |
+| **Capa** | `--radius-sm`, sombra `0 6px 20px rgb(0 0 0/.35)`, proporção 2:3, `object-fit: cover`. Sem imagem: fundo com a cor de hash + título |
+| **Barra de progresso** | 6 px, trilho `--surface-2`, preenchimento `--accent`, pontas arredondadas |
+| **Chip** | 28 px de altura, `.glass` ou `--accent-soft` com texto `--accent` |
+| **Segmentado** | `.glass` com uma pílula `--surface-2` deslizando para a opção ativa (transição 250 ms) |
+| **Estrelas** | ★ cheia/meia/vazia em `--warning` (dourado), 32 px no Avaliar, 14 px em listas |
+| **Lombada** | ver SCREENS §5. Título em `writing-mode: vertical-rl`, 12/600, cor automática (branca ou preta, pela luminância da `spine_color`) |
+
+Espaçamento: grade de 4 px. Margem lateral das telas: 20 px.
+
+## 6. Movimento
+
+- **% subindo:** contador de 600 ms com `ease-out` + barra com `transition: width 600ms`.
+- **Sheet:** sobe em 350 ms com `cubic-bezier(0.32, 0.72, 0, 1)` (curva parecida com a do iOS).
+- **Comemoração:** confete leve em CSS (≈ 24 pedaços rosa/dourado, 1,2 s) + banner de vidro com a mensagem.
+- **Transição de telas:** detalhe entra deslizando da direita (View Transitions API quando houver; senão, nada).
+- `@media (prefers-reduced-motion: reduce)`: sem confete, sem deslizes, números trocam direto.
+
+## 7. Ícone do app
+
+- Arte: `docs/design/app-icon.png` (1024×1024, Amelie com lacinho rosa sobre o vinho `#9E1F52`).
+- Exportar: `apple-touch-icon.png` 180×180 (sem transparência, sem cantos arredondados: o iOS arredonda), `icon-192.png`, `icon-512.png` e `icon-512-maskable.png` (a arte dentro dos 80% centrais).
+- A mesma arte, recortada em círculo, é o avatar da Amelie no app até o mascote com expressões existir.
+
+## 8. Acessibilidade
+
+- Contraste: texto `--text`/`--text-2` sobre `--bg` passa AA. O rosa sobre `--bg` dá ~5,5:1 (ok para texto).
+- Respeitar o tamanho de texto do iOS: usar `rem` com `html { font: -apple-system-body }` como base (opcional; testar).
+- Todo ícone sem texto tem `aria-label` em PT-BR.
+- Estrelas: `role="slider"` com `aria-valuenow`.
+
+## 9. Para o Claude Design
+
+**Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. as 13 telas estão no tema claro aconchegante (v2, aprovado em 28/10/2026). O tema escuro café ainda não foi desenhado. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
+
+**Tela Hoje v2:** carrossel de "livro do momento" (capa desfocada de fundo + anel de % que preenche ao abrir), semana em foguinhos (seg–dom), card da Amelie com a meta do dia, "Próximos da fila".
+
+
+Telas a desenhar, em ordem, no tema escuro e depois no claro:
+1. Detalhe do livro (com hero desfocado)
+2. Hoje
+3. Estante (lista, aba Lendo) + Estante (prateleira)
+4. Registrar leitura (sheet)
+5. Adicionar livro (busca com resultados) + Confirmar
+6. Avaliar (sheet) + comemoração
+7. Onboarding (instalar, entrar, nome)
+8. Estatísticas e Perfil
+
+Conteúdo de exemplo: livros brasileiros reais com capa (ex.: *Torto Arado*, *O Avesso da Pele*, *Dom Casmurro*), nome "Poquela", streak 🔥 12.

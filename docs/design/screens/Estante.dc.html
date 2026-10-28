@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estante em lista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div style="position: absolute; top: 58px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Estante</h1>
+      <div style="display: flex; gap: 10px">
+        <button aria-label="Buscar na estante" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 0; color: #2B2024; cursor: pointer; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <a href="Prateleira.dc.html" aria-label="Ver como prateleira" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #2B2024; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v15M9 4v15M13.5 5l4 14M3 20h18"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Status" style="display: flex; gap: 8px; margin: 0 -20px; padding: 0 20px; overflow: hidden">
+      <button role="tab" aria-selected="true" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: #9A3A58; background: #F7C6D3; cursor: pointer">Lendo 3</button>
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Quero ler 8</button>
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Lidos 14</button>
+      <button role="tab" aria-selected="false" style="flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #EADFD8; font: inherit; font-size: 14px; font-weight: 500; color: #4E3F44; background: #FFFDFA; cursor: pointer">Abandonados 1</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <sc-for list="{{books}}" as="book" hint-placeholder-count="3">
+        <a href="Main.dc.html" style="display: flex; gap: 16px; align-items: center; padding: 14px 0; text-decoration: none; color: #2B2024">
+          <div role="img" aria-label="Capa de {{book.title}}" style="flex: none; width: 72px; height: 108px; border-radius: 8px; overflow: hidden; position: relative; background: {{book.bg}}; box-shadow: 0 10px 22px {{book.shadow}}">
+            <div style="position: absolute; left: 18px; top: 40px; width: 46px; height: 46px; border-radius: 50%; background: {{book.shape}}"></div>
+            <div style="position: absolute; left: 7px; top: 8px; right: 7px; font-family: Georgia, serif; font-size: 11px; line-height: 1.05; color: {{book.ink}}">{{book.title}}</div>
+          </div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <p style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.15">{{book.title}}</p>
+            <p style="margin: 0; font-size: 14px; color: #75656B">{{book.author}}</p>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+              <div style="flex: 1; height: 6px; border-radius: 3px; background: #F1E7E1; overflow: hidden">
+                <div style="width: {{book.pct}}; height: 6px; border-radius: 3px; background: #B94A6C"></div>
+              </div>
+              <span style="font-size: 14px; font-weight: 700; color: #B94A6C; font-variant-numeric: tabular-nums">{{book.pct}}</span>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: #75656B">{{book.last}}</p>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Navegação principal" style="position: absolute; left: 16px; right: 16px; bottom: 26px; height: 68px; border-radius: 34px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 36px rgba(90,50,60,0.16)">
+    <a href="Hoje.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</a>
+    <a href="Estante.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #B94A6C; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></svg>Estante</a>
+    <a href="Adicionar.dc.html" aria-label="Adicionar livro" style="justify-self: center; width: 52px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; color: #B94A6C; background: #F7C6D3; box-shadow: 0 8px 20px rgba(185,74,108,0.25), inset 0 1px 0 rgba(255,255,255,0.7)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+    <a href="Estatisticas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Estatísticas</a>
+    <a href="Perfil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      books: [
+        { title: 'Torto Arado', author: 'Itamar Vieira Junior', pct: '42%', last: 'Última leitura hoje', bg: '#C4642A', shape: '#F2B35B', ink: '#FFF4E2', shadow: 'rgba(196,100,42,0.30)' },
+        { title: 'Tudo é Rio', author: 'Carla Madeira', pct: '63%', last: 'Última leitura hoje', bg: '#2F6F6A', shape: '#8FC9BF', ink: '#EAF6F3', shadow: 'rgba(47,111,106,0.30)' },
+        { title: 'Grande Sertão: Veredas', author: 'Guimarães Rosa', pct: '12%', last: 'Última leitura há 4 dias', bg: '#3D5A3A', shape: '#C9B26B', ink: '#F3EEDC', shadow: 'rgba(61,90,58,0.30)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# BookLie
+
+PWA de leitura para iPhone, feito para a namorada do Arthur ("Poquela"). O nome vem da cachorrinha Amelie. Interface toda em PT-BR.
+
+## Leia antes de mexer
+- `docs/PRD.md`: escopo (v1, v1.1, futuro) e **regras de negócio** (meta, streak, progresso), com os casos de teste.
+- `docs/ARCHITECTURE.md`: stack, offline-first/sync, APIs de livros, push, ordem de implementação.
+- `docs/DATA_MODEL.md`: SQL, RLS, schema Dexie.
+- `docs/SCREENS.md`: cada tela, estado e fluxo.
+- `docs/DESIGN.md`: tokens, Liquid Glass, tipografia, componentes.
+- `docs/MESSAGES.md`: textos da Amelie.
+
+## Stack
+React + TypeScript + Vite, Tailwind v4 (tokens em variáveis CSS), Dexie, Supabase (Auth Google, Postgres, Storage, Edge Functions), vite-plugin-pwa, vitest, Vercel.
+
+## Regras do código
+- **Offline-first:** a UI lê só do Dexie (`useLiveQuery`) e escreve só por funções de `src/lib/db.ts`, que gravam no Dexie + `outbox` na mesma transação. A UI nunca chama o Supabase para dados. Exceções: auth, assinatura de push e upload de fotos (que passa pelo sync).
+- IDs com `crypto.randomUUID()` no cliente. Apagar = `deleted_at`. Colunas em snake_case iguais no Dexie e no Postgres.
+- Progresso, meta e streak são **derivados** em `src/lib/reading.ts` (funções puras). Não criar colunas de cache para isso.
+- A regra da meta também existe em SQL (`pages_remaining_today`). Mudou uma, muda a outra, e os casos M1 a M6 do PRD §6 continuam passando.
+- "Hoje" sempre vem de `src/lib/day.ts` (fuso do perfil), nunca de `new Date()` direto.
+- Cores só pelos tokens (`bg-surface`, `text-accent`...). Nada de hex solto em componente.
+- Vidro só nos lugares listados em DESIGN §3.
+- Textos visíveis em PT-BR; mensagens da Amelie só vindas de `MESSAGES.md`/`messages.ts`.
+- Sem gerenciador de estado global, sem biblioteca de componentes, sem biblioteca de animação.
+
+## Comandos (depois do scaffold)
+- `npm run dev`: desenvolvimento
+- `npm test`: vitest
+- `npm run build`: build de produção (gera o service worker)
+
+## Testar no iPhone
+Push, instalação e login só funcionam de verdade no app instalado na Tela de Início (iOS 16.4+). Testar pela URL de preview da Vercel, não só pelo localhost.

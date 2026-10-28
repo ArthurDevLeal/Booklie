@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Confirmar livro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div style="position: absolute; top: 58px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Adicionar.dc.html" aria-label="Voltar" style="flex: none; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #2B2024; background: rgba(255,253,250,0.62); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <h1 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 26px; font-weight: 700">Adicionar à estante</h1>
+    </div>
+
+    <div style="display: flex; gap: 16px; align-items: center">
+      <div role="img" aria-label="Capa de Torto Arado" style="flex: none; width: 88px; height: 132px; border-radius: 8px; overflow: hidden; position: relative; background: #C4642A; box-shadow: 0 12px 26px rgba(196,100,42,0.30)">
+        <div style="position: absolute; left: 26px; top: 40px; width: 56px; height: 56px; border-radius: 50%; background: #F2B35B"></div>
+        <div style="position: absolute; left: 0; bottom: 0; width: 88px; height: 44px; background: #6E3418"></div>
+        <div style="position: absolute; left: 8px; top: 9px; right: 8px; font-family: Georgia, serif; font-size: 13px; line-height: 1.05; color: #FFF4E2">Torto<br>Arado</div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+        <button style="height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: #2B2024; cursor: pointer; background: #FFFDFA; border: 1px solid #EADFD8">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          Foto da capa
+        </button>
+        <button style="height: 42px; border-radius: 21px; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 600; color: #2B2024; cursor: pointer; background: #FFFDFA; border: 1px solid #EADFD8">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v18M16 3v18M8 3h8M8 21h8"/></svg>
+          Foto da lombada
+        </button>
+      </div>
+    </div>
+
+    <div style="background: #FFFDFA; border-radius: 20px; padding: 0 16px; box-shadow: 0 1px 0 #EADFD8">
+      <div style="display: flex; align-items: center; gap: 12px; height: 50px; border-bottom: 1px solid #EADFD8">
+        <label for="t" style="flex: none; width: 72px; font-size: 15px; color: #75656B">Título</label>
+        <input id="t" value="Torto Arado" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #2B2024; font: inherit; font-size: 16px; outline: none">
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; height: 50px; border-bottom: 1px solid #EADFD8">
+        <label for="a" style="flex: none; width: 72px; font-size: 15px; color: #75656B">Autor</label>
+        <input id="a" value="Itamar Vieira Junior" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #2B2024; font: inherit; font-size: 16px; outline: none">
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; height: 50px">
+        <label for="p" style="flex: none; width: 72px; font-size: 15px; color: #75656B">Páginas</label>
+        <input id="p" value="264" inputmode="numeric" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #2B2024; font: inherit; font-size: 16px; font-weight: 600; outline: none">
+        <span style="font-size: 13px; color: #75656B">do seu exemplar</span>
+      </div>
+    </div>
+
+    <div role="tablist" aria-label="Status" style="height: 42px; border-radius: 21px; padding: 4px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #F1E7E1">
+      <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+        <button role="tab" aria-selected="{{tab.selected}}" onClick="{{tab.pick}}" style="border: 0; border-radius: 17px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: {{tab.bg}}; color: {{tab.ink}}; box-shadow: {{tab.shadow}}">{{tab.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isReading}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #FFFDFA; border-radius: 20px; padding: 0 16px; box-shadow: 0 1px 0 #EADFD8">
+          <div style="display: flex; align-items: center; justify-content: space-between; height: 50px; border-bottom: 1px solid #EADFD8">
+            <span style="font-size: 15px; color: #75656B">Comecei em</span>
+            <span style="height: 32px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 15px; background: #F1E7E1">28 de out</span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; height: 50px">
+            <span style="font-size: 15px; color: #75656B">Quero terminar até</span>
+            <span style="height: 32px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; color: #9A3A58; background: #F7C6D3">12 de nov</span>
+          </div>
+        </div>
+        <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #4E3F44">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B94A6C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Cerca de <strong style="color: #2B2024">17 páginas por dia</strong> para terminar no prazo
+        </p>
+      </div>
+    </sc-if>
+    <sc-if value="{{isFinished}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFDFA; border-radius: 20px; padding: 0 16px; box-shadow: 0 1px 0 #EADFD8">
+        <div style="display: flex; align-items: center; justify-content: space-between; height: 50px">
+          <span style="font-size: 15px; color: #75656B">Terminei em</span>
+          <span style="height: 32px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 15px; background: #F1E7E1">Escolher data</span>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{isWant}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4E3F44">Ele vai para a fila do Quero ler. Quando começar, você escolhe o prazo.</p>
+    </sc-if>
+  </div>
+
+  <button style="position: absolute; left: 20px; right: 20px; bottom: 34px; height: 56px; border-radius: 28px; border: 0; font: inherit; font-size: 18px; font-weight: 700; color: #9A3A58; cursor: pointer; background: #F7C6D3; box-shadow: 0 10px 24px rgba(185,74,108,0.18), inset 0 1px 0 rgba(255,255,255,0.7)">Salvar na estante</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { status: 'reading' };
+  }
+  renderVals() {
+    const s = this.state.status;
+    const tab = (id, label) => ({
+      label: label,
+      selected: s === id ? 'true' : 'false',
+      bg: s === id ? '#FFFDFA' : 'transparent',
+      ink: s === id ? '#2B2024' : '#75656B',
+      shadow: s === id ? '0 2px 8px rgba(90,50,60,0.10)' : 'none',
+      pick: () => this.setState({ status: id })
+    });
+    return {
+      tabs: [tab('want', 'Quero ler'), tab('reading', 'Lendo'), tab('finished', 'Já li')],
+      isReading: s === 'reading',
+      isFinished: s === 'finished',
+      isWant: s === 'want'
+    };
+  }
+}
+</script>
+</body>
+</html>

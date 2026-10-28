@@ -1,0 +1,185 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Adicionar.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Adicionar livro",
+      "w": 390,
+      "x": 0,
+      "y": 1300
+    },
+    "Avaliar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Avaliar",
+      "w": 390,
+      "x": 940,
+      "y": 1300
+    },
+    "Confirmar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Confirmar livro",
+      "w": 390,
+      "x": 470,
+      "y": 1300
+    },
+    "Entrar.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Onboarding · entrar",
+      "w": 390,
+      "x": 470,
+      "y": 2600
+    },
+    "Estante.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Estante · lista",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Estatisticas.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Estatísticas",
+      "w": 390,
+      "x": 1410,
+      "y": 1300
+    },
+    "Historico.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Detalhe · histórico",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Hoje.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Hoje",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Instalar.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Onboarding · instalar",
+      "w": 390,
+      "x": 0,
+      "y": 2600
+    },
+    "Jornada.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Minha jornada",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Detalhe do livro",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Nome.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Onboarding · nome",
+      "w": 390,
+      "x": 940,
+      "y": 2600
+    },
+    "Perfil.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Perfil",
+      "w": 390,
+      "x": 1880,
+      "y": 1300
+    },
+    "Prateleira.dc.html": {
+      "h": 844,
+      "radius": 44,
+      "title": "Estante · prateleira",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Registrar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Registrar leitura",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-28T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "row1": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Leitura do dia a dia",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "row2": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Adicionar, avaliar e acompanhar",
+      "w": 240,
+      "x": 0,
+      "y": 1000
+    },
+    "row3": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Primeiro acesso",
+      "w": 240,
+      "x": 0,
+      "y": 2300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Hoje.dc.html",
+    "Estante.dc.html",
+    "Prateleira.dc.html",
+    "Registrar.dc.html",
+    "Historico.dc.html",
+    "Jornada.dc.html",
+    "Adicionar.dc.html",
+    "Confirmar.dc.html",
+    "Avaliar.dc.html",
+    "Estatisticas.dc.html",
+    "Perfil.dc.html",
+    "Instalar.dc.html",
+    "Entrar.dc.html",
+    "Nome.dc.html"
+  ],
+  "pages": [],
+  "title": "BookLie"
+}

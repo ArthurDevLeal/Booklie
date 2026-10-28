@@ -1,0 +1,148 @@
+# BookLie: Telas e fluxos
+
+Referência visual principal: `docs/design/references/01-principal-manga-app.webp`. Tokens e componentes em `DESIGN.md`.
+
+## Navegação
+
+Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Perfil**. O (+) é um botão rosa redondo no centro.
+
+| Rota | Tela | Tab bar |
+|---|---|---|
+| `/` | Hoje | sim |
+| `/estante` | Estante | sim |
+| `/adicionar` | Adicionar livro (busca) | não |
+| `/adicionar/confirmar` | Confirmar livro | não |
+| `/livro/:bookId` | Detalhe | não |
+| `/jornada` | Minha jornada (timeline dos lidos) | não |
+| `/estatisticas` | Estatísticas (v1: placeholder "em breve" da Amelie) | sim |
+| `/perfil` | Perfil | sim |
+| `/bem-vinda` | Onboarding | não |
+
+Bottom sheets (painéis que sobem de baixo, sem rota): **Registrar leitura**, **Avaliar**, **Começar a ler**, **Menu do livro**.
+
+Regra de entrada: sem sessão → `/bem-vinda`. Com sessão e `profiles.onboarded = false` → `/bem-vinda` no passo do nome.
+
+---
+
+## 1. Onboarding (`/bem-vinda`)
+
+Passos em tela cheia, com a ilustração do ícone da Amelie e um indicador de passo.
+
+1. **Instalar** (só no iPhone/iPad, quando **não** está em standalone):
+   - "Instale o BookLie na sua Tela de Início"
+   - 3 passos ilustrados: tocar em **Compartilhar** ⬆️ → **Adicionar à Tela de Início** → abrir pelo ícone da Amelie.
+   - Sem botão de pular no iOS (login e push dependem disso). Em computador ou Android, pular este passo.
+2. **Entrar:** "Entrar com Google" (botão claro com o logo do Google). Erro → "Não deu certo. Tentar de novo".
+3. **Nome:** "Como a Amelie te chama?", campo já preenchido com **Poquela**.
+4. **Lembrete (v1.1):** escolher o horário (de 15 em 15 min, padrão 21:00) e o botão **"Ativar lembretes da Amelie"**, que pede a permissão. "Agora não" segue em frente. Na v1 este passo não existe.
+5. **Primeiro livro:** "Qual livro você está lendo agora?", com os botões **Buscar livro** (→ `/adicionar`) e "Depois". Grava `onboarded = true`.
+
+## 2. Hoje (`/`)
+
+Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
+
+**Topo, "Lendo agora"** (~380 px):
+- Fundo = a capa do livro ativo, ampliada e desfocada, com um véu escuro leve. Ao deslizar para outro livro, a cor do fundo muda (transição de 0,5 s; sem transição com `prefers-reduced-motion`).
+- Cabeçalho branco: data + título "Lendo agora" + botão de busca de vidro.
+- Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel e botão pastel **Registrar leitura**. O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
+- Sem livros lendo: o topo mostra a Amelie + "Que tal começar um livro da fila?".
+
+**Gaveta rosinha** (cantos de 32 px, sobe por cima do topo):
+1. **Amelie + streak:** avatar, mensagem sorteada (`MESSAGES.md`, ordem: voltou depois de dias > streak em risco > meta batida > mensagem do dia) e o chip 🔥 N. Tocar no chip abre um mini-sheet: streak atual, maior streak e "❄️ congelamento disponível/usado esta semana".
+2. **Semana em foguinhos + meta:** 7 dias (seg–dom), âmbar = leu, pastel = hoje, tracejado = ainda não chegou, ❄️ = congelado. Embaixo, a barra "20 de 30 páginas hoje" (some se não houver prazos).
+3. **Próximos da fila:** lista de Leituras `want` (capa, título, autor, páginas), da mais antiga para a mais nova na fila. "Ver todos" leva à Estante, aba Quero ler.
+
+**Vazio** (nenhum livro): Amelie + "Sua estante está vazia, {nome}! Vamos adicionar o primeiro?" + botão **Adicionar livro**.
+
+## 3. Registrar leitura (sheet)
+
+- Título: nome do livro + mini capa.
+- Controle segmentado de vidro: **Estou na página** | **Li X páginas**.
+- Campo numérico grande (`inputmode="numeric"`), com foco automático.
+- Prévia ao vivo: "142 → 160 · +18 páginas · **47%**".
+- **Salvar** (rosa, largura total). Desabilitado se o valor for inválido (PRD §4.1).
+- Ao salvar:
+  - Fecha o sheet, e a % do card/detalhe anima até o novo valor (contador de 600 ms).
+  - Se bateu a meta do dia agora: toast/banner de comemoração com uma mensagem "Meta batida".
+  - Se chegou na última página: abre "Terminou? 🎉" com **Sim, terminei!** (→ Avaliar) | **Ainda não** (o registro fica, o status não muda).
+
+## 4. Adicionar livro (`/adicionar`)
+
+- Header com campo de busca de vidro (foco automático): "Título, autor ou ISBN". Ao lado, o ícone de **scanner** (v1.1).
+- Resultados em seções: **Open Library** e **Google Books** (PRD §4.6). Cada item: capa 48×72 (placeholder com a cor do hash se não houver capa), título, autor, ano e "336 págs" se houver.
+- Estados: digitando (<3 caracteres) → dicas; carregando → 3 linhas skeleton; sem resultado → Amelie + "Não achei esse, {nome}"; offline → "Sem conexão. Tente de novo ou cadastre manualmente".
+- Rodapé fixo: **Cadastrar manualmente**.
+- Tocar num resultado → Confirmar.
+
+### Confirmar livro (`/adicionar/confirmar`)
+- Capa grande centralizada (v1.1: "Tirar foto da capa" / "Foto da lombada").
+- Campos editáveis: título*, autor(es), **páginas*** (com o aviso "Use o número do seu exemplar"), editora, ano, sinopse (textarea).
+- **Status:** segmentado `Quero ler | Lendo | Já li`.
+  - **Lendo:** "Comecei em" (data, padrão hoje) + "Quero terminar até" (data opcional), com a prévia "≈ 18 páginas por dia".
+  - **Já li:** "Terminei em" (data) + estrelas + comentário opcionais.
+- **Salvar na estante** → vai para o detalhe do livro novo.
+- Mesmo livro já na estante (mesmo ISBN, ou título+autor iguais): aviso "Esse já está na sua estante" com **Ver livro** | **Adicionar mesmo assim**.
+
+## 5. Estante (`/estante`)
+
+- Título grande "Estante". À direita: busca (filtra por título/autor) e o alternador **lista ⇄ prateleira**.
+- Abas com contador: **Lendo (2) · Quero ler (8) · Lidos (14) · Abandonados (1)**. A aba escolhida fica salva em `localStorage`.
+- **Visão lista** (igual ao "My Library" da referência):
+  - **Lendo:** linha com capa 64×96, título, autor, "pág. 142 · 42%" em rosa e "último registro há 2 dias".
+  - **Quero ler:** grade de 3 colunas com capa e título. Ordem: os adicionados por último primeiro.
+  - **Lidos:** grade de 3 colunas com capa, estrelas e selo "2x" quando houver. Ordem: `finished_on` mais recente primeiro.
+  - **Abandonados:** lista com opacidade 0,5 e "parou em 37%".
+- **Visão prateleira:** os livros da aba ativa em prateleiras de vidro horizontais. Cada livro é uma lombada: largura proporcional às páginas (entre 28 e 56 px), altura entre 150 e 180 px (variação fixa por hash do id), cor `spine_color` (ou a foto da lombada, v1.1) e título vertical. Os abandonados ficam esmaecidos. Tocar abre o detalhe.
+- **Vazio por aba:** Amelie + uma frase ("Nenhum livro aqui ainda").
+- Na aba **Lidos**, o botão **Ver minha jornada** abre a timeline (seção 5.1).
+
+### 5.1 Minha jornada (`/jornada`)
+- Timeline de todos os livros terminados, do mais recente ao mais antigo, agrupada por ano (marco rosa antigo com o ano).
+- Cada marco: data em que terminou (dia + mês) e um card com capa 52×78, título, selo "2x" se for releitura, autor, estrelas e o começo do comentário em itálico (2 linhas). Tocar abre o detalhe.
+- Subtítulo: "N livros lidos desde {mês e ano do primeiro}".
+- Vazio: Amelie + "Quando você terminar o primeiro livro, a sua jornada começa aqui."
+
+## 6. Detalhe do livro (`/livro/:bookId`)
+
+Layout da tela "Boku no Hero" da referência 01:
+
+1. **Hero (topo, ~45% da altura):** a capa ampliada, desfocada (`blur(40px)`, `scale(1.3)`, saturação 1,2), com degradê até `--bg`. Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
+2. **Bloco de identidade** (sobreposto à base do hero): capa nítida 112×168 com sombra, e à direita o título (28 px, negrito, até 3 linhas), o autor, o chip de status (e "2x" se houver) e as estrelas, se avaliado.
+3. **Ação principal**, conforme o status:
+   - `reading`: botão rosa **Registrar leitura** + barra "42% · pág. 142 de 336" + linha da meta.
+   - `want`: **Começar a ler** (sheet com início e prazo + prévia de pág/dia).
+   - `finished`: **Avaliar** (se ainda não avaliou) ou **Reler**.
+   - `abandoned`: **Retomar leitura**.
+4. **Abas** (segmentado de vidro): **Detalhes · Histórico · Parecidos**.
+   - **Detalhes:** sinopse (recolhida em 6 linhas, com "ler mais"), páginas, editora, ano, ISBN, assuntos (chips), datas da leitura atual (início, prazo, fim).
+   - **Histórico (timeline):** referência `08-historico-timeline.jpg`. Linha vertical pastel com um marco por dia de leitura (mais recente no topo): data à esquerda (dia em Quicksand + mês) e um card "+8 páginas, chegou na página 111" com botão de editar (lápis) → editar/apagar o registro. O último marco é "Começou a ler" (com o prazo escolhido), em âmbar. Leituras anteriores aparecem abaixo como marcos "1ª leitura, terminada em 3 de fev de 2025" com as estrelas e o comentário.
+   - **Parecidos:** v1 → Amelie "Em breve vou farejar livros parecidos pra você 🐾". v1.1 → carrossel de capas; tocar abre uma prévia (sheet) com sinopse e **Quero ler**.
+5. **Menu ⋯:** Editar livro, Mudar status (Abandonar / Retomar), Reler (se `finished`), Excluir livro (confirmação: "Apagar {livro} e todo o histórico?").
+
+## 7. Avaliar (sheet)
+
+- "Que nota {livro} merece?"
+- 5 estrelas grandes: tocar na metade esquerda = meia estrela. Arrastar desliza a nota.
+- Comentário: textarea "O que você achou?" (até 2.000 caracteres, com contador a partir de 1.800).
+- **Salvar** | **Depois**. Ao salvar pela primeira vez: comemoração "Livro terminado".
+
+## 8. Estatísticas (`/estatisticas`, v1.1)
+
+- Seletor de ano (o atual por padrão).
+- Tiles de vidro (2×2): **Livros lidos**, **Páginas lidas**, **Streak atual 🔥**, **Maior streak**.
+- **Calendário estilo GitHub:** 53 colunas × 7 linhas (seg a dom), com rolagem horizontal começando no fim (hoje). 5 tons de rosa por páginas no dia: 0 / 1–9 / 10–24 / 25–49 / 50+. Dias congelados com ❄️. Tocar num dia mostra uma tooltip "12 de out · 34 páginas". Legenda "menos ▢▢▢▢▢ mais".
+- **Lidos em {ano}:** grade de capas com as estrelas.
+
+## 9. Perfil (`/perfil`)
+
+- Avatar da Amelie + "Como a Amelie te chama" (editável).
+- **Lembrete diário** (v1.1): toggle + horário. Se a permissão foi negada: "Ative as notificações em Ajustes > Notificações > BookLie".
+- **Fuso horário** (select, padrão São Paulo).
+- **Sair da conta** (com o aviso de mudanças não enviadas, ARCHITECTURE §4).
+- Rodapé: "Feito com 💗 para a Poquela · v1.0".
+
+## Estados globais
+
+- **Offline:** um chip de vidro discreto no topo "Offline · suas mudanças serão enviadas depois". Nada fica bloqueado, exceto a busca de livros, a assinatura do push e o login.
+- **Erro de sync:** silencioso, tenta de novo. Se o outbox tiver itens há mais de 24 h, mostrar o chip "Não consegui sincronizar".
+- **Carregando:** as telas leem do Dexie, então não há spinner de página inteira. Skeleton só na busca.

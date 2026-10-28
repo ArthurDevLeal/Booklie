@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha jornada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div aria-hidden="true" style="position: absolute; right: -90px; top: -110px; width: 320px; height: 280px; border-radius: 50%; background: rgba(247,198,211,0.7); filter: blur(60px)"></div>
+
+  <div style="position: absolute; top: 56px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 14px">
+    <a href="Prateleira.dc.html" aria-label="Voltar para a estante" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #2B2024; background: rgba(255,253,250,0.62); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </a>
+    <div>
+      <h1 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Minha jornada</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; color: #4E3F44">14 livros lidos desde março de 2025</p>
+    </div>
+  </div>
+
+  <ol aria-label="Livros lidos, do mais recente ao mais antigo" style="position: absolute; top: 196px; left: 20px; right: 20px; margin: 0; padding: 0; list-style: none">
+    <sc-for list="{{entries}}" as="e" hint-placeholder-count="6">
+      <li style="display: grid; grid-template-columns: 22px 40px minmax(0, 1fr); column-gap: 10px">
+        <div aria-hidden="true" style="position: relative; display: flex; justify-content: center">
+          <span style="position: absolute; top: 0; bottom: 0; width: 2px; background: #F7C6D3"></span>
+          <sc-if value="{{e.isYear}}" hint-placeholder-val="{{ false }}">
+            <span style="position: relative; margin-top: 6px; width: 10px; height: 10px; border-radius: 5px; background: #B94A6C"></span>
+          </sc-if>
+          <sc-if value="{{e.isBook}}" hint-placeholder-val="{{ true }}">
+            <span style="position: relative; margin-top: 28px; width: 16px; height: 16px; border-radius: 8px; box-sizing: border-box; background: #FFFDFA; border: 4px solid #F7C6D3"></span>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{e.isYear}}" hint-placeholder-val="{{ false }}">
+          <h2 style="grid-column: 2 / 4; margin: 0 0 12px; font-family: Quicksand, -apple-system, sans-serif; font-size: 20px; font-weight: 700; color: #B94A6C">{{e.year}}</h2>
+        </sc-if>
+
+        <sc-if value="{{e.isBook}}" hint-placeholder-val="{{ true }}">
+          <div style="padding-top: 20px; display: flex; flex-direction: column; align-items: center">
+            <span style="font-family: Quicksand, -apple-system, sans-serif; font-size: 22px; font-weight: 700; line-height: 1">{{e.day}}</span>
+            <span style="font-size: 12px; color: #75656B">{{e.month}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{e.isBook}}" hint-placeholder-val="{{ true }}">
+          <a href="Main.dc.html" style="margin-bottom: 12px; padding: 12px; border-radius: 20px; display: flex; gap: 12px; text-decoration: none; color: #2B2024; background: #FFFDFA; box-shadow: 0 8px 24px rgba(90,50,60,0.05)">
+            <span role="img" aria-label="Capa de {{e.title}}" style="flex: none; width: 52px; height: 78px; border-radius: 6px; overflow: hidden; position: relative; background: {{e.bg}}; box-shadow: 0 6px 14px rgba(90,50,60,0.18)">
+              <span style="position: absolute; left: 14px; top: 30px; width: 32px; height: 32px; border-radius: 50%; background: {{e.shape}}"></span>
+              <span style="position: absolute; left: 5px; top: 5px; right: 5px; font-family: Georgia, serif; font-size: 8px; line-height: 1.05; color: {{e.ink}}">{{e.title}}</span>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="display: flex; align-items: center; gap: 6px">
+                <span style="font-family: Quicksand, -apple-system, sans-serif; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.title}}</span>
+                <sc-if value="{{e.again}}" hint-placeholder-val="{{ false }}">
+                  <span style="flex: none; font-size: 11px; font-weight: 700; color: #9A3A58; background: #F7C6D3; border-radius: 8px; padding: 1px 6px">2x</span>
+                </sc-if>
+              </span>
+              <span style="font-size: 13px; color: #75656B">{{e.author}}</span>
+              <span role="img" aria-label="{{e.rateLabel}}" style="display: flex; gap: 2px">
+                <sc-for list="{{e.stars}}" as="s" hint-placeholder-count="5">
+                  <span style="position: relative; width: 14px; height: 14px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#EADFD8" aria-hidden="true" style="position: absolute; left: 0; top: 0"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6 12 2.5"/></svg>
+                    <span style="position: absolute; left: 0; top: 0; height: 14px; overflow: hidden; width: {{s.w}}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="#E8A33D" aria-hidden="true"><polygon points="12 2.5 14.9 8.6 21.5 9.4 16.6 14 17.9 20.6 12 17.3 6.1 20.6 7.4 14 2.5 9.4 9.1 8.6 12 2.5"/></svg>
+                    </span>
+                  </span>
+                </sc-for>
+              </span>
+              <span style="font-family: Quicksand, -apple-system, sans-serif; font-size: 14px; line-height: 1.35; color: #4E3F44; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{e.quote}}</span>
+            </span>
+          </a>
+        </sc-if>
+      </li>
+    </sc-for>
+  </ol>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stars = (r) => [1, 2, 3, 4, 5].map((i) => ({ w: r >= i ? '14px' : r >= i - 0.5 ? '7px' : '0px' }));
+    const fmt = (r) => String(r).replace('.', ',') + ' estrelas';
+    const book = (day, month, title, author, rating, quote, bg, shape, ink, again) => ({
+      isBook: true, isYear: false, day: day, month: month, title: title, author: author,
+      stars: stars(rating), rateLabel: fmt(rating), quote: quote, bg: bg, shape: shape, ink: ink, again: !!again
+    });
+    const year = (y) => ({ isYear: true, isBook: false, year: y, stars: [] });
+    return {
+      entries: [
+        year('2026'),
+        book('18', 'out', 'Dom Casmurro', 'Machado de Assis', 5, 'Li de novo e mudei de ideia sobre a Capitu.', '#E8DCC4', '#C27B6B', '#6B1F1F', true),
+        book('02', 'out', 'A Hora da Estrela', 'Clarice Lispector', 4.5, 'Curtinho e me deixou pensando a semana inteira.', '#E9B949', '#F6E3A1', '#2A1E05'),
+        book('14', 'set', 'O Avesso da Pele', 'Jeferson Tenório', 4, 'Forte. Precisei de pausas.', '#1F3A5F', '#5E86B8', '#E6EEF8'),
+        book('28', 'ago', 'Quarto de Despejo', 'Carolina Maria de Jesus', 4.5, 'Todo mundo devia ler.', '#8C2F39', '#D98A92', '#F8E6E8')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

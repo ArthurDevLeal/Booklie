@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estatísticas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FDF1F4; color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div style="position: absolute; top: 58px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Estatísticas</h1>
+      <button aria-label="Escolher ano" style="height: 38px; padding: 0 12px 0 14px; border-radius: 19px; display: flex; align-items: center; gap: 4px; font: inherit; font-size: 15px; font-weight: 600; color: #2B2024; cursor: pointer; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px rgba(90,50,60,0.10)">
+        2026
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+
+    <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #FFFDFA; border-radius: 24px; box-shadow: 0 10px 30px rgba(90,50,60,0.06); overflow: hidden">
+      <div style="padding: 14px 16px">
+        <dt style="font-size: 14px; color: #75656B">Livros lidos</dt>
+        <dd style="margin: 2px 0 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">8</dd>
+      </div>
+      <div style="padding: 14px 16px">
+        <dt style="font-size: 14px; color: #75656B">Páginas lidas</dt>
+        <dd style="margin: 2px 0 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">2.184</dd>
+      </div>
+      <div style="padding: 14px 16px">
+        <dt style="font-size: 14px; color: #75656B">Sequência atual</dt>
+        <dd style="margin: 2px 0 0; display: flex; align-items: center; gap: 6px; font-family: Quicksand, -apple-system, sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">12
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#E8A33D" stroke="#C7841F" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        </dd>
+      </div>
+      <div style="padding: 14px 16px">
+        <dt style="font-size: 14px; color: #75656B">Maior sequência</dt>
+        <dd style="margin: 2px 0 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">23</dd>
+      </div>
+    </dl>
+
+    <section aria-label="Dias de leitura" style="background: #FFFDFA; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(90,50,60,0.06)">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 19px; font-weight: 700">Dias de leitura</h2>
+        <span style="font-size: 13px; color: #75656B">últimas 20 semanas</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <div aria-hidden="true" style="display: grid; grid-template-rows: repeat(7, 12px); row-gap: 3px; font-size: 10px; color: #75656B; line-height: 12px">
+          <span>S</span><span></span><span>Q</span><span></span><span>S</span><span></span><span>D</span>
+        </div>
+        <div role="img" aria-label="Calendário de dias lidos: cores mais fortes em dias com mais páginas" style="width: 297px; display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px">
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="140">
+            <div style="width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; background: {{c.bg}}; border: {{c.border}}"></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #75656B">
+        <span style="display: flex; align-items: center; gap: 6px">
+          <span style="width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; border: 1.5px dashed #7FA6C9"></span>dia congelado
+        </span>
+        <span style="display: flex; align-items: center; gap: 4px">menos
+          <sc-for list="{{legend}}" as="l" hint-placeholder-count="5">
+            <span style="width: 12px; height: 12px; border-radius: 3px; background: {{l}}"></span>
+          </sc-for>
+          mais</span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: Quicksand, -apple-system, sans-serif; font-size: 21px; font-weight: 700">Lidos em 2026</h2>
+      <div style="display: flex; gap: 12px">
+        <sc-for list="{{read}}" as="b" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 6px; width: 76px">
+            <div role="img" aria-label="Capa de {{b.title}}" style="width: 76px; height: 114px; border-radius: 8px; overflow: hidden; position: relative; background: {{b.bg}}; box-shadow: 0 8px 18px rgba(90,50,60,0.18)">
+              <div style="position: absolute; left: 20px; top: 46px; width: 44px; height: 44px; border-radius: 50%; background: {{b.shape}}"></div>
+              <div style="position: absolute; left: 7px; top: 8px; right: 7px; font-family: Georgia, serif; font-size: 11px; line-height: 1.05; color: {{b.ink}}">{{b.title}}</div>
+            </div>
+            <span style="font-size: 12px; color: #C7841F" aria-label="{{b.rateLabel}}">{{b.stars}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Navegação principal" style="position: absolute; left: 16px; right: 16px; bottom: 26px; height: 68px; border-radius: 34px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: rgba(255,253,250,0.62); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 36px rgba(90,50,60,0.16)">
+    <a href="Hoje.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</a>
+    <a href="Estante.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></svg>Estante</a>
+    <a href="Adicionar.dc.html" aria-label="Adicionar livro" style="justify-self: center; width: 52px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center; color: #B94A6C; background: #F7C6D3; box-shadow: 0 8px 20px rgba(185,74,108,0.25), inset 0 1px 0 rgba(255,255,255,0.7)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></a>
+    <a href="Estatisticas.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #B94A6C; font-size: 11px; font-weight: 700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Estatísticas</a>
+    <a href="Perfil.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #75656B; font-size: 11px; font-weight: 500">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rose = (a) => 'rgba(185,74,108,' + a + ')';
+    const heat = ['#F1E7E1', rose(0.25), rose(0.5), rose(0.75), '#B94A6C'];
+    const today = 19 * 7 + 2;
+    const frozen = 128;
+    const cells = [];
+    for (let i = 0; i < 140; i++) {
+      if (i > today) { cells.push({ bg: 'transparent', border: '0' }); continue; }
+      if (i === frozen) { cells.push({ bg: 'transparent', border: '1.5px dashed #7FA6C9' }); continue; }
+      const n = (i * 7919) % 11;
+      let lvl = n < 3 ? 0 : n < 6 ? 1 : n < 8 ? 2 : n < 10 ? 3 : 4;
+      if (i >= today - 12 && lvl === 0) lvl = 1;
+      if (i === today) lvl = 2;
+      cells.push({ bg: heat[lvl], border: '0' });
+    }
+    return {
+      cells: cells,
+      legend: heat,
+      read: [
+        { title: 'Dom Casmurro', bg: '#E8DCC4', shape: '#C27B6B', ink: '#6B1F1F', stars: '★★★★★', rateLabel: '5 estrelas' },
+        { title: 'A Hora da Estrela', bg: '#E9B949', shape: '#F6E3A1', ink: '#2A1E05', stars: '★★★★½', rateLabel: '4,5 estrelas' },
+        { title: 'O Avesso da Pele', bg: '#1F3A5F', shape: '#5E86B8', ink: '#E6EEF8', stars: '★★★★', rateLabel: '4 estrelas' },
+        { title: 'Quarto de Despejo', bg: '#8C2F39', shape: '#D98A92', ink: '#F8E6E8', stars: '★★★★½', rateLabel: '4,5 estrelas' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

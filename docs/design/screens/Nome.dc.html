@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Como a Amelie te chama</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B94A6C}a:hover{color:#9A3A58}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: linear-gradient(180deg, #F7D3DD 0%, #FAE9E6 26%, #FDF1F4 50%); color: #2B2024; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif">
+
+  <div style="position: absolute; top: 64px; left: 24px; right: 24px; display: flex; justify-content: center">
+    <div aria-label="Passo 3 de 3" style="display: flex; gap: 6px">
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: rgba(185,74,108,0.25)"></span>
+      <span style="width: 6px; height: 6px; border-radius: 3px; background: rgba(185,74,108,0.25)"></span>
+      <span style="width: 22px; height: 6px; border-radius: 3px; background: #B94A6C"></span>
+    </div>
+  </div>
+
+  <div style="position: absolute; top: 130px; left: 20px; right: 20px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; gap: 12px; align-items: flex-end">
+      <img src="/_blob/e53b2aaf41dc3023c52509e39d8fcd8d" alt="Amelie" style="flex: none; width: 72px; height: 72px; border-radius: 36px; object-fit: cover; box-shadow: 0 12px 28px rgba(90,50,60,0.22)">
+      <div style="padding: 14px 16px; border-radius: 22px 22px 22px 6px; font-family: Quicksand, -apple-system, sans-serif; font-size: 20px; line-height: 1.3; font-weight: 700; background: rgba(255,253,250,0.78); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 26px rgba(90,50,60,0.10)">Au au! Como você quer que eu te chame?</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <label for="nick" style="font-size: 15px; color: #4E3F44">Seu apelido</label>
+      <input id="nick" value="{{nick}}" onChange="{{onInput}}" style="height: 64px; box-sizing: border-box; border-radius: 20px; border: 1px solid #EADFD8; background: #FFFDFA; color: #2B2024; font-family: Quicksand, -apple-system, sans-serif; font-size: 28px; font-weight: 700; padding: 0 18px; outline: none; caret-color: #B94A6C; box-shadow: 0 8px 22px rgba(90,50,60,0.06)">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 15px; color: #4E3F44">Ou escolha um</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+          <button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="height: 40px; padding: 0 16px; border-radius: 20px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: {{c.ink}}; background: {{c.bg}}; border: {{c.border}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <button style="position: absolute; left: 20px; right: 20px; bottom: 44px; height: 56px; border-radius: 28px; border: 0; font: inherit; font-size: 18px; font-weight: 700; color: #9A3A58; cursor: pointer; background: #F7C6D3; box-shadow: 0 10px 24px rgba(185,74,108,0.18), inset 0 1px 0 rgba(255,255,255,0.7)">Continuar</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { nick: 'Poquela' };
+  }
+  renderVals() {
+    const nick = this.state.nick;
+    const chips = ['Poquela', 'Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda'].map((label) => ({
+      label: label,
+      pressed: nick === label ? 'true' : 'false',
+      bg: nick === label ? '#F7C6D3' : '#FFFDFA',
+      ink: nick === label ? '#9A3A58' : '#4E3F44',
+      border: nick === label ? '1px solid #F7C6D3' : '1px solid #EADFD8',
+      pick: () => this.setState({ nick: label })
+    }));
+    return {
+      nick: nick,
+      onInput: (e) => this.setState({ nick: e.target.value }),
+      chips: chips
+    };
+  }
+}
+</script>
+</body>
+</html>
