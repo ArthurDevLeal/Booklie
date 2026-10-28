@@ -126,3 +126,37 @@ export function amelieSituation(logs: Log[], today: string, hour: number, goals:
   if (goals.some(Boolean) && totalLeftToday(goals) === 0) return { kind: 'goal' as const, days: current }
   return { kind: 'day' as const, days: current }
 }
+
+// ===== estatísticas (SCREENS §8) =====
+
+/** Livros terminados no ano (cada releitura conta) e páginas registradas no ano (correções negativas descontam). */
+export function yearTotals(readings: Pick<Reading, 'status' | 'finished_on' | 'deleted_at'>[], logs: Log[], year: number) {
+  const inYear = (day: string | null) => !!day && day.startsWith(`${year}-`)
+  return {
+    books: live(readings).filter((r) => r.status === 'finished' && inYear(r.finished_on)).length,
+    pages: Math.max(sum(live(logs).filter((l) => inYear(l.logged_on))), 0),
+  }
+}
+
+/** Tom do calendário: 0 / 1–9 / 10–24 / 25–49 / 50+ páginas. */
+export const heatLevel = (pages: number) => (pages <= 0 ? 0 : pages < 10 ? 1 : pages < 25 ? 2 : pages < 50 ? 3 : 4)
+
+export type CalendarDay = { day: string; pages: number; level: number; frozen: boolean; inYear: boolean; future: boolean }
+
+/** Calendário do ano em semanas (colunas seg–dom), da semana de 1º de janeiro até a de 31 de dezembro. */
+export function yearCalendar(logs: Log[], today: string, year: number): CalendarDay[][] {
+  const pages = new Map<string, number>()
+  for (const l of live(logs)) if (l.pages > 0) pages.set(l.logged_on, (pages.get(l.logged_on) ?? 0) + l.pages)
+  const frozen = new Set(streak(logs, today).frozen)
+  const weeks: CalendarDay[][] = []
+  for (let start = weekStart(`${year}-01-01`); start <= `${year}-12-31`; start = addDays(start, 7)) {
+    weeks.push(
+      Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(start, i)
+        const n = pages.get(day) ?? 0
+        return { day, pages: n, level: heatLevel(n), frozen: frozen.has(day), inYear: day.startsWith(`${year}-`), future: day > today }
+      }),
+    )
+  }
+  return weeks
+}

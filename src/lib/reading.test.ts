@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './day'
-import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays } from './reading'
+import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays, yearCalendar, yearTotals, heatLevel } from './reading'
 
 // Casos do PRD §6. Hoje = quinta, 29/10/2026 (semana de seg 26/10 a dom 01/11).
 const HOJE = '2026-10-29'
@@ -152,5 +152,35 @@ describe('tela Hoje (SCREENS §2)', () => {
     const feita = dailyGoal(lendo(em(9)), 300, [log(HOJE, 30)], HOJE)
     expect(amelieSituation([log(HOJE, 30)], HOJE, 21, [feita, null]).kind).toBe('goal')
     expect(amelieSituation([log(HOJE, 30)], HOJE, 21, [null]).kind).toBe('day')
+  })
+})
+
+describe('estatísticas (SCREENS §8)', () => {
+  it('totais do ano: releitura conta, apagado e outro ano não, correção desconta', () => {
+    const readings = [
+      { status: 'finished' as const, finished_on: '2026-03-01', deleted_at: null },
+      { status: 'finished' as const, finished_on: '2026-09-01', deleted_at: null }, // releitura
+      { status: 'finished' as const, finished_on: '2025-12-31', deleted_at: null },
+      { status: 'finished' as const, finished_on: '2026-05-01', deleted_at: '2026-06-01' },
+      { status: 'reading' as const, finished_on: null, deleted_at: null },
+    ]
+    const logs = [log('2026-01-02', 30), log('2026-01-03', -5), log('2025-12-31', 100), log('2026-02-01', 50, '2026-02-02')]
+    expect(yearTotals(readings, logs, 2026)).toEqual({ books: 2, pages: 25 })
+  })
+
+  it('tons nos limites 0 / 1–9 / 10–24 / 25–49 / 50+', () => {
+    expect([0, 1, 9, 10, 24, 25, 49, 50].map(heatLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
+  })
+
+  it('calendário: semanas seg–dom cobrindo o ano, soma só páginas positivas, marca congelado', () => {
+    // 2026-01-01 é quinta; a primeira coluna começa na segunda 2025-12-29
+    const weeks = yearCalendar([log('2026-01-05', 12), log('2026-01-05', -4), log('2026-01-07', 3)], '2026-01-08', 2026)
+    expect(weeks[0][0]).toMatchObject({ day: '2025-12-29', inYear: false })
+    expect(weeks.at(-1)!.some((d) => d.day === '2026-12-31')).toBe(true)
+    expect(weeks.every((w) => w.length === 7)).toBe(true)
+    const days = Object.fromEntries(weeks.flat().map((d) => [d.day, d]))
+    expect(days['2026-01-05']).toMatchObject({ pages: 12, level: 2 })
+    expect(days['2026-01-06'].frozen).toBe(true) // 1ª falta da semana perdoada
+    expect(days['2026-01-09'].future).toBe(true)
   })
 })
