@@ -3,8 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutlet } from 'react-router'
+import { Swap } from './components/Swap'
 import { TabBar } from './components/TabBar'
-import { db } from './lib/db'
+import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
 import { sync } from './lib/sync'
 import AddBook from './screens/AddBook'
@@ -19,13 +20,6 @@ import Today from './screens/Today'
 
 // abas da TabBar, da esquerda para a direita
 const TAB_PATHS = ['/', '/estante', '/estatisticas', '/perfil']
-
-// a tela que chega vem do lado da aba (direita = aba seguinte) e a que sai vai para o outro
-const slide = {
-  enter: (dir: number) => ({ x: dir * 48, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir * -48, opacity: 0 }),
-}
 
 /** O toque começou num carrossel que rola de lado (ou num painel aberto)? Aí o arrasto é dele, não troca de aba. */
 function ownsHorizontalSwipe(target: EventTarget) {
@@ -42,8 +36,6 @@ function WithTabBar() {
   const navigate = useNavigate()
   const outlet = useOutlet()
   const index = TAB_PATHS.indexOf(pathname)
-  const [nav, setNav] = useState({ index, dir: 0 })
-  if (nav.index !== index) setNav({ index, dir: Math.sign(index - nav.index) })
   const start = useRef<{ x: number; y: number } | null>(null)
 
   function onTouchEnd(e: TouchEvent) {
@@ -69,11 +61,7 @@ function WithTabBar() {
       }}
       onTouchEnd={onTouchEnd}
     >
-      <AnimatePresence mode="popLayout" initial={false} custom={nav.dir}>
-        <motion.div key={pathname} custom={nav.dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', bounce: 0, visualDuration: 0.3 }}>
-          {outlet}
-        </motion.div>
-      </AnimatePresence>
+      <Swap index={index}>{outlet}</Swap>
       <TabBar />
     </div>
   )
@@ -83,6 +71,63 @@ function WithTabBar() {
 function AfterOnboarding() {
   const next = useLocation().state?.next
   return <Navigate to={next === '/adicionar' ? next : '/'} replace />
+}
+
+// pilha de telas do iPhone: a nova entra pela direita por cima; ao voltar, a de cima sai pela direita
+const push = {
+  enter: (dir: number) => ({ x: dir > 0 ? '100%' : '-25%', zIndex: 1 }),
+  center: { x: 0, zIndex: 1 },
+  exit: (dir: number) => ({ x: dir > 0 ? '-25%' : '100%', zIndex: dir > 0 ? 0 : 2 }),
+}
+
+type StackProps = { session: Session | null; onboarding: boolean; profile: ProfileRow | null | undefined }
+
+/**
+ * Cada tela rola dentro da própria camada fixa (não na janela): assim duas telas convivem durante a animação,
+ * cada uma guarda a sua rolagem e o que é `fixed` dentro dela (rodapé do Confirmar) anda junto.
+ * As abas de baixo são uma tela só aqui; entre elas quem anima é o WithTabBar.
+ */
+function Stack({ session, onboarding, profile }: StackProps) {
+  const location = useLocation()
+  const screen = TAB_PATHS.includes(location.pathname) ? 'abas' : location.pathname
+  // idx do histórico do React Router: menor que o anterior = voltou
+  const idx: number = window.history.state?.idx ?? 0
+  const [nav, setNav] = useState({ screen, idx, dir: 1 })
+  if (nav.screen !== screen) setNav({ screen, idx, dir: idx < nav.idx ? -1 : 1 })
+  else if (nav.idx !== idx) setNav({ ...nav, idx })
+
+  return (
+    <AnimatePresence initial={false} custom={nav.dir}>
+      <motion.div
+        key={screen}
+        data-screen
+        custom={nav.dir}
+        variants={push}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{ type: 'spring', bounce: 0, visualDuration: 0.4 }}
+        className="fixed inset-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
+      >
+        <Routes location={location}>
+          <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
+          <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
+            <Route element={<WithTabBar />}>
+              <Route index element={<Today />} />
+              <Route path="estante" element={<Shelf />} />
+              <Route path="estatisticas" element={<Stats />} />
+              <Route path="perfil" element={<Profile />} />
+            </Route>
+            <Route path="adicionar" element={<AddBook />} />
+            <Route path="adicionar/confirmar" element={<ConfirmBook />} />
+            <Route path="livro/:bookId" element={<BookDetail />} />
+            <Route path="jornada" element={<Journey />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  )
 }
 
 export default function App() {
@@ -112,22 +157,7 @@ export default function App() {
     // quem pediu menos movimento no iPhone: some o deslizar, fica só o esmaecer
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <Routes>
-          <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
-          <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
-            <Route element={<WithTabBar />}>
-              <Route index element={<Today />} />
-              <Route path="estante" element={<Shelf />} />
-              <Route path="estatisticas" element={<Stats />} />
-              <Route path="perfil" element={<Profile />} />
-            </Route>
-            <Route path="adicionar" element={<AddBook />} />
-            <Route path="adicionar/confirmar" element={<ConfirmBook />} />
-            <Route path="livro/:bookId" element={<BookDetail />} />
-            <Route path="jornada" element={<Journey />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
+        <Stack session={session} onboarding={onboarding} profile={profile} />
       </BrowserRouter>
     </MotionConfig>
   )

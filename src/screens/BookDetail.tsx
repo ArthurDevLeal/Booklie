@@ -10,6 +10,7 @@ import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Segmented } from '../components/Segmented'
 import { Stars } from '../components/Stars'
+import { Swap } from '../components/Swap'
 import { coverOf } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatDay } from '../lib/day'
@@ -144,9 +145,11 @@ export default function BookDetail() {
 
         <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
 
-        {tab === 'details' && <Details book={book} reading={reading} />}
-        {tab === 'history' && <BookHistory data={data} today={today} />}
-        {tab === 'similar' && <SimilarBooks book={book} />}
+        <Swap index={TABS.findIndex((t) => t.value === tab)}>
+          {tab === 'details' && <Details book={book} reading={reading} />}
+          {tab === 'history' && <BookHistory data={data} today={today} />}
+          {tab === 'similar' && <SimilarBooks book={book} />}
+        </Swap>
       </div>
 
       <BookMenu book={book} reading={reading} today={today} />

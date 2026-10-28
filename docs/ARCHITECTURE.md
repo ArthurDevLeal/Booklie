@@ -32,7 +32,7 @@ Supabase
 | Hospedagem | Vercel (grátis) em `booklieee.vercel.app` | deploy no push |
 | v1.1 | `barcode-detector` (polyfill com zxing-wasm) ou `@zxing/browser` | o Safari não tem `BarcodeDetector` nativo. Escolher na hora com um teste no iPhone |
 
-Animação: Motion (`motion/react`) nos sheets (sobem, saem descendo, arrastar a alça fecha) e na troca de aba (desliza; arrastar a tela para o lado troca de aba). Confete e banner continuam em CSS.
+Animação: Motion (`motion/react`). Telas em pilha como no iPhone (`Stack` no App: a nova entra pela direita, ao voltar sai pela direita; cada tela rola na própria camada fixa). Sheets sobem, saem descendo e fecham arrastando a alça. Conteúdo que troca no lugar (abas de baixo, abas do livro e da Estante, passos do onboarding) desliza com `Swap`; arrastar a tela para o lado troca a aba de baixo. Confete e banner continuam em CSS.
 
 Não usar: gerenciador de estado global, biblioteca de componentes, ORM.
 

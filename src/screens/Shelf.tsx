@@ -2,6 +2,7 @@ import { Library, List, Route, Search, X } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
 import { BookCover } from '../components/BookCover'
+import { Swap } from '../components/Swap'
 import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Spine } from '../components/Spine'
@@ -51,7 +52,14 @@ export default function Shelf() {
   const shelf = useShelf()
   const today = useToday()
   const opened = useLocation().state?.tab // "Ver todos" do Hoje abre direto no Quero ler
-  const [tab, setTab] = useState<Status>(() => load('estante:aba', TABS.map(([s]) => s), 'reading', opened))
+  const [tab, setTab] = useState<Status>(() =>
+    load(
+      'estante:aba',
+      TABS.map(([s]) => s),
+      'reading',
+      opened,
+    ),
+  )
   const [view, setView] = useState(() => load('estante:visao', ['list', 'shelf'] as const, 'list'))
   const [searching, setSearching] = useState(false)
   const [term, setTerm] = useState('')
@@ -94,7 +102,12 @@ export default function Shelf() {
             placeholder="Título ou autor"
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-2 [&::-webkit-search-cancel-button]:hidden"
           />
-          <button type="button" aria-label="Fechar busca" onClick={() => (setTerm(''), setSearching(false))} className="flex size-6 items-center justify-center rounded-full bg-separator text-ink-body">
+          <button
+            type="button"
+            aria-label="Fechar busca"
+            onClick={() => (setTerm(''), setSearching(false))}
+            className="flex size-6 items-center justify-center rounded-full bg-separator text-ink-body"
+          >
             <X size={12} strokeWidth={3} aria-hidden />
           </button>
         </label>
@@ -124,38 +137,39 @@ export default function Shelf() {
         </Link>
       )}
 
-      {items.length === 0 ? (
-        <EmptyState message={term ? `Nenhum livro com “${term.trim()}”` : 'Nenhum livro aqui ainda'} />
-      ) : view === 'shelf' ? (
-        <ShelfView items={items} grouped={tab === 'finished'} />
-      ) : tab === 'reading' || tab === 'abandoned' ? (
-        <ul>
-          {items.map((i) => (
-            <li key={i.book.id}>
-              <ReadingRow item={i} today={today} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-5">
-          {items.map((i) => (
-            <li key={i.book.id}>
-              <Link to={`/livro/${i.book.id}`} className="flex flex-col gap-1.5">
-                <span className="relative">
-                  <BookCover title={i.book.title} url={coverOf(i.book)} color={i.book.spine_color} className="w-full" />
-                  {i.reading.reading_number >= 2 && (
-                    <span className="absolute right-1.5 bottom-1.5 rounded-lg bg-rose px-1.5 text-[11px] font-bold text-rose-ink-strong">
-                      {i.reading.reading_number}x
-                    </span>
-                  )}
-                </span>
-                <span className="line-clamp-2 text-[13px] leading-snug font-semibold">{i.book.title}</span>
-                {i.reading.rating != null && <Stars rating={i.reading.rating} />}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* aba e visão juntas na ordem: a lista entra do lado da aba escolhida */}
+      <Swap index={TABS.findIndex(([s]) => s === tab) * 2 + (view === 'shelf' ? 1 : 0)}>
+        {items.length === 0 ? (
+          <EmptyState message={term ? `Nenhum livro com “${term.trim()}”` : 'Nenhum livro aqui ainda'} />
+        ) : view === 'shelf' ? (
+          <ShelfView items={items} grouped={tab === 'finished'} />
+        ) : tab === 'reading' || tab === 'abandoned' ? (
+          <ul>
+            {items.map((i) => (
+              <li key={i.book.id}>
+                <ReadingRow item={i} today={today} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="grid grid-cols-3 gap-x-3 gap-y-5">
+            {items.map((i) => (
+              <li key={i.book.id}>
+                <Link to={`/livro/${i.book.id}`} className="flex flex-col gap-1.5">
+                  <span className="relative">
+                    <BookCover title={i.book.title} url={coverOf(i.book)} color={i.book.spine_color} className="w-full" />
+                    {i.reading.reading_number >= 2 && (
+                      <span className="absolute right-1.5 bottom-1.5 rounded-lg bg-rose px-1.5 text-[11px] font-bold text-rose-ink-strong">{i.reading.reading_number}x</span>
+                    )}
+                  </span>
+                  <span className="line-clamp-2 text-[13px] leading-snug font-semibold">{i.book.title}</span>
+                  {i.reading.rating != null && <Stars rating={i.reading.rating} />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Swap>
     </main>
   )
 }

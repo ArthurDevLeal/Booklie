@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Amelie } from '../components/Amelie'
 import { Button } from '../components/Button'
+import { Swap } from '../components/Swap'
 import * as Form from '../components/Form'
 import { db, save, type Profile } from '../lib/db'
 import { pushSupported, REMINDER_TIMES, subscribePush } from '../lib/push'
@@ -115,9 +116,20 @@ function SignIn() {
 }
 
 /** Passos com sessão: nome, lembrete e primeiro livro. Cada um salva ao continuar; onboarded só no último passo. */
+const STEPS = ['name', 'reminder', 'book'] as const
+type Step = (typeof STEPS)[number]
+
 function Welcome({ profile }: { profile: Profile }) {
+  const [step, setStep] = useState<Step>('name')
+  return (
+    <Swap index={STEPS.indexOf(step)}>
+      <WelcomeStep profile={profile} step={step} setStep={setStep} />
+    </Swap>
+  )
+}
+
+function WelcomeStep({ profile, step, setStep }: { profile: Profile; step: Step; setStep: (step: Step) => void }) {
   const navigate = useNavigate()
-  const [step, setStep] = useState<'name' | 'reminder' | 'book'>('name')
   const [nickname, setNickname] = useState(profile.nickname || 'Poquela')
   const valid = nickname.trim().length > 0
 

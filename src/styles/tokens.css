@@ -80,10 +80,6 @@
 }
 
 @layer base {
-  /* com um sheet aberto, a tela de trás não rola (o iPhone ignora o bloqueio do <dialog>) */
-  html:has(dialog[open]) {
-    overflow: hidden;
-  }
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -96,4 +92,10 @@
     outline: 2px solid var(--rose-ink);
     outline-offset: 2px;
   }
+}
+
+/* com um sheet aberto, a tela de trás não rola (o iPhone ignora o bloqueio do <dialog>); quem rola é a camada da tela (App.tsx).
+   Fora do @layer: precisa vencer a classe overflow-y-auto da camada */
+[data-screen]:has(dialog[open]) {
+  overflow: hidden;
 }

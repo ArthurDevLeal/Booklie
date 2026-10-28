@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 type Props = { open: boolean; onClose: () => void; title: string; subtitle?: string; cover?: ReactNode; children: ReactNode }
 
@@ -18,7 +18,8 @@ function Panel({ onClose, title, subtitle, cover, children }: Omit<Props, 'open'
   const titleId = useId()
   const drag = useDragControls()
 
-  useEffect(() => {
+  // antes da pintura: o primeiro quadro já mostra o painel lá embaixo, pronto para subir
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     // o showModal() leva o foco para o primeiro controle; o autoFocus do React já rodou antes dele
