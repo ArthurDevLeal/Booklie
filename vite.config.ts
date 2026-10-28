@@ -24,7 +24,8 @@ export default defineConfig({
               cacheName: 'covers',
               // 0 = resposta opaca (Google não manda CORS); shortcut: um 404 opaco fica guardado e a capa cai no placeholder, como já cairia
               cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365, purgeOnQuotaError: true },
+              // 60: resposta opaca conta ~7 MB de cota no Chrome, não o tamanho real
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365, purgeOnQuotaError: true },
             },
           },
         ],

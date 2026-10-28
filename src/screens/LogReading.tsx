@@ -86,6 +86,7 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
   const [mode, setMode] = useState<Mode>('at')
   const [value, setValue] = useState('')
   const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
   const result = value ? pagesFromInput(mode, Number(value), page, pageCount) : null
   const target = mode === 'at' ? Number(value) : page + Number(value)
   const oldPct = percent(page, pageCount)
@@ -114,7 +115,13 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
         // página menor é uma correção válida, mas pede confirmação (PRD §4.1)
         if (result.pages < 0 && !confirm(`Voltar para a página ${result.page}?`)) return
         setSaving(true)
-        await onSave(result.pages)
+        setFailed(false)
+        try {
+          await onSave(result.pages)
+        } catch {
+          setSaving(false) // sem isso o Salvar fica morto até reabrir o sheet
+          setFailed(true)
+        }
       }}
     >
       <Segmented label="Como registrar" options={MODES} value={mode} onChange={setMode} />
@@ -152,6 +159,12 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
           {hint}
         </p>
       </div>
+
+      {failed && (
+        <p role="alert" className="text-[15px] text-rose-ink">
+          Não consegui salvar. Tente de novo.
+        </p>
+      )}
 
       <Button type="submit" disabled={!result || saving}>
         Salvar
