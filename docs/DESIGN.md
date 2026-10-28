@@ -97,7 +97,7 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),      /* reflexo de luz na borda de cima */
-    0 8px 32px rgb(0 0 0 / 0.28);
+    0 14px 36px var(--shadow-tint);         /* sombra puxada pro vinho, como no canvas */
 }
 ```
 
@@ -127,7 +127,7 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
 | **Botão primário** | Fundo `--rose`, texto `--rose-ink-strong` **18/700** (4,5:1), altura 54, pílula. Nunca texto branco sobre o pastel. Sobre a capa (hero da tela Hoje), usar o botão de vidro claro com texto `--text` |
 | **Botão secundário** | `.glass` ou `--surface-2`, texto `--text` |
 | **Botão de ícone** | 44×44, `.glass`, redondo |
-| **Tab bar** | Cápsula `.glass` flutuante, 64 de altura + safe area. Ativo: ícone e rótulo em `--accent`. O (+) central: círculo de 52 px, `--accent`, ícone branco |
+| **Tab bar** | Cápsula `.glass` flutuante, 68 de altura, 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (11/700); inativo `--text-2` (11/500). O (+) central: círculo de 52 px, fundo `--rose`, ícone `--rose-ink` (como no canvas, 28/10/2026) |
 | **Sheet** | `.glass`, `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
 | **Card** | `--surface`, `--radius-lg`, padding 16 |
 | **Capa** | `--radius-sm`, sombra `0 6px 20px rgb(0 0 0/.35)`, proporção 2:3, `object-fit: cover`. Sem imagem: fundo com a cor de hash + título |

@@ -72,7 +72,7 @@
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    0 8px 32px rgb(0 0 0 / 0.28);
+    0 14px 36px var(--shadow-tint);
   @supports not (backdrop-filter: blur(1px)) {
     background: var(--surface);
   }
@@ -86,5 +86,9 @@
   body {
     @apply bg-bg font-sans text-ink antialiased;
     min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--rose-ink);
+    outline-offset: 2px;
   }
 }
