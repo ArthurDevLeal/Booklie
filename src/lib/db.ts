@@ -107,3 +107,58 @@ export async function remove(table: SyncedTable, id: string) {
   const row = await db.table(table).get(id)
   if (row) await save(table, { ...row, deleted_at: new Date().toISOString() })
 }
+
+// ===== ações de leitura (PRD §4.4) =====
+
+const nowIso = () => new Date().toISOString()
+
+export const abandonReading = (r: Reading) => save('readings', { ...r, status: 'abandoned' })
+
+/** Retomar: continua da mesma página (os registros são da mesma leitura). */
+export const resumeReading = (r: Reading) => save('readings', { ...r, status: 'reading' })
+
+const rereading = new Set<string>()
+
+/** Reler: nova leitura com o número seguinte; a anterior fica no histórico. Dois toques seguidos criam uma só. */
+export async function rereadBook(previous: Reading, today: string) {
+  if (rereading.has(previous.book_id)) return
+  rereading.add(previous.book_id)
+  try {
+    const newer = await db.readings
+      .where('book_id')
+      .equals(previous.book_id)
+      .filter((r) => !r.deleted_at && r.reading_number > previous.reading_number)
+      .count()
+    if (newer) return
+    await save('readings', {
+      id: crypto.randomUUID(),
+      user_id: previous.user_id,
+      book_id: previous.book_id,
+      reading_number: previous.reading_number + 1,
+      status: 'reading',
+      started_on: today,
+      target_end_on: null,
+      finished_on: null,
+      rating: null,
+      review: null,
+      created_at: nowIso(),
+      deleted_at: null,
+    })
+  } finally {
+    rereading.delete(previous.book_id)
+  }
+}
+
+/** Excluir o livro apaga junto as leituras e os registros (soft delete, numa transação só). */
+export async function deleteBook(bookId: string) {
+  const deleted_at = nowIso()
+  const [book, readings] = await Promise.all([db.books.get(bookId), db.readings.where('book_id').equals(bookId).toArray()])
+  if (!book) return
+  const logs = await db.reading_logs.where('reading_id').anyOf(readings.map((r) => r.id)).toArray()
+  await saveMany([
+    ['books', { ...book, deleted_at }],
+    // só o que ainda está ativo: o que já foi apagado não volta para a fila
+    ...readings.filter((r) => !r.deleted_at).map((r) => ['readings', { ...r, deleted_at }] as Entry),
+    ...logs.filter((l) => !l.deleted_at).map((l) => ['reading_logs', { ...l, deleted_at }] as Entry),
+  ])
+}

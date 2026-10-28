@@ -64,7 +64,15 @@
   }
 }
 
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+
 @layer base {
+  /* com um sheet aberto, a tela de trás não rola (o iPhone ignora o bloqueio do <dialog>) */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;

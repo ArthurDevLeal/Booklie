@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarClock, ChevronLeft, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
+import { Group, Row } from '../components/Form'
 import { IconButton } from '../components/IconButton'
 import { useBack } from '../lib/useBack'
 import { Segmented } from '../components/Segmented'
@@ -11,6 +12,7 @@ import { spineColor } from '../lib/covers'
 import { formatDay } from '../lib/day'
 import { db, saveMany, type Reading } from '../lib/db'
 import { pagesPerDayPreview } from '../lib/reading'
+import { clip } from '../lib/text'
 import { currentUserId } from '../lib/sync'
 import { useToday } from '../lib/useToday'
 
@@ -20,9 +22,6 @@ const STATUS: { value: Status; label: string }[] = [
   { value: 'reading', label: 'Lendo' },
   { value: 'finished', label: 'Já li' },
 ]
-
-// corta por caractere (não quebra emoji ao meio) e tira \u0000, que o Postgres recusa
-const clip = (text: string, max: number) => Array.from(text.replaceAll('\u0000', '')).slice(0, max).join('')
 
 const key = (title: string, author = '') => `${title.trim().toLowerCase()}|${author.trim().toLowerCase()}`
 
@@ -204,20 +203,6 @@ export function ConfirmBook() {
         {saving ? 'Salvando…' : 'Salvar na estante'}
       </button>
     </main>
-  )
-}
-
-// Grupo de formulário do canvas: card com linhas de 50 px separadas por linha fina
-function Group({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-separator rounded-[20px] bg-surface px-4 shadow-[0_1px_0_var(--separator)]">{children}</div>
-}
-
-function Row({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
-  return (
-    <div className="flex h-[50px] items-center gap-3 text-base">
-      <label htmlFor={htmlFor} className="w-[72px] shrink-0 text-[15px] text-ink-2">{label}</label>
-      {children}
-    </div>
   )
 }
 

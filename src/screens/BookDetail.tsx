@@ -1,9 +1,205 @@
-import { Screen, Soon } from '../components/Screen'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronLeft, Ellipsis } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { BookCover } from '../components/BookCover'
+import { PrimaryButton } from '../components/Form'
+import { IconButton } from '../components/IconButton'
+import { ProgressBar } from '../components/ProgressBar'
+import { Segmented } from '../components/Segmented'
+import { Stars } from '../components/Stars'
+import { colorFor } from '../lib/covers'
+import { formatDay } from '../lib/day'
+import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog } from '../lib/db'
+import { currentPage, dailyGoal, percent } from '../lib/reading'
+import { byTime } from '../lib/shelf'
+import { useBack } from '../lib/useBack'
+import { useToday } from '../lib/useToday'
+import { BookHistory } from './BookHistory'
+import { BookMenu } from './BookMenu'
 
+const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
+type Tab = 'details' | 'history' | 'similar'
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'details', label: 'Detalhes' },
+  { value: 'history', label: 'Histórico' },
+  { value: 'similar', label: 'Parecidos' },
+]
+
+export type BookData = { book: Book; readings: Reading[]; logs: ReadingLog[] }
+
+/** Detalhe do livro (SCREENS §6, canvas "Detalhe do livro"). */
 export default function BookDetail() {
+  const { bookId } = useParams()
+  const back = useBack()
+  const today = useToday()
+  const [tab, setTab] = useState<Tab>('details')
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // undefined = lendo o Dexie; null = não existe ou foi apagado
+  const data = useLiveQuery(async (): Promise<BookData | null> => {
+    const book = await db.books.get(bookId!)
+    if (!book || book.deleted_at) return null
+    const readings = (await db.readings.where('book_id').equals(book.id).toArray())
+      .filter((r) => !r.deleted_at)
+      .sort((a, b) => b.reading_number - a.reading_number || byTime(b.created_at, a.created_at))
+    const logs = (await db.reading_logs.where('reading_id').anyOf(readings.map((r) => r.id)).toArray()).filter((l) => !l.deleted_at)
+    return { book, readings, logs }
+  }, [bookId])
+
+  if (data === undefined) return null
+  if (data === null || !data.readings.length) {
+    return (
+      <main className="flex flex-col items-center gap-4 px-5 pt-[calc(env(safe-area-inset-top)+96px)] text-center">
+        <img src="/amelie.png" alt="" className="size-20 rounded-full object-cover" />
+        <p className="text-[17px] text-ink-body">Esse livro não está mais na sua estante.</p>
+        <Link to="/estante" replace className="font-semibold text-accent">
+          Ver a estante
+        </Link>
+      </main>
+    )
+  }
+
+  const { book, readings, logs } = data
+  const reading = readings[0] // leitura atual = maior reading_number (PRD §4.4)
+  const readingLogs = logs.filter((l) => l.reading_id === reading.id)
+  const page = currentPage(book.page_count, readingLogs)
+  const pct = percent(page, book.page_count)
+  const goal = dailyGoal(reading, book.page_count, readingLogs, today)
+
   return (
-    <Screen title="Livro" back>
-      <Soon />
-    </Screen>
+    <main className="relative overflow-x-clip pb-10">
+      {/* hero: a capa ampliada e desfocada, derretendo no fundo */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[400px] overflow-hidden" style={{ background: book.spine_color ?? colorFor(book.title) }}>
+        {/* a cor da capa fica por baixo enquanto a imagem carrega (ou se ela não existir) */}
+        {book.cover_url && <img src={book.cover_url} alt="" decoding="async" className="size-full scale-130 object-cover blur-[40px] saturate-120" />}
+        {/* degradê do canvas: 0 → 25% (38%) → 85% (66%) → fundo (82%) */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--bg)_25%,transparent)_38%,color-mix(in_srgb,var(--bg)_85%,transparent)_66%,var(--bg)_82%)]" />
+      </div>
+
+      <div className="relative flex flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
+        <div className="flex justify-between">
+          <IconButton aria-label="Voltar" onClick={back}>
+            <ChevronLeft size={22} aria-hidden />
+          </IconButton>
+          <IconButton aria-label="Mais opções" onClick={() => setMenuOpen(true)}>
+            <Ellipsis size={22} aria-hidden />
+          </IconButton>
+        </div>
+
+        <div className="mt-10 flex items-end gap-[18px]">
+          <BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-[120px] shadow-[0_18px_38px_var(--shadow-tint)]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pb-0.5">
+            <div className="flex gap-1.5">
+              <span className="flex h-[26px] items-center rounded-full bg-rose px-3 text-[13px] font-bold text-accent">{STATUS_LABEL[reading.status]}</span>
+              {reading.reading_number >= 2 && (
+                <span className="flex h-[26px] items-center rounded-full bg-surface px-2.5 text-[13px] font-bold text-rose-ink-strong">{reading.reading_number}x</span>
+              )}
+            </div>
+            <h1 className="line-clamp-3 font-display text-[31px] leading-[1.05] font-bold tracking-[-0.5px]">{book.title}</h1>
+            <p className="text-[15px] text-ink-body">{book.authors.join(', ')}</p>
+            {(book.publisher || book.published_year) && (
+              <p className="text-[13px] text-ink-2">{[book.publisher, book.published_year].filter(Boolean).join(', ')}</p>
+            )}
+            {reading.rating != null && <Stars rating={reading.rating} />}
+          </div>
+        </div>
+
+        {reading.status === 'reading' && (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between">
+              <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums">{pct}%</span>
+              <span className="text-sm text-ink-2">
+                página {page} de {book.page_count}
+              </span>
+            </div>
+            <ProgressBar value={pct} className="h-2" />
+            {goal && (
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-ink-2">
+                  {goal.overdue ? 'Prazo vencido' : `${goal.goal} páginas por dia até ${formatDay(reading.target_end_on!)}`}
+                </span>
+                <span className="shrink-0 font-bold text-accent">{goal.left > 0 ? `faltam ${goal.left} hoje` : 'meta de hoje feita'}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {reading.status === 'abandoned' && <PrimaryButton onClick={() => resumeReading(reading)}>Retomar leitura</PrimaryButton>}
+        {reading.status === 'finished' && reading.rating != null && <PrimaryButton onClick={() => rereadBook(reading, today)}>Reler</PrimaryButton>}
+
+        <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
+
+        {tab === 'details' && <Details book={book} reading={reading} />}
+        {tab === 'history' && <BookHistory data={data} today={today} />}
+        {tab === 'similar' && (
+          <div className="flex flex-col items-center gap-3 pt-4 text-center">
+            <img src="/amelie.png" alt="" className="size-16 rounded-full object-cover" />
+            <p className="text-[15px] text-ink-body">Em breve vou farejar livros parecidos pra você 🐾</p>
+          </div>
+        )}
+      </div>
+
+      <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} book={book} reading={reading} today={today} />
+    </main>
+  )
+}
+
+function Details({ book, reading }: { book: Book; reading: Reading }) {
+  const [expanded, setExpanded] = useState(false)
+  const long = (book.synopsis?.length ?? 0) > 320
+  const facts: [string, string | null][] = [
+    ['Páginas', String(book.page_count)],
+    ['Começou', reading.started_on && formatDay(reading.started_on)],
+    reading.status === 'finished' ? ['Terminou', reading.finished_on && formatDay(reading.finished_on)] : ['Prazo', reading.target_end_on && formatDay(reading.target_end_on)],
+  ]
+  const extra: [string, string | number | null][] = [
+    ['Editora', book.publisher],
+    ['Ano', book.published_year],
+    ['ISBN', book.isbn13],
+  ]
+
+  return (
+    <div className="flex flex-col gap-[18px]">
+      {book.synopsis && (
+        <section className="flex flex-col gap-1.5">
+          <h2 className="font-display text-xl font-bold">Sinopse</h2>
+          <p className={`text-[15px] leading-relaxed whitespace-pre-line text-ink-body ${long && !expanded ? 'line-clamp-6' : ''}`}>{book.synopsis}</p>
+          {long && (
+            <button type="button" onClick={() => setExpanded(!expanded)} className="self-start text-[15px] font-semibold text-accent">
+              {expanded ? 'Ler menos' : 'Ler mais'}
+            </button>
+          )}
+        </section>
+      )}
+      <dl className="grid grid-cols-3 gap-2">
+        {facts.map(([label, value], i) => (
+          <div key={label} className={`flex flex-col gap-0.5 ${i ? 'pl-3.5' : ''}`}>
+            <dt className="text-[13px] text-ink-2">{label}</dt>
+            <dd className="font-display text-xl font-bold">{value ?? '–'}</dd>
+          </div>
+        ))}
+      </dl>
+      {extra.some(([, v]) => v) && (
+        <dl className="flex flex-col gap-1 text-[15px]">
+          {extra.map(([label, value]) =>
+            value ? (
+              <div key={label} className="flex gap-2">
+                <dt className="w-16 text-ink-2">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ) : null,
+          )}
+        </dl>
+      )}
+      {book.subjects.length > 0 && (
+        <ul aria-label="Assuntos" className="flex flex-wrap gap-2">
+          {book.subjects.map((s) => (
+            <li key={s} className="rounded-full bg-surface-2 px-3 py-1 text-[13px] text-ink-body">
+              {s}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
