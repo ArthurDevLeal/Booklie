@@ -12,7 +12,23 @@ export default defineConfig({
       registerType: 'autoUpdate',
       pwaAssets: { config: true },
       // fonte e Amelie no precache: o app abre offline já com a cara certa
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,ico}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2,png,ico}'],
+        runtimeCaching: [
+          {
+            // capas (Open Library redireciona 2x até o archive.org; Google Books): baixa uma vez e serve do aparelho.
+            // só <img> comum (no-cors): o spineColor pede com CORS e não pode receber a resposta opaca daqui
+            urlPattern: ({ request, sameOrigin }) => !sameOrigin && request.destination === 'image' && request.mode === 'no-cors',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'covers',
+              // 0 = resposta opaca (Google não manda CORS); shortcut: um 404 opaco fica guardado e a capa cai no placeholder, como já cairia
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365, purgeOnQuotaError: true },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'BookLie',
         short_name: 'BookLie',
