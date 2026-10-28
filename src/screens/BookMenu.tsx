@@ -1,7 +1,8 @@
 import { CircleSlash, Pencil, Play, RotateCcw, Trash2, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Group, PrimaryButton, Row } from '../components/Form'
+import { Button } from '../components/Button'
+import * as Form from '../components/Form'
 import { Sheet } from '../components/Sheet'
 import { clip } from '../lib/text'
 import { abandonReading, deleteBook, rereadBook, resumeReading, save, type Book, type Reading } from '../lib/db'
@@ -88,30 +89,27 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
   return (
     <Sheet open onClose={onClose} title="Editar livro">
       <div className="flex flex-col gap-4">
-        <Group>
-          <Row label="Título" htmlFor="edit-title">
-            <input id="edit-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} className="min-w-0 flex-1 bg-transparent outline-none" />
-          </Row>
-          <Row label="Autor" htmlFor="edit-author">
-            <input id="edit-author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Separe com vírgula" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-2" />
-          </Row>
-          <Row label="Páginas" htmlFor="edit-pages">
-            <input id="edit-pages" value={pages} onChange={(e) => setPages(e.target.value.replace(/\D/g, ''))} inputMode="numeric" aria-invalid={!validPages} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" />
-          </Row>
-          <Row label="Editora" htmlFor="edit-publisher">
-            <input id="edit-publisher" value={publisher} onChange={(e) => setPublisher(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" />
-          </Row>
-          <Row label="Ano" htmlFor="edit-year">
-            <input id="edit-year" value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" className="min-w-0 flex-1 bg-transparent outline-none" />
-          </Row>
-        </Group>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[15px] text-ink-2">Sinopse</span>
-          <textarea value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={5} maxLength={10000} className="rounded-[20px] bg-surface p-4 text-base leading-relaxed text-ink-body outline-none" />
-        </label>
-        <PrimaryButton disabled={!valid} onClick={onSave}>
+        <Form.Group>
+          <Form.Row label="Título">
+            <Form.Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} />
+          </Form.Row>
+          <Form.Row label="Autor">
+            <Form.Input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Separe com vírgula" />
+          </Form.Row>
+          <Form.Row label="Páginas">
+            <Form.Input value={pages} onChange={(e) => setPages(e.target.value.replace(/\D/g, ''))} inputMode="numeric" aria-invalid={!validPages} className="font-semibold" />
+          </Form.Row>
+          <Form.Row label="Editora">
+            <Form.Input value={publisher} onChange={(e) => setPublisher(e.target.value)} />
+          </Form.Row>
+          <Form.Row label="Ano">
+            <Form.Input value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" />
+          </Form.Row>
+        </Form.Group>
+        <Form.TextArea label="Sinopse" value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={5} maxLength={10000} />
+        <Button disabled={!valid} onClick={onSave}>
           Salvar
-        </PrimaryButton>
+        </Button>
       </div>
     </Sheet>
   )

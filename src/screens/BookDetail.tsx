@@ -3,7 +3,7 @@ import { ChevronLeft, Ellipsis } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BookCover } from '../components/BookCover'
-import { PrimaryButton } from '../components/Form'
+import { Button } from '../components/Button'
 import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Segmented } from '../components/Segmented'
@@ -19,6 +19,7 @@ import { useToday } from '../lib/useToday'
 import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
 import { LogReading } from './LogReading'
+import { EmptyState } from '../components/Amelie'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
 type Tab = 'details' | 'history' | 'similar'
@@ -53,12 +54,12 @@ export default function BookDetail() {
   if (data === undefined) return null
   if (data === null || !data.readings.length) {
     return (
-      <main className="flex flex-col items-center gap-4 px-5 pt-[calc(env(safe-area-inset-top)+96px)] text-center">
-        <img src="/amelie.png" alt="" className="size-20 rounded-full object-cover" />
-        <p className="text-[17px] text-ink-body">Esse livro não está mais na sua estante.</p>
-        <Link to="/estante" replace className="font-semibold text-accent">
-          Ver a estante
-        </Link>
+      <main className="px-5">
+        <EmptyState message="Esse livro não está mais na sua estante." className="pt-[calc(env(safe-area-inset-top)+96px)]">
+          <Link to="/estante" replace className="font-semibold text-accent">
+            Ver a estante
+          </Link>
+        </EmptyState>
       </main>
     )
   }
@@ -110,9 +111,9 @@ export default function BookDetail() {
 
         {reading.status === 'reading' && (
           <div className="flex flex-col gap-2">
-            <PrimaryButton className="mb-2" onClick={() => setLogging(true)}>
+            <Button className="mb-2" onClick={() => setLogging(true)}>
               Registrar leitura
-            </PrimaryButton>
+            </Button>
             <div className="flex items-baseline justify-between">
               <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums"><CountUp value={pct} />%</span>
               <span className="text-sm text-ink-2">
@@ -130,18 +131,15 @@ export default function BookDetail() {
             )}
           </div>
         )}
-        {reading.status === 'abandoned' && <PrimaryButton onClick={() => resumeReading(reading)}>Retomar leitura</PrimaryButton>}
-        {reading.status === 'finished' && reading.rating != null && <PrimaryButton onClick={() => rereadBook(reading, today)}>Reler</PrimaryButton>}
+        {reading.status === 'abandoned' && <Button onClick={() => resumeReading(reading)}>Retomar leitura</Button>}
+        {reading.status === 'finished' && reading.rating != null && <Button onClick={() => rereadBook(reading, today)}>Reler</Button>}
 
         <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
 
         {tab === 'details' && <Details book={book} reading={reading} />}
         {tab === 'history' && <BookHistory data={data} today={today} />}
         {tab === 'similar' && (
-          <div className="flex flex-col items-center gap-3 pt-4 text-center">
-            <img src="/amelie.png" alt="" className="size-16 rounded-full object-cover" />
-            <p className="text-[15px] text-ink-body">Em breve vou farejar livros parecidos pra você 🐾</p>
-          </div>
+          <EmptyState message="Em breve vou farejar livros parecidos pra você 🐾" className="pt-4" />
         )}
       </div>
 

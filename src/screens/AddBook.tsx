@@ -7,6 +7,7 @@ import { IconButton } from '../components/IconButton'
 import { useBack } from '../lib/useBack'
 import { searchGoogleBooks, searchOpenLibrary, withoutDuplicates, type BookCandidate } from '../lib/books-api'
 import { db } from '../lib/db'
+import { Amelie, EmptyState } from '../components/Amelie'
 
 type Result = { term: string; openLibrary: BookCandidate[]; google: BookCandidate[]; failed: boolean }
 
@@ -95,10 +96,7 @@ export default function AddBook() {
         )}
         {state === 'offline' && <p className="text-[15px] text-ink-body">Sem conexão. Tente de novo ou cadastre manualmente.</p>}
         {state === 'empty' && (
-          <div className="flex flex-col items-center gap-3 pt-6 text-center">
-            <img src="/amelie.png" alt="" className="size-20 rounded-full object-cover" />
-            <p className="text-[17px] text-ink-body">Não achei esse, {nickname}.</p>
-          </div>
+          <EmptyState message={`Não achei esse, ${nickname}.`} className="pt-6" />
         )}
         {state === 'results' && (
           <div className="flex flex-col gap-5">
@@ -109,7 +107,7 @@ export default function AddBook() {
       </div>
 
       <div className="glass fixed inset-x-4 bottom-[max(16px,calc(env(safe-area-inset-bottom)-4px))] flex items-center gap-3 rounded-lg px-4 py-3.5">
-        <img src="/amelie.png" alt="" className="size-[42px] rounded-full object-cover" />
+        <Amelie className="size-[42px]" />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-semibold">Não achou o seu?</p>
           <p className="text-[13px] text-ink-2">Cadastre com os dados do seu exemplar</p>

@@ -7,6 +7,7 @@ import { IconButton } from '../components/IconButton'
 import { Stars } from '../components/Stars'
 import { db, type Book, type Reading } from '../lib/db'
 import { useBack } from '../lib/useBack'
+import { EmptyState } from '../components/Amelie'
 
 type Entry = { book: Book; reading: Reading & { finished_on: string } }
 
@@ -47,10 +48,7 @@ export default function Journey() {
       </div>
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 pt-14 text-center">
-          <img src="/amelie.png" alt="" className="size-20 rounded-full object-cover" />
-          <p className="text-[17px] text-ink-body">Quando você terminar o primeiro livro, a sua jornada começa aqui.</p>
-        </div>
+        <EmptyState message="Quando você terminar o primeiro livro, a sua jornada começa aqui." className="pt-14" />
       ) : (
         <ol aria-label="Livros lidos, do mais recente ao mais antigo" className="relative mt-8">
           {entries.map(({ book, reading }, i) => {

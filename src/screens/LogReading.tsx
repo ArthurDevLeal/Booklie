@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useState } from 'react'
 import { BookCover } from '../components/BookCover'
 import { Celebration } from '../components/Celebration'
-import { PrimaryButton } from '../components/Form'
+import { Button } from '../components/Button'
 import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
 import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
@@ -60,7 +60,7 @@ export function LogReading({ book, reading, logs, today, open, onClose }: Props)
 
       <Sheet open={asking} onClose={() => setAsking(false)} title="Terminou? 🎉">
         <p className="text-[15px] text-ink-body">Você chegou na última página de {book.title}.</p>
-        <PrimaryButton
+        <Button
           className="mt-5"
           onClick={async () => {
             // shortcut: a avaliação (SCREENS §7) entra na próxima fase; por enquanto só marca como lido
@@ -69,10 +69,10 @@ export function LogReading({ book, reading, logs, today, open, onClose }: Props)
           }}
         >
           Sim, terminei!
-        </PrimaryButton>
-        <button type="button" onClick={() => setAsking(false)} className="mt-3 h-12 w-full rounded-full text-[15px] font-semibold text-accent">
+        </Button>
+        <Button variant="text" onClick={() => setAsking(false)} className="mt-3">
           Ainda não
-        </button>
+        </Button>
       </Sheet>
 
       {cheer && <Celebration message={cheer} onDone={endCheer} />}
@@ -153,9 +153,9 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
         </p>
       </div>
 
-      <PrimaryButton type="submit" disabled={!result || saving}>
+      <Button type="submit" disabled={!result || saving}>
         Salvar
-      </PrimaryButton>
+      </Button>
     </form>
   )
 }

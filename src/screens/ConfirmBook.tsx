@@ -1,15 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarClock, ChevronLeft, X } from 'lucide-react'
+import { CalendarClock, ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
-import { Group, Row } from '../components/Form'
+import { Button } from '../components/Button'
+import * as Form from '../components/Form'
 import { IconButton } from '../components/IconButton'
 import { useBack } from '../lib/useBack'
 import { Segmented } from '../components/Segmented'
 import { findSynopsis, type BookCandidate } from '../lib/books-api'
 import { spineColor } from '../lib/covers'
-import { formatDay } from '../lib/day'
 import { db, saveMany, type Reading } from '../lib/db'
 import { pagesPerDayPreview } from '../lib/reading'
 import { clip } from '../lib/text'
@@ -143,35 +143,38 @@ export function ConfirmBook() {
         </div>
       )}
 
-      <Group>
-        <Row label="Título" htmlFor="title">
-          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required className="min-w-0 flex-1 bg-transparent outline-none" />
-        </Row>
-        <Row label="Autor" htmlFor="author">
-          <input id="author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Separe com vírgula" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-2" />
-        </Row>
-        <Row label="Páginas" htmlFor="pages">
-          <input
-            id="pages"
+      <Form.Group>
+        <Form.Row label="Título">
+          <Form.Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required />
+        </Form.Row>
+        <Form.Row label="Autor">
+          <Form.Input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Separe com vírgula" />
+        </Form.Row>
+        <Form.Row label="Páginas">
+          <Form.Input
             value={pages}
             onChange={(e) => setPages(e.target.value.replace(/\D/g, ''))}
             inputMode="numeric"
             required
             aria-invalid={pages !== '' && !validPages}
-            className="min-w-0 flex-1 bg-transparent font-semibold outline-none"
+            className="font-semibold"
           />
           <span className="text-[13px] text-ink-2">do seu exemplar</span>
-        </Row>
-      </Group>
+        </Form.Row>
+      </Form.Group>
 
       <Segmented label="Status" options={STATUS} value={status} onChange={setStatus} />
 
       {status === 'reading' && (
         <div className="flex flex-col gap-3">
-          <Group>
-            <DateRow id="started" label="Comecei em" value={startedOn} onChange={setStartedOn} max={today} />
-            <DateRow id="target" label="Quero terminar até" value={targetEndOn} onChange={setTargetEndOn} min={startedOn} placeholder="Sem prazo" highlight clearLabel="Remover prazo" />
-          </Group>
+          <Form.Group>
+            <Form.Row label="Comecei em">
+              <Form.Date value={startedOn} onChange={setStartedOn} max={today} />
+            </Form.Row>
+            <Form.Row label="Quero terminar até">
+              <Form.Date value={targetEndOn} onChange={setTargetEndOn} min={startedOn} placeholder="Sem prazo" highlight clearLabel="Remover prazo" />
+            </Form.Row>
+          </Form.Group>
           {!validDates && <p role="alert" className="text-[15px] text-rose-ink">{startedOn ? 'O prazo precisa ser depois do início.' : 'Escolha quando começou.'}</p>}
           {validDates && targetEndOn && validPages && (
             <p className="flex items-center gap-2 text-[15px] text-ink-body">
@@ -184,9 +187,11 @@ export function ConfirmBook() {
         </div>
       )}
       {status === 'finished' && (
-        <Group>
-          <DateRow id="finished" label="Terminei em" value={finishedOn} onChange={setFinishedOn} max={today} />
-        </Group>
+        <Form.Group>
+          <Form.Row label="Terminei em">
+            <Form.Date value={finishedOn} onChange={setFinishedOn} max={today} />
+          </Form.Row>
+        </Form.Group>
       )}
       {status === 'want' && <p className="text-[15px] leading-relaxed text-ink-body">Ele vai para a fila do Quero ler. Quando começar, você escolhe o prazo.</p>}
 
@@ -194,48 +199,11 @@ export function ConfirmBook() {
         <p role="alert" className="text-[15px] text-rose-ink">Não consegui salvar. Tente de novo.</p>
       )}
 
-      <button
-        type="button"
-        disabled={!canSave}
-        onClick={onSave}
-        className="fixed inset-x-5 bottom-[calc(env(safe-area-inset-bottom)+20px)] h-14 rounded-full bg-rose text-lg font-bold text-rose-ink-strong shadow-[0_10px_24px_var(--shadow-tint)] disabled:opacity-50"
-      >
-        {saving ? 'Salvando…' : 'Salvar na estante'}
-      </button>
+      <div className="fixed inset-x-5 bottom-[calc(env(safe-area-inset-bottom)+20px)]">
+        <Button disabled={!canSave} onClick={onSave}>
+          {saving ? 'Salvando…' : 'Salvar na estante'}
+        </Button>
+      </div>
     </main>
-  )
-}
-
-type DateRowProps = {
-  id: string
-  label: string
-  value: string
-  onChange: (v: string) => void
-  min?: string
-  max?: string
-  placeholder?: string
-  highlight?: boolean
-  clearLabel?: string
-}
-
-// Chip com a data por extenso; o <input type="date"> invisível por cima abre o seletor nativo do iPhone
-// o seletor de data do iPhone não tem um "limpar" confiável: por isso o botão clearLabel
-function DateRow({ id, label, value, onChange, min, max, placeholder, highlight, clearLabel }: DateRowProps) {
-  return (
-    <div className="flex h-[50px] items-center justify-between gap-2">
-      <label htmlFor={id} className="text-[15px] text-ink-2">{label}</label>
-      <span className="flex items-center gap-1">
-        <span className={`relative flex h-8 items-center rounded-[10px] px-3 text-[15px] ${highlight && value ? 'bg-rose font-bold text-rose-ink-strong' : 'bg-surface-2'}`}>
-          {value ? formatDay(value) : placeholder}
-          {/* 16 px: abaixo disso o iPhone dá zoom ao focar */}
-          <input id={id} type="date" value={value} min={min} max={max} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 text-base opacity-0" />
-        </span>
-        {clearLabel && value && (
-          <button type="button" aria-label={clearLabel} onClick={() => onChange('')} className="flex size-8 items-center justify-center rounded-full text-ink-2">
-            <X size={16} aria-hidden />
-          </button>
-        )}
-      </span>
-    </div>
   )
 }

@@ -10,6 +10,7 @@ import type { Reading } from '../lib/db'
 import { currentPage, percent } from '../lib/reading'
 import { byTime, lastReadLabel, matches, shelfRows, useShelf, type ShelfItem } from '../lib/shelf'
 import { useToday } from '../lib/useToday'
+import { EmptyState } from '../components/Amelie'
 
 type Status = Reading['status']
 const TABS: [Status, string][] = [
@@ -122,10 +123,7 @@ export default function Shelf() {
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 pt-10 text-center">
-          <img src="/amelie.png" alt="" className="size-20 rounded-full object-cover" />
-          <p className="text-[17px] text-ink-body">{term ? `Nenhum livro com “${term.trim()}”` : 'Nenhum livro aqui ainda'}</p>
-        </div>
+        <EmptyState message={term ? `Nenhum livro com “${term.trim()}”` : 'Nenhum livro aqui ainda'} />
       ) : view === 'shelf' ? (
         <ShelfView items={items} grouped={tab === 'finished'} />
       ) : tab === 'reading' || tab === 'abandoned' ? (

@@ -1,6 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { useState } from 'react'
-import { PrimaryButton } from '../components/Form'
+import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { Stars } from '../components/Stars'
 import { formatDay } from '../lib/day'
@@ -126,7 +126,7 @@ function EditLog({ log, logs, pageCount, onClose }: { log: ReadingLog; logs: Rea
       <p id="log-hint" className="mt-2 text-sm text-ink-2">
         {valid ? `Fica na página ${final} de ${pageCount}.` : 'Use um número diferente de zero que não passe do total do livro.'}
       </p>
-      <PrimaryButton
+      <Button
         className="mt-5"
         disabled={!valid}
         onClick={async () => {
@@ -135,9 +135,9 @@ function EditLog({ log, logs, pageCount, onClose }: { log: ReadingLog; logs: Rea
         }}
       >
         Salvar
-      </PrimaryButton>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="text"
         // sem esse registro a página tem que continuar entre 0 e o total (PRD §4.1)
         disabled={others < 0 || others > pageCount}
         onClick={async () => {
@@ -145,10 +145,10 @@ function EditLog({ log, logs, pageCount, onClose }: { log: ReadingLog; logs: Rea
           await remove('reading_logs', log.id)
           onClose()
         }}
-        className="mt-3 h-12 w-full rounded-full text-[15px] font-semibold text-accent disabled:opacity-40"
+        className="mt-3"
       >
         Apagar registro
-      </button>
+      </Button>
     </Sheet>
   )
 }
