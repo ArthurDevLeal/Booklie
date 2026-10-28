@@ -127,3 +127,25 @@ export async function findSynopsis(book: BookCandidate): Promise<string | undefi
   }
   return undefined
 }
+
+type Owned = { title: string; authors: string[]; isbn13?: string | null }
+const sameBook = (a: Owned, b: BookCandidate) =>
+  (!!a.isbn13 && a.isbn13 === b.isbn13) || (plain(a.title) === plain(b.title) && plain(a.authors[0] ?? '') === plain(b.authors[0] ?? ''))
+
+/** Junta as listas na ordem, tira repetidos e os que ela já tem (ISBN ou título + autor), até 12. */
+export function pickSimilar(lists: BookCandidate[][], owned: Owned[]) {
+  const picked: BookCandidate[] = []
+  for (const c of lists.flat()) {
+    if (picked.length === 12) break
+    if (!owned.some((o) => sameBook(o, c)) && !picked.some((p) => sameBook(p, c))) picked.push(c)
+  }
+  return picked
+}
+
+/** Parecidos (ARCHITECTURE §5): mesmo autor e 1º assunto do livro, na Open Library. Falha só se as duas buscas falharem. */
+export async function searchSimilar(book: Pick<Owned, 'authors'> & { subjects: string[] }, owned: Owned[], signal?: AbortSignal) {
+  const queries = [book.authors[0] && `author:"${book.authors[0]}"`, book.subjects[0] && `subject:"${book.subjects[0]}"`].filter((q): q is string => !!q)
+  const results = await Promise.allSettled(queries.map((q) => searchOpenLibrary(q, signal)))
+  if (results.length && results.every((r) => r.status === 'rejected')) throw results[0].reason
+  return pickSimilar(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])), owned)
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromGoogleBooks, fromOpenLibrary, withoutDuplicates } from './books-api'
+import { fromGoogleBooks, fromOpenLibrary, pickSimilar, withoutDuplicates } from './books-api'
 
 // Exemplos reais (resumidos) das duas APIs, buscando "torto arado".
 const openLibraryDoc = {
@@ -74,5 +74,18 @@ describe('books-api', () => {
     const ol = [fromOpenLibrary({ ...openLibraryDoc, isbn: ['9786580309313'] })]
     const gb = [fromGoogleBooks(googleItem), fromGoogleBooks({ id: 'z', volumeInfo: { title: 'Sem ISBN' } })]
     expect(withoutDuplicates(ol, gb).map((b) => b.sourceId)).toEqual(['z'])
+  })
+})
+
+describe('pickSimilar (Parecidos)', () => {
+  const c = (title: string, author: string, isbn13?: string) => ({ source: 'openlibrary' as const, sourceId: title, title, authors: [author], isbn13, subjects: [] })
+
+  it('tira os que ela já tem (ISBN ou título + autor sem acento), repetidos entre listas, e para em 12', () => {
+    const owned = [{ title: 'Dom Casmurro', authors: ['Machado de Assis'], isbn13: null }, { title: 'X', authors: [], isbn13: '9780000000001' }]
+    const byAuthor = [c('dom casmurro', 'Machado de Assís'), c('Memórias Póstumas', 'Machado de Assis'), c('Outro', 'Fulano', '9780000000001')]
+    const bySubject = [c('Memórias Póstumas', 'Machado de Assis'), ...Array.from({ length: 20 }, (_, i) => c(`Livro ${i}`, 'Autor'))]
+    const picked = pickSimilar([byAuthor, bySubject], owned)
+    expect(picked.map((p) => p.title).slice(0, 2)).toEqual(['Memórias Póstumas', 'Livro 0'])
+    expect(picked).toHaveLength(12)
   })
 })

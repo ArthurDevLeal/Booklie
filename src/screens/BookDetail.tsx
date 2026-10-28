@@ -21,6 +21,7 @@ import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
 import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
+import { SimilarBooks } from './SimilarBooks'
 import { EmptyState } from '../components/Amelie'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
@@ -143,9 +144,7 @@ export default function BookDetail() {
 
         {tab === 'details' && <Details book={book} reading={reading} />}
         {tab === 'history' && <BookHistory data={data} today={today} />}
-        {tab === 'similar' && (
-          <EmptyState message="Em breve vou farejar livros parecidos pra você 🐾" className="pt-4" />
-        )}
+        {tab === 'similar' && <SimilarBooks book={book} />}
       </div>
 
       <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} onRate={() => setRating({})} book={book} reading={reading} today={today} />

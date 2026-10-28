@@ -28,8 +28,8 @@ const STATUS: { value: Status; label: string }[] = [
 const key = (title: string, author = '') => `${title.trim().toLowerCase()}|${author.trim().toLowerCase()}`
 
 export function ConfirmBook() {
-  // vem da busca; sem state = cadastro manual
-  const candidate = useLocation().state as BookCandidate | null
+  // vem da busca (ou dos Parecidos, já como "Quero ler"); sem state = cadastro manual
+  const candidate = useLocation().state as (BookCandidate & { status?: Status }) | null
   const navigate = useNavigate()
   const back = useBack()
   const today = useToday()
@@ -37,7 +37,7 @@ export function ConfirmBook() {
   const [title, setTitle] = useState(candidate?.title ?? '')
   const [author, setAuthor] = useState(candidate?.authors.join(', ') ?? '')
   const [pages, setPages] = useState(candidate?.pageCount ? String(candidate.pageCount) : '')
-  const [status, setStatus] = useState<Status>('reading')
+  const [status, setStatus] = useState<Status>(candidate?.status ?? 'reading')
   const [startedOn, setStartedOn] = useState(today)
   const [targetEndOn, setTargetEndOn] = useState('')
   const [finishedOn, setFinishedOn] = useState(today)
