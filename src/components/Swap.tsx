@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 
-// o novo entra do lado para onde ela foi (direita = item seguinte) e o antigo sai pelo outro
+// a tela inteira desliza na ordem dos itens: indo para o seguinte, o novo vem da direita e o antigo sai pela esquerda
 const slide = {
-  enter: (dir: number) => ({ x: dir * 48, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir * -48, opacity: 0 }),
+  enter: (dir: number) => ({ x: `${dir * 100}%` }),
+  center: { x: 0 },
+  exit: (dir: number) => ({ x: `${dir * -100}%` }),
 }
 
 /** Conteúdo que troca no mesmo lugar (aba, passo). `index` é a posição do conteúdo atual na ordem. */

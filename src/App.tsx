@@ -73,11 +73,12 @@ function AfterOnboarding() {
   return <Navigate to={next === '/adicionar' ? next : '/'} replace />
 }
 
-// pilha de telas do iPhone: a nova entra pela direita por cima; ao voltar, a de cima sai pela direita
+// tela aberta por toque sobe de baixo, por cima; a de trás recua um pouco (como um sheet do iPhone).
+// Ao voltar, a de cima desce e a de trás volta ao tamanho
 const push = {
-  enter: (dir: number) => ({ x: dir > 0 ? '100%' : '-25%', zIndex: 1 }),
-  center: { x: 0, zIndex: 1 },
-  exit: (dir: number) => ({ x: dir > 0 ? '-25%' : '100%', zIndex: dir > 0 ? 0 : 2 }),
+  enter: (dir: number) => (dir > 0 ? { y: '100%', scale: 1, zIndex: 1 } : { y: 0, scale: 0.94, zIndex: 1 }),
+  center: { y: 0, scale: 1, zIndex: 1 },
+  exit: (dir: number) => (dir > 0 ? { y: 0, scale: 0.94, zIndex: 0 } : { y: '100%', scale: 1, zIndex: 2 }),
 }
 
 type StackProps = { session: Session | null; onboarding: boolean; profile: ProfileRow | null | undefined }
