@@ -13,8 +13,8 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
   const name = useId()
   const index = options.findIndex((o) => o.value === value)
   return (
-    <fieldset className="relative grid h-[42px] auto-cols-fr grid-flow-col gap-1 rounded-full bg-surface-2 p-1">
-      <legend className="sr-only">{label}</legend>
+    // div, não <fieldset>: o Safari quebra grid e filhos absolute dentro de fieldset (pílula desalinhada)
+    <div role="radiogroup" aria-label={label} className="relative grid h-[42px] auto-cols-fr grid-flow-col gap-1 rounded-full bg-surface-2 p-1">
       <span
         aria-hidden
         className="absolute inset-y-1 left-1 rounded-full bg-surface shadow-[0_2px_8px_var(--shadow-tint)] transition-transform duration-250 motion-reduce:transition-none"
@@ -29,6 +29,6 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           {o.label}
         </label>
       ))}
-    </fieldset>
+    </div>
   )
 }
