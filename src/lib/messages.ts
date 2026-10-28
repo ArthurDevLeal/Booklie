@@ -12,6 +12,18 @@ const MESSAGES = {
     'Leitora oficial da casa: {nome}. Assinado: Amelie 🐾',
     'Mais um dia lindo de leitura. A Amelie pede petisco pra comemorar.',
   ],
+  finished: [
+    'VOCÊ TERMINOU {livro}, {nome}!!! A Amelie tá dando piruetas 🎉',
+    'Mais um pra estante dos lidos! A Amelie quer saber: quantas estrelinhas?',
+    'Fim de {livro}! A Amelie tá emocionada (ou é só fome, difícil saber).',
+    '{nome} terminou mais um! A Amelie vai pendurar sua medalha 🏅',
+    'Livro concluído! Conta pra Amelie: amou ou odiou?',
+    'Que leitora, {nome}! A Amelie já tá farejando o próximo livro.',
+    '{livro}: lido ✅. A Amelie aprova (ela aprova tudo que você faz).',
+    'Última página virada! A Amelie latiu de alegria 🐶',
+    'Parabéns, {nome}! Hora de escolher o próximo na estante.',
+    'Mais uma história pra sua coleção. A Amelie tá muito orgulhosa.',
+  ],
 }
 
 const NICKNAMES = ['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']

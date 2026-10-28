@@ -19,6 +19,7 @@ import { useToday } from '../lib/useToday'
 import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
 import { LogReading } from './LogReading'
+import { RateBook } from './RateBook'
 import { EmptyState } from '../components/Amelie'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
@@ -39,6 +40,8 @@ export default function BookDetail() {
   const [tab, setTab] = useState<Tab>('details')
   const [menuOpen, setMenuOpen] = useState(false)
   const [logging, setLogging] = useState(false)
+  // Avaliar aberto; cheer = comemoração "Livro terminado" quando vem do "Terminei"
+  const [rating, setRating] = useState<{ cheer?: string } | null>(null)
 
   // undefined = lendo o Dexie; null = não existe ou foi apagado
   const data = useLiveQuery(async (): Promise<BookData | null> => {
@@ -132,7 +135,8 @@ export default function BookDetail() {
           </div>
         )}
         {reading.status === 'abandoned' && <Button onClick={() => resumeReading(reading)}>Retomar leitura</Button>}
-        {reading.status === 'finished' && reading.rating != null && <Button onClick={() => rereadBook(reading, today)}>Reler</Button>}
+        {reading.status === 'finished' &&
+          (reading.rating == null ? <Button onClick={() => setRating({})}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>)}
 
         <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
 
@@ -143,8 +147,17 @@ export default function BookDetail() {
         )}
       </div>
 
-      <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} book={book} reading={reading} today={today} />
-      <LogReading book={book} reading={reading} logs={readingLogs} today={today} open={logging} onClose={() => setLogging(false)} />
+      <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} onRate={() => setRating({})} book={book} reading={reading} today={today} />
+      <LogReading
+        book={book}
+        reading={reading}
+        logs={readingLogs}
+        today={today}
+        open={logging}
+        onClose={() => setLogging(false)}
+        onFinished={(cheer) => setRating({ cheer })}
+      />
+      {rating && <RateBook reading={reading} cheer={rating.cheer} onClose={() => setRating(null)} />}
     </main>
   )
 }

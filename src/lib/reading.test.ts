@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './day'
-import { currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, streak, totalLeftToday } from './reading'
+import { currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday } from './reading'
 
 // Casos do PRD §6. Hoje = quinta, 29/10/2026 (semana de seg 26/10 a dom 01/11).
 const HOJE = '2026-10-29'
@@ -115,5 +115,19 @@ describe('streak (PRD §4.3)', () => {
 
   it('sem registros → tudo zero', () => {
     expect(streak([], qui)).toEqual({ current: 0, longest: 0, frozen: [], freezeUsedThisWeek: false })
+  })
+})
+
+describe('ratingAt (Avaliar, PRD §4.5)', () => {
+  // 5 estrelas em 100 px: cada uma tem 20 px, a metade esquerda dá meia nota
+  it('metade esquerda = meia, direita = inteira', () => {
+    expect(ratingAt(65, 100)).toBe(3.5)
+    expect(ratingAt(75, 100)).toBe(4)
+  })
+
+  it('fica entre 1 e 5, mesmo arrastando para fora', () => {
+    expect(ratingAt(-30, 100)).toBe(1)
+    expect(ratingAt(0, 100)).toBe(1)
+    expect(ratingAt(130, 100)).toBe(5)
   })
 })

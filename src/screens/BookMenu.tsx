@@ -1,4 +1,4 @@
-import { CircleSlash, Pencil, Play, RotateCcw, Trash2, type LucideIcon } from 'lucide-react'
+import { CircleSlash, Pencil, Play, RotateCcw, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../components/Button'
@@ -7,10 +7,10 @@ import { Sheet } from '../components/Sheet'
 import { clip } from '../lib/text'
 import { abandonReading, deleteBook, rereadBook, resumeReading, save, type Book, type Reading } from '../lib/db'
 
-type Props = { open: boolean; onClose: () => void; book: Book; reading: Reading; today: string }
+type Props = { open: boolean; onClose: () => void; onRate: () => void; book: Book; reading: Reading; today: string }
 
-/** Menu ⋯ do detalhe (SCREENS §6.5): editar, abandonar/retomar, reler, excluir. */
-export function BookMenu({ open, onClose, book, reading, today }: Props) {
+/** Menu ⋯ do detalhe (SCREENS §6.5): editar, abandonar/retomar, avaliar, reler, excluir. */
+export function BookMenu({ open, onClose, onRate, book, reading, today }: Props) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
 
@@ -32,6 +32,7 @@ export function BookMenu({ open, onClose, book, reading, today }: Props) {
           <Item icon={Pencil} label="Editar livro" onClick={() => setEditing(true)} />
           {reading.status === 'reading' && <Item icon={CircleSlash} label="Abandonar leitura" onClick={act(() => abandonReading(reading))} />}
           {reading.status === 'abandoned' && <Item icon={Play} label="Retomar leitura" onClick={act(() => resumeReading(reading))} />}
+          {reading.status === 'finished' && <Item icon={Star} label={reading.rating == null ? 'Avaliar' : 'Editar avaliação'} onClick={act(onRate)} />}
           {reading.status === 'finished' && <Item icon={RotateCcw} label="Reler" onClick={act(() => rereadBook(reading, today))} />}
           <Item icon={Trash2} label="Excluir livro" onClick={onDelete} danger />
         </ul>

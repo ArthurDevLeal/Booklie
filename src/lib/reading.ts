@@ -91,3 +91,8 @@ export function streak(logs: Log[], today: string) {
     freezeUsedThisWeek: freezeWeek === weekStart(today),
   }
 }
+
+// ===== avaliação (PRD §4.5) =====
+
+/** Nota pela posição do dedo nas 5 estrelas: metade esquerda de cada uma = meia. De 1 a 5, de 0,5 em 0,5. */
+export const ratingAt = (x: number, width: number) => Math.min(Math.max(Math.ceil((x / width) * 10) / 2, 1), 5)

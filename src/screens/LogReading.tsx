@@ -15,13 +15,14 @@ const MODES: { value: Mode; label: string }[] = [
   { value: 'read', label: 'Li X páginas' },
 ]
 
-type Props = { book: Book; reading: Reading; logs: ReadingLog[]; today: string; open: boolean; onClose: () => void }
+// onFinished recebe a mensagem "Livro terminado" para o Avaliar mostrar por cima dele
+type Props = { book: Book; reading: Reading; logs: ReadingLog[]; today: string; open: boolean; onClose: () => void; onFinished: (cheer: string) => void }
 
 /**
  * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou? 🎉" se chegou na
  * última página, senão a comemoração se bateu a meta agora. `logs` = registros só desta leitura.
  */
-export function LogReading({ book, reading, logs, today, open, onClose }: Props) {
+export function LogReading({ book, reading, logs, today, open, onClose, onFinished }: Props) {
   const [asking, setAsking] = useState(false)
   const [cheer, setCheer] = useState<string | null>(null)
   const nickname = useLiveQuery(() => db.profiles.toCollection().first(), [])?.nickname ?? 'Poquela'
@@ -63,9 +64,9 @@ export function LogReading({ book, reading, logs, today, open, onClose }: Props)
         <Button
           className="mt-5"
           onClick={async () => {
-            // shortcut: a avaliação (SCREENS §7) entra na próxima fase; por enquanto só marca como lido
             await save('readings', { ...reading, status: 'finished', finished_on: today })
             setAsking(false)
+            onFinished(pickMessage('finished', { nome: nickname, livro: book.title }))
           }}
         >
           Sim, terminei!
