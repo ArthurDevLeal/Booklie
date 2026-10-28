@@ -1,8 +1,75 @@
+import type { Session } from '@supabase/supabase-js'
+import { Share, SquarePlus } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Amelie } from '../components/Amelie'
+import { Button } from '../components/Button'
+import { db, save, type Profile } from '../lib/db'
 import { loginFailed, supabase } from '../lib/supabase'
+import { clip } from '../lib/text'
 
-// shortcut: só o passo "Entrar"; instalar, nome e primeiro livro entram na Fase 5 (SCREENS §1)
-export default function Onboarding() {
+const NICKNAMES = ['Poquela', 'Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
+
+// iPadOS se apresenta como Mac; o toque denuncia
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const installed = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+
+type Props = { session: Session | null; profile?: Profile | null }
+
+/**
+ * Onboarding (SCREENS §1): instalar (só iPhone/iPad fora do app) → entrar → nome → primeiro livro.
+ * Sem sessão mostra os dois primeiros; com sessão e onboarded = false, os dois últimos.
+ */
+export default function Onboarding({ session, profile }: Props) {
+  if (!session) return isIos && !installed ? <Install /> : <SignIn />
+  if (!profile) return null // perfil ainda chegando do servidor
+  return <Welcome profile={profile} />
+}
+
+function Page({ step, children }: { step?: number; children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-dvh flex-col gap-7 bg-linear-to-b from-rose/70 via-bg via-35% to-bg px-5 pt-[calc(env(safe-area-inset-top)+28px)] pb-[calc(env(safe-area-inset-bottom)+44px)]">
+      {step && (
+        <div role="img" aria-label={`Passo ${step} de 3`} className="flex justify-center gap-1.5">
+          {[1, 2, 3].map((i) => (
+            <span key={i} className={`h-1.5 rounded-full ${i === step ? 'w-[22px] bg-accent' : 'w-1.5 bg-accent/25'}`} />
+          ))}
+        </div>
+      )}
+      {children}
+    </main>
+  )
+}
+
+function Install() {
+  const steps: [React.ReactNode, React.ReactNode][] = [
+    [<>Toque em <strong>Compartilhar</strong></>, <Share key="i" size={22} aria-hidden className="text-accent" />],
+    [<>Escolha <strong>Adicionar à Tela de Início</strong></>, <SquarePlus key="i" size={22} aria-hidden className="text-accent" />],
+    [<>Abra pelo ícone da <strong>Amelie</strong></>, <img key="i" src="/amelie.png" alt="" className="size-[26px] rounded-[7px] object-cover" />],
+  ]
+  return (
+    // sem botão de pular no iPhone: login e push só funcionam no app instalado (ARCHITECTURE §4)
+    <Page step={1}>
+      <div className="flex flex-col items-center gap-5 text-center">
+        <img src="/amelie.png" alt="Ícone do BookLie com a Amelie" className="size-[124px] rounded-[28px] object-cover shadow-[0_20px_44px_var(--shadow-tint)]" />
+        <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.4px]">Leve o BookLie para a sua Tela de Início</h1>
+        <p className="text-base leading-normal text-ink-body">Assim ele abre como um app de verdade, funciona sem internet e a Amelie pode te mandar lembretes.</p>
+      </div>
+      <ol className="glass rounded-lg px-4 py-1.5">
+        {steps.map(([text, icon], i) => (
+          <li key={i} className="flex items-center gap-3.5 py-3">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rose text-sm font-bold text-rose-ink-strong">{i + 1}</span>
+            <span className="flex-1 text-base">{text}</span>
+            {icon}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-auto text-center text-sm text-ink-2">O botão Compartilhar fica na barra do Safari</p>
+    </Page>
+  )
+}
+
+function SignIn() {
   const [failed, setFailed] = useState(loginFailed)
 
   async function signIn() {
@@ -15,18 +82,12 @@ export default function Onboarding() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col bg-linear-to-b from-rose/70 via-bg via-35% to-bg px-5 pt-[calc(env(safe-area-inset-top)+96px)] pb-[calc(env(safe-area-inset-bottom)+44px)]">
-      <div className="flex flex-1 flex-col items-center gap-6 text-center">
-        <img
-          src="/amelie.png"
-          alt="Amelie, a mascote do BookLie"
-          className="size-42 rounded-full object-cover shadow-[0_0_0_6px_var(--glass-bg),0_24px_54px_var(--shadow-tint)]"
-        />
+    <Page step={2}>
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+        <Amelie alt="Amelie, a mascote do BookLie" className="size-42 shadow-[0_0_0_6px_var(--glass-bg),0_24px_54px_var(--shadow-tint)]" />
         <div className="flex flex-col gap-2.5">
           <h1 className="font-display text-[52px] leading-tight font-bold tracking-[-1.5px]">BookLie</h1>
-          <p className="text-[17px] leading-normal text-ink-body">
-            Sua estante, suas metas de leitura e a Amelie torcendo por você.
-          </p>
+          <p className="text-[17px] leading-normal text-ink-body">Sua estante, suas metas de leitura e a Amelie torcendo por você.</p>
         </div>
       </div>
 
@@ -47,6 +108,90 @@ export default function Onboarding() {
         </button>
         <p className="text-[13px] text-ink-2">Seus livros ficam salvos na sua conta</p>
       </div>
-    </main>
+    </Page>
+  )
+}
+
+/** Passos com sessão: nome e primeiro livro. O nome é salvo ao continuar; onboarded só no último passo. */
+function Welcome({ profile }: { profile: Profile }) {
+  const navigate = useNavigate()
+  const [named, setNamed] = useState(false)
+  const [nickname, setNickname] = useState(profile.nickname || 'Poquela')
+  const valid = nickname.trim().length > 0
+
+  async function finish(to: string) {
+    // relê: o apelido acabou de ser salvo e a cópia em `profile` pode ser a de antes
+    const current = (await db.profiles.get(profile.id)) ?? profile
+    await save('profiles', { ...current, onboarded: true })
+    // quem leva ao destino é o App, quando já enxergar onboarded = true (senão o porteiro devolve para cá)
+    navigate('/bem-vinda', { replace: true, state: { next: to } })
+  }
+
+  if (!named) {
+    return (
+      <Page step={3}>
+        <div className="mt-8 flex items-end gap-3">
+          <Amelie className="size-[72px] shrink-0 shadow-[0_12px_28px_var(--shadow-tint)]" />
+          <p className="glass rounded-[22px_22px_22px_6px] px-4 py-3.5 font-display text-xl leading-snug font-bold">Au au! Como você quer que eu te chame?</p>
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <label htmlFor="nickname" className="text-[15px] text-ink-body">
+            Seu apelido
+          </label>
+          <input
+            id="nickname"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            maxLength={40}
+            autoComplete="nickname"
+            className="h-16 rounded-[20px] border border-separator bg-surface px-[18px] font-display text-[28px] font-bold caret-accent outline-none"
+          />
+        </div>
+        <div role="group" aria-labelledby="nickname-chips" className="flex flex-col gap-2.5">
+          <span id="nickname-chips" className="text-[15px] text-ink-body">
+            Ou escolha um
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {NICKNAMES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={nickname === name}
+                onClick={() => setNickname(name)}
+                className={`h-10 rounded-full border px-4 text-[15px] font-semibold ${nickname === name ? 'border-rose bg-rose text-rose-ink-strong' : 'border-separator bg-surface text-ink-body'}`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Button
+          className="mt-auto"
+          disabled={!valid}
+          onClick={async () => {
+            await save('profiles', { ...profile, nickname: clip(nickname.trim(), 40) })
+            setNamed(true)
+          }}
+        >
+          Continuar
+        </Button>
+      </Page>
+    )
+  }
+
+  return (
+    <Page>
+      <div className="mt-16 flex flex-col items-center gap-5 text-center">
+        <Amelie className="size-28 shadow-[0_12px_28px_var(--shadow-tint)]" />
+        <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.4px]">Qual livro você está lendo agora?</h1>
+        <p className="text-base text-ink-body">A Amelie guarda o seu lugar e te ajuda a chegar no fim.</p>
+      </div>
+      <div className="mt-auto flex flex-col">
+        <Button onClick={() => finish('/adicionar')}>Buscar livro</Button>
+        <Button variant="text" className="mt-2" onClick={() => finish('/')}>
+          Depois
+        </Button>
+      </div>
+    </Page>
   )
 }
