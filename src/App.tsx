@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { TabBar } from './components/TabBar'
 import { supabase } from './lib/supabase'
+import { sync } from './lib/sync'
 import AddBook, { ConfirmBook } from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
 import Journey from './screens/Journey'
@@ -34,6 +35,10 @@ export default function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (session) void sync() // ao abrir o app e logo depois do login
+  }, [session])
 
   if (session === undefined) return null
 

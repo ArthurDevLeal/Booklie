@@ -16,6 +16,14 @@ push_subscriptions (v1.1, não sincroniza com o Dexie)
 
 ## 2. SQL (migration inicial)
 
+> A versão aplicada está em `supabase/migrations/0001_init.sql`. Ela segue este SQL com quatro mudanças (28/10/2026):
+> 1. **O perfil nasce no servidor** (trigger `on_auth_user_created` em `auth.users` + backfill), com `updated_at = 1970-01-01` para qualquer edição do app vencer mesmo com o relógio do celular atrasado. O app só baixa e edita o perfil. Se o app criasse um perfil padrão num aparelho novo, o `updated_at` mais novo sobrescreveria o perfil verdadeiro pelo last-write-wins.
+> 2. **O push não envia `last_reminder_on` nem `synced_at`**: o servidor é o dono delas.
+> 3. O "ponto de atenção" abaixo foi aplicado: as policies de `readings` e `reading_logs` conferem o dono do `book_id`/`reading_id`.
+> 4. Policies com `(select auth.uid())` (recomendação do Supabase), grants explícitos (`revoke all` antes, porque o Supabase dá ALL por padrão) e **sem DELETE** para o app nas tabelas sincronizadas (apagar é soft delete).
+> 5. Índices do pull em `(user_id, synced_at, id)` e o pull ordena por `synced_at, id`: um upsert em lote grava o mesmo `synced_at` em todas as linhas, e sem desempate a paginação pularia linhas.
+> 6. Pendente para a v1.1: `push_subscriptions.endpoint` é único entre contas. Ao sair da conta, apagar a assinatura do aparelho antes do `signOut`.
+
 ```sql
 -- ===== utilidades =====
 create or replace function sync_guard() returns trigger
