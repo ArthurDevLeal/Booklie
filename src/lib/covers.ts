@@ -2,12 +2,21 @@
 // Tons de capa de livro, escuros o bastante para título claro por cima (ARCHITECTURE §6).
 const PALETTE = ['#C4642A', '#2F6F6A', '#3D5A3A', '#6A2E5A', '#4C6A8C', '#8C2F39', '#1F3A5F', '#8A6A2E']
 
-/** Cor fixa por título, para capa sem imagem e lombada sem cor lida. */
-export function colorFor(title: string) {
+/** Número fixo por texto (título, id): a mesma entrada dá sempre o mesmo resultado. */
+export function hashOf(text: string) {
   let hash = 0
-  for (const ch of title) hash = (hash * 31 + ch.codePointAt(0)!) | 0
-  return PALETTE[Math.abs(hash) % PALETTE.length]
+  for (const ch of text) hash = (hash * 31 + ch.codePointAt(0)!) | 0
+  return Math.abs(hash)
 }
+
+/** Cor fixa por título, para capa sem imagem e lombada sem cor lida. */
+export const colorFor = (title: string) => PALETTE[hashOf(title) % PALETTE.length]
+
+/** Lombada (SCREENS §5): largura de 28 a 56 px pelas páginas, altura de 150 a 180 px fixa pelo id. */
+export const spineSize = (pageCount: number, id: string) => ({
+  width: Math.round(28 + (Math.min(pageCount, 900) / 900) * 28),
+  height: 150 + (hashOf(id) % 31),
+})
 
 /** Cor média da capa (canvas 1×1). Imagem sem CORS ou que não carrega: cor do título. */
 export function spineColor(coverUrl: string | null | undefined, title: string): Promise<string> {

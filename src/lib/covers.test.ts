@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { colorFor, inkOn } from './covers'
+import { colorFor, inkOn, spineSize } from './covers'
 
 describe('covers', () => {
   it('a mesma capa sempre ganha a mesma cor', () => {
     expect(colorFor('Torto Arado')).toBe(colorFor('Torto Arado'))
     expect(colorFor('Torto Arado')).toMatch(/^#[0-9A-F]{6}$/)
+  })
+
+  it('lombada: 28 a 56 px pelas páginas, 150 a 180 px fixa pelo id', () => {
+    expect(spineSize(0, 'a').width).toBe(28)
+    expect(spineSize(450, 'a').width).toBe(42)
+    expect(spineSize(5000, 'a').width).toBe(56)
+    const { height } = spineSize(100, 'b07f')
+    expect(height).toBeGreaterThanOrEqual(150)
+    expect(height).toBeLessThanOrEqual(180)
+    expect(spineSize(100, 'b07f').height).toBe(height)
   })
 
   it('texto claro em capa escura e escuro em capa clara', () => {
