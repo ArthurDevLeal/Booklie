@@ -1,71 +1,80 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 type Props = { open: boolean; onClose: () => void; title: string; subtitle?: string; cover?: ReactNode; children: ReactNode }
 
+const SPRING = { type: 'spring', bounce: 0, visualDuration: 0.35 } as const
+
 /**
  * Painel de vidro que sobe de baixo (DESIGN §5). <dialog> nativo: foco preso, Esc fecha, fica por cima de tudo.
- * Fecha tocando fora ou arrastando a alça para baixo.
+ * Fecha tocando fora ou arrastando a alça para baixo; sai descendo (também quando o pai o desmonta, via `propagate`).
  */
-export function Sheet({ open, onClose, title, subtitle, cover, children }: Props) {
+export function Sheet({ open, ...props }: Props) {
+  return <AnimatePresence propagate>{open && <Panel key="sheet" {...props} />}</AnimatePresence>
+}
+
+function Panel({ onClose, title, subtitle, cover, children }: Omit<Props, 'open'>) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const startY = useRef<number | null>(null)
-  const [drag, setDrag] = useState(0)
+  const drag = useDragControls()
 
   useEffect(() => {
     const dialog = ref.current!
-    if (open && !dialog.open) {
-      dialog.showModal()
-      // o showModal() leva o foco para o primeiro controle; o autoFocus do React já rodou antes dele
-      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
-    }
-    if (!open && dialog.open) dialog.close()
-  }, [open])
+    dialog.showModal()
+    // o showModal() leva o foco para o primeiro controle; o autoFocus do React já rodou antes dele
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+  }, [])
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      // fechar por dentro (Esc, toque fora) avisa o pai; fechar pelo pai (open=false) não avisa de novo
-      onClose={() => open && onClose()}
-      // toque no fundo escurecido: o alvo é o próprio <dialog> (o conteúdo fica num div dentro)
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="glass fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-xl border-b-0 p-0 text-ink backdrop:bg-[rgb(0_0_0/0.4)] open:animate-[sheet-up_350ms_cubic-bezier(0.32,0.72,0,1)] motion-reduce:animate-none"
-      style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+      // Esc: quem fecha é o pai, para a saída animar (o fechamento nativo some na hora)
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-transparent"
     >
-      <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+20px)]">
-        <div
-          aria-hidden
-          className="flex touch-none justify-center pt-2 pb-3"
-          onPointerDown={(e) => {
-            startY.current = e.clientY
-            e.currentTarget.setPointerCapture(e.pointerId)
-          }}
-          onPointerMove={(e) => startY.current !== null && setDrag(Math.max(0, e.clientY - startY.current))}
-          onPointerUp={() => {
-            if (drag > 100) onClose()
-            startY.current = null
-            setDrag(0)
-          }}
-          // gesto do sistema (Central de Controle, borda) interrompe o toque: o sheet volta para o lugar
-          onPointerCancel={() => {
-            startY.current = null
-            setDrag(0)
-          }}
-        >
-          <span className="h-[5px] w-9 rounded-full bg-separator" />
-        </div>
-        <div className="mb-4 flex items-center gap-3">
-          {cover}
-          <div className="min-w-0">
-            <h2 id={titleId} className="font-display text-xl font-bold">
-              {title}
-            </h2>
-            {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
+      <motion.div
+        aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.25 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-[rgb(0_0_0/0.4)]"
+      />
+      <motion.div
+        initial={{ y: '100%' }}
+        animate={{ y: 0 }}
+        exit={{ y: '100%' }}
+        transition={SPRING}
+        // arrasta só pela alça: o resto do painel continua rolando normal
+        drag="y"
+        dragListener={false}
+        dragControls={drag}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 1 }}
+        onDragEnd={(_, info) => (info.offset.y > 100 || info.velocity.y > 500) && onClose()}
+        className="glass absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-xl border-b-0"
+      >
+        <div className="px-5 pb-[calc(env(safe-area-inset-bottom)+20px)]">
+          <div aria-hidden className="flex cursor-grab touch-none justify-center pt-2 pb-3" onPointerDown={(e) => drag.start(e)}>
+            <span className="h-[5px] w-9 rounded-full bg-separator" />
           </div>
+          <div className="mb-4 flex items-center gap-3">
+            {cover}
+            <div className="min-w-0">
+              <h2 id={titleId} className="font-display text-xl font-bold">
+                {title}
+              </h2>
+              {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
+            </div>
+          </div>
+          {children}
         </div>
-        {children}
-      </div>
+      </motion.div>
     </dialog>
   )
 }

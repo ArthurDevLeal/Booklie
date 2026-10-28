@@ -1,4 +1,5 @@
 import { Pencil } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
@@ -6,6 +7,7 @@ import { Stars } from '../components/Stars'
 import { formatDay } from '../lib/day'
 import { remove, save, type ReadingLog } from '../lib/db'
 import { byTime } from '../lib/shelf'
+import { usePanel } from '../lib/usePanel'
 import type { BookData } from './BookDetail'
 
 const month = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
@@ -14,9 +16,11 @@ const longDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'shor
 
 /** Aba Histórico (SCREENS §6.4, canvas "Detalhe · histórico"): registros da leitura atual + leituras anteriores. */
 export function BookHistory({ data: { book, readings, logs }, today }: { data: BookData; today: string }) {
-  const [editing, setEditing] = useState<ReadingLog | null>(null)
+  const panel = usePanel()
   const [reading, ...previous] = readings
   const own = logs.filter((l) => l.reading_id === reading.id)
+  // painel `registro&registro={id}`
+  const editing = panel.panel === 'registro' ? own.find((l) => l.id === panel.param('registro')) : undefined
 
   // página em que ela estava depois de cada registro, na ordem em que aconteceram
   const pageAfter = new Map<string, number>()
@@ -42,7 +46,7 @@ export function BookHistory({ data: { book, readings, logs }, today }: { data: B
             <button
               type="button"
               aria-label={`Editar registro de ${formatDay(l.logged_on)}`}
-              onClick={() => setEditing(l)}
+              onClick={() => panel.open('registro', { params: { registro: l.id } })}
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2"
             >
               <Pencil size={16} aria-hidden />
@@ -76,7 +80,7 @@ export function BookHistory({ data: { book, readings, logs }, today }: { data: B
         </ol>
       )}
 
-      {editing && <EditLog log={editing} logs={own} pageCount={book.page_count} onClose={() => setEditing(null)} />}
+      <AnimatePresence>{editing && <EditLog key={editing.id} log={editing} logs={own} pageCount={book.page_count} onClose={panel.close} />}</AnimatePresence>
     </>
   )
 }

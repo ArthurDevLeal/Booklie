@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, Ellipsis } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BookCover } from '../components/BookCover'
@@ -16,6 +17,7 @@ import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog
 import { currentPage, dailyGoal, percent } from '../lib/reading'
 import { byTime } from '../lib/shelf'
 import { useBack } from '../lib/useBack'
+import { usePanel } from '../lib/usePanel'
 import { useToday } from '../lib/useToday'
 import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
@@ -39,11 +41,11 @@ export default function BookDetail() {
   const { bookId } = useParams()
   const back = useBack()
   const today = useToday()
-  const [tab, setTab] = useState<Tab>('details')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [logging, setLogging] = useState(false)
-  // Avaliar aberto; cheer = comemoração "Livro terminado" quando vem do "Terminei"
-  const [rating, setRating] = useState<{ cheer?: string } | null>(null)
+  const panel = usePanel()
+  // aberto pelo link de um painel de dentro de uma aba: começa nessa aba
+  const [tab, setTab] = useState<Tab>(panel.panel === 'registro' ? 'history' : panel.panel === 'parecido' ? 'similar' : 'details')
+  // painel `avaliar`: cheer = comemoração "Livro terminado" quando vem do "Terminei"
+  const cheer = (panel.data as { cheer?: string } | undefined)?.cheer
 
   // undefined = lendo o Dexie; null = não existe ou foi apagado
   const data = useLiveQuery(async (): Promise<BookData | null> => {
@@ -91,7 +93,7 @@ export default function BookDetail() {
           <IconButton aria-label="Voltar" onClick={back}>
             <ChevronLeft size={22} aria-hidden />
           </IconButton>
-          <IconButton aria-label="Mais opções" onClick={() => setMenuOpen(true)}>
+          <IconButton aria-label="Mais opções" onClick={() => panel.open('menu')}>
             <Ellipsis size={22} aria-hidden />
           </IconButton>
         </div>
@@ -116,7 +118,7 @@ export default function BookDetail() {
 
         {reading.status === 'reading' && (
           <div className="flex flex-col gap-2">
-            <Button className="mb-2" onClick={() => setLogging(true)}>
+            <Button className="mb-2" onClick={() => panel.open('registrar')}>
               Registrar leitura
             </Button>
             <div className="flex items-baseline justify-between">
@@ -138,7 +140,7 @@ export default function BookDetail() {
         )}
         {reading.status === 'abandoned' && <Button onClick={() => resumeReading(reading)}>Retomar leitura</Button>}
         {reading.status === 'finished' &&
-          (reading.rating == null ? <Button onClick={() => setRating({})}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>)}
+          (reading.rating == null ? <Button onClick={() => panel.open('avaliar')}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>)}
 
         <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
 
@@ -147,17 +149,17 @@ export default function BookDetail() {
         {tab === 'similar' && <SimilarBooks book={book} />}
       </div>
 
-      <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} onRate={() => setRating({})} book={book} reading={reading} today={today} />
+      <BookMenu book={book} reading={reading} today={today} />
       <LogReading
         book={book}
         reading={reading}
         logs={readingLogs}
         today={today}
-        open={logging}
-        onClose={() => setLogging(false)}
-        onFinished={(cheer) => setRating({ cheer })}
+        open={panel.panel === 'registrar' && reading.status === 'reading'}
+        onClose={panel.close}
+        onFinished={(message) => panel.open('avaliar', { state: { cheer: message } })}
       />
-      {rating && <RateBook reading={reading} cheer={rating.cheer} onClose={() => setRating(null)} />}
+      <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} />}</AnimatePresence>
     </main>
   )
 }

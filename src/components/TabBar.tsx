@@ -1,6 +1,7 @@
 import { ChartColumn, House, Library, Plus, User, type LucideIcon } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 
+// mudou a ordem aqui, muda TAB_PATHS no App.tsx (arrastar para o lado anda nela)
 const tabs: [to: string, label: string, Icon: LucideIcon][] = [
   ['/', 'Hoje', House],
   ['/estante', 'Estante', Library],

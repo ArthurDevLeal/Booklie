@@ -11,7 +11,7 @@ PWA de leitura para iPhone, feito para a namorada do Arthur ("Poquela"). O nome 
 - `docs/MESSAGES.md`: textos da Amelie.
 
 ## Stack
-React + TypeScript + Vite, Tailwind v4 (tokens em variáveis CSS), Dexie, Supabase (Auth Google, Postgres, Storage, Edge Functions), vite-plugin-pwa, vitest, Vercel.
+React + TypeScript + Vite, Tailwind v4 (tokens em variáveis CSS), Motion, Dexie, Supabase (Auth Google, Postgres, Storage, Edge Functions), vite-plugin-pwa, vitest, Vercel.
 
 ## Regras do código
 - **Offline-first:** a UI lê só do Dexie (`useLiveQuery`) e escreve só por funções de `src/lib/db.ts`, que gravam no Dexie + `outbox` na mesma transação. A UI nunca chama o Supabase para dados. Exceções: auth, assinatura de push e upload de fotos (que passa pelo sync).
@@ -22,7 +22,8 @@ React + TypeScript + Vite, Tailwind v4 (tokens em variáveis CSS), Dexie, Supaba
 - Cores só pelos tokens (`bg-surface`, `text-accent`...). Nada de hex solto em componente.
 - Vidro só nos lugares listados em DESIGN §3.
 - Textos visíveis em PT-BR; mensagens da Amelie só vindas de `MESSAGES.md`/`messages.ts`.
-- Sem gerenciador de estado global, sem biblioteca de componentes, sem biblioteca de animação.
+- Sem gerenciador de estado global, sem biblioteca de componentes. Animação com Motion (`motion/react`, nunca `framer-motion`); o `MotionConfig reducedMotion="user"` fica no App.
+- Painel (sheet) abre pelo endereço com `usePanel` (`?painel=…`): o voltar fecha e o link abre direto.
 
 ## Comandos (depois do scaffold)
 - `npm run dev`: desenvolvimento

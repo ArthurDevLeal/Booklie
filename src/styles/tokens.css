@@ -70,10 +70,6 @@
   }
 }
 
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
-}
-
 @keyframes confetti {
   from { transform: translateY(-5vh) rotate(0); opacity: 1; }
   to { transform: translate(var(--drift), 75vh) rotate(540deg); opacity: 0; }

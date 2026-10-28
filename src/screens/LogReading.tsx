@@ -9,6 +9,7 @@ import { coverOf } from '../lib/photos'
 import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { currentPage, dailyGoal, pagesFromInput, percent } from '../lib/reading'
+import { usePanel } from '../lib/usePanel'
 
 type Mode = 'at' | 'read'
 const MODES: { value: Mode; label: string }[] = [
@@ -16,15 +17,18 @@ const MODES: { value: Mode; label: string }[] = [
   { value: 'read', label: 'Li X páginas' },
 ]
 
-// onFinished recebe a mensagem "Livro terminado" para o Avaliar mostrar por cima dele
+// onFinished recebe a mensagem "Livro terminado" para o Avaliar mostrar por cima dele (o pai troca o painel para `avaliar`)
 type Props = { book: Book; reading: Reading; logs: ReadingLog[]; today: string; open: boolean; onClose: () => void; onFinished: (cheer: string) => void }
 
 /**
- * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou? 🎉" se chegou na
+ * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou? 🎉" (painel `terminou`) se chegou na
  * última página, senão a comemoração se bateu a meta agora. `logs` = registros só desta leitura.
  */
 export function LogReading({ book, reading, logs, today, open, onClose, onFinished }: Props) {
-  const [asking, setAsking] = useState(false)
+  const panel = usePanel()
+  // no Hoje há um Registrar por livro: o `livro` do endereço diz de qual é o "Terminou?"
+  const livro = panel.param('livro')
+  const asking = panel.panel === 'terminou' && (!livro || livro === book.id)
   const [cheer, setCheer] = useState<string | null>(null)
   const nickname = useLiveQuery(() => db.profiles.toCollection().first(), [])?.nickname ?? 'Poquela'
   const page = currentPage(book.page_count, logs)
@@ -41,10 +45,11 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
       created_at: new Date().toISOString(),
       deleted_at: null,
     })
+    // troca o Registrar pelo "Terminou?" no mesmo lugar do histórico
+    if (page + pages === book.page_count) return panel.open('terminou', { params: livro ? { livro } : undefined })
     onClose()
-    if (page + pages === book.page_count) setAsking(true)
     // a meta é a do início do dia (PRD §4.2): bateu agora se o que faltava cabe nesse registro
-    else if (goal && goal.left > 0 && pages >= goal.left) setCheer(pickMessage('goal', { nome: nickname }))
+    if (goal && goal.left > 0 && pages >= goal.left) setCheer(pickMessage('goal', { nome: nickname }))
   }
 
   return (
@@ -56,23 +61,22 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
         subtitle={`Você está na página ${page} de ${book.page_count}`}
         cover={<BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-10 shrink-0 rounded-[6px]" />}
       >
-        {/* montado só aberto: cada abertura começa vazia e com o foco no campo */}
-        {open && <LogForm page={page} pageCount={book.page_count} goalLeft={goal?.left ?? 0} onSave={submit} />}
+        {/* o Sheet monta o conteúdo só aberto: cada abertura começa vazia e com o foco no campo */}
+        <LogForm page={page} pageCount={book.page_count} goalLeft={goal?.left ?? 0} onSave={submit} />
       </Sheet>
 
-      <Sheet open={asking} onClose={() => setAsking(false)} title="Terminou? 🎉">
+      <Sheet open={asking} onClose={panel.close} title="Terminou? 🎉">
         <p className="text-[15px] text-ink-body">Você chegou na última página de {book.title}.</p>
         <Button
           className="mt-5"
           onClick={async () => {
             await save('readings', { ...reading, status: 'finished', finished_on: today })
-            setAsking(false)
             onFinished(pickMessage('finished', { nome: nickname, livro: book.title }))
           }}
         >
           Sim, terminei!
         </Button>
-        <Button variant="text" onClick={() => setAsking(false)} className="mt-3">
+        <Button variant="text" onClick={panel.close} className="mt-3">
           Ainda não
         </Button>
       </Sheet>

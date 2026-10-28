@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Flame, Search, Snowflake } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Amelie, EmptyState } from '../components/Amelie'
@@ -15,6 +16,7 @@ import { db, type Profile, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { amelieSituation, currentPage, dailyGoal, percent, streak, totalLeftToday, weekDays, type WeekDay } from '../lib/reading'
 import { buildShelf, byTime, lastLog, type ShelfItem } from '../lib/shelf'
+import { usePanel } from '../lib/usePanel'
 import { useToday } from '../lib/useToday'
 import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
@@ -51,9 +53,9 @@ type DayProps = { items: ShelfItem[]; logs: ReadingLog[]; today: string; profile
 function Day({ items, logs, today, profile, nickname }: DayProps) {
   const navigate = useNavigate()
   const [active, setActive] = useState(0)
-  const [logging, setLogging] = useState<string | null>(null) // book_id
-  const [rating, setRating] = useState<{ bookId: string; cheer: string } | null>(null)
-  const [streakOpen, setStreakOpen] = useState(false)
+  // painéis `registrar` e `avaliar` com `livro={book_id}`, e `sequencia`
+  const panel = usePanel()
+  const panelBook = panel.param('livro')
 
   const reading = items.filter((i) => i.reading.status === 'reading').sort((a, b) => lastLog(b).localeCompare(lastLog(a)))
   const queue = items.filter((i) => i.reading.status === 'want').sort((a, b) => byTime(a.reading.created_at, b.reading.created_at))
@@ -68,7 +70,7 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
   const key = [kind, days, nickname, left, title].join('|')
   const [said, setSaid] = useState({ key: '', text: '' })
   if (said.key !== key) setSaid({ key, text: pickMessage(kind, { nome: nickname, dias: days || undefined, falta: left || undefined, livro: title }) })
-  const ratingItem = rating && items.find((i) => i.book.id === rating.bookId)
+  const ratingItem = panel.panel === 'avaliar' ? items.find((i) => i.book.id === panelBook) : undefined
 
   return (
     <main className="relative overflow-x-clip">
@@ -101,7 +103,7 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
               }}
             >
               {reading.map((item) => (
-                <ReadingCard key={item.book.id} item={item} onLog={() => setLogging(item.book.id)} />
+                <ReadingCard key={item.book.id} item={item} onLog={() => panel.open('registrar', { params: { livro: item.book.id } })} />
               ))}
             </section>
             {reading.length > 1 && (
@@ -130,7 +132,7 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
           <button
             type="button"
             aria-label={`Sequência de ${streakNow.current} ${streakNow.current === 1 ? 'dia' : 'dias'}`}
-            onClick={() => setStreakOpen(true)}
+            onClick={() => panel.open('sequencia')}
             className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-amber-soft pr-3 pl-2 text-base font-bold"
           >
             <Flame size={20} aria-hidden className="fill-amber text-amber-ink" />
@@ -181,14 +183,16 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
           reading={item.reading}
           logs={item.logs}
           today={today}
-          open={logging === item.book.id}
-          onClose={() => setLogging(null)}
-          onFinished={(cheer) => setRating({ bookId: item.book.id, cheer })}
+          open={panel.panel === 'registrar' && panelBook === item.book.id}
+          onClose={panel.close}
+          onFinished={(cheer) => panel.open('avaliar', { params: { livro: item.book.id }, state: { cheer } })}
         />
       ))}
-      {ratingItem && <RateBook reading={ratingItem.reading} cheer={rating!.cheer} onClose={() => setRating(null)} />}
+      <AnimatePresence>
+        {ratingItem && <RateBook key={ratingItem.book.id} reading={ratingItem.reading} cheer={(panel.data as { cheer?: string } | undefined)?.cheer} onClose={panel.close} />}
+      </AnimatePresence>
 
-      <Sheet open={streakOpen} onClose={() => setStreakOpen(false)} title={`🔥 ${streakNow.current} ${streakNow.current === 1 ? 'dia seguido' : 'dias seguidos'}`}>
+      <Sheet open={panel.panel === 'sequencia'} onClose={panel.close} title={`🔥 ${streakNow.current} ${streakNow.current === 1 ? 'dia seguido' : 'dias seguidos'}`}>
         <div className="flex flex-col gap-2 text-[15px] text-ink-body">
           <p>
             Maior sequência: <strong className="text-ink">{streakNow.longest} {streakNow.longest === 1 ? 'dia' : 'dias'}</strong>
