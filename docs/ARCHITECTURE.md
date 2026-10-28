@@ -29,7 +29,7 @@ Supabase
 | Backend | `@supabase/supabase-js` | Auth Google, Postgres, Storage, Edge Functions |
 | PWA | `vite-plugin-pwa` (Workbox) | manifest, service worker, cache offline |
 | Testes | `vitest` | regras de `src/lib/reading.ts` e merge do sync |
-| Hospedagem | Vercel (grátis) em `booklie.vercel.app` | deploy no push |
+| Hospedagem | Vercel (grátis) em `booklieee.vercel.app` | deploy no push |
 | v1.1 | `barcode-detector` (polyfill com zxing-wasm) ou `@zxing/browser` | o Safari não tem `BarcodeDetector` nativo. Escolher na hora com um teste no iPhone |
 
 Não usar: gerenciador de estado global, biblioteca de componentes, biblioteca de animação (CSS dá conta), ORM.
@@ -96,7 +96,7 @@ Tudo vira um `BookCandidate`: `{ source, sourceId, title, authors[], isbn13?, pa
 - Busca: `https://www.googleapis.com/books/v1/volumes?q={termo}&langRestrict=pt&maxResults=20&printType=books&key={VITE_GOOGLE_BOOKS_KEY}`
 - Por ISBN: `q=isbn:{isbn}`. Campos: `volumeInfo.{title, authors, publisher, publishedDate, description, pageCount, categories, imageLinks.thumbnail, industryIdentifiers}`.
 - Capa: trocar `http:` por `https:` na `thumbnail`.
-- A chave fica exposta no navegador, então **restringir no Google Cloud Console** por referrer HTTP (`booklie.vercel.app/*`, `localhost:*`) e só para a Books API. Conferir a cota diária no console.
+- A chave fica exposta no navegador, então **restringir no Google Cloud Console** por referrer HTTP (`booklieee.vercel.app/*`, `localhost:*`) e só para a Books API. Conferir a cota diária no console.
 
 **Parecidos (v1.1):** `search.json?q=subject:"{subject}"` com o 1º assunto do livro, e `author:"{autor}"`. Juntar, tirar livros que ela já tem (por ISBN ou título+autor) e mostrar até 12.
 
@@ -110,7 +110,7 @@ Tudo vira um `BookCandidate`: `{ source, sourceId, title, authors[], isbn13?, pa
 
 - `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })`.
 - No Google Cloud: criar o OAuth Client (Web), com a URL de callback do Supabase. A tela de consentimento pode ficar em "Testing" com o e-mail dela e o seu como test users (escopos básicos não precisam de verificação).
-- No Supabase: URL do site = `https://booklie.vercel.app`; Redirect URLs = produção + `http://localhost:5173`.
+- No Supabase: URL do site = `https://booklieee.vercel.app`; Redirect URLs = produção + `http://localhost:5173`.
 - **⚠️ iOS:** o app instalado na Tela de Início tem um armazenamento **separado** do Safari. Um login feito no Safari não passa para o app instalado. Por isso o onboarding é **instalar primeiro, depois logar** (ver `SCREENS.md`). Testar logo no começo (Fase 0) se o redirect do Google volta para dentro do app instalado no iPhone dela.
 
 ## 8. Push (v1.1)
