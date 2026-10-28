@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {                       /* claro: biblioteca aconchegante */
+  --bg:          #FDF1F4;
+  --surface:     #FFFDFA;
+  --surface-2:   #F1E7E1;
+  --text:        #2B2024;
+  --text-2:      #75656B;
+  --text-body:   #4E3F44;
+  --separator:   #EADFD8;
+  --rose:        #F7C6D3;
+  --rose-ink:    #B94A6C;
+  --rose-ink-strong: #9A3A58;
+  --amber:       #E8A33D;
+  --amber-soft:  #FCEBD3;
+  --glass-bg:    rgb(255 253 250 / 0.62);
+  --glass-border:rgb(255 255 255 / 0.9);
+  --glass-shine: #FFFFFF;
+  --shadow-tint: rgb(90 50 60 / 0.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {                     /* escuro: café com abajur (provisório) */
+    --bg:          #1C1513;
+    --surface:     #271E1B;
+    --surface-2:   #33282C;
+    --text:        #F5ECE6;
+    --text-2:      #BFAEA6;
+    --text-body:   #DDCFC8;
+    --separator:   rgb(255 255 255 / 0.08);
+    --rose:        #F7C6D3;
+    --rose-ink:    #F2A9BE;
+    --rose-ink-strong: #7A2742;
+    --glass-bg:    rgb(39 30 27 / 0.6);
+    --glass-border:rgb(255 255 255 / 0.12);
+    --glass-shine: rgb(255 255 255 / 0.18);
+    --shadow-tint: rgb(0 0 0 / 0.35);
+    color-scheme: dark;
+  }
+}
+
+@theme {
+  /* só as cores do BookLie: some com a paleta padrão do Tailwind (bg-red-500 etc.) */
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-body: var(--text-body);
+  --color-separator: var(--separator);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --color-rose-ink-strong: var(--rose-ink-strong);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-accent: var(--rose-ink);
+  --color-accent-soft: var(--rose);
+  --color-warning: var(--amber);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 26px;
+  --radius-xl: 32px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display: "Quicksand", -apple-system, sans-serif;
+}
+
+@utility glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 8px 32px rgb(0 0 0 / 0.28);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+  }
+}

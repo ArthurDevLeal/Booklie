@@ -32,8 +32,6 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --glass-border:rgb(255 255 255 / 0.9);
   --glass-shine: #FFFFFF;
   --shadow-tint: rgb(90 50 60 / 0.12);   /* sombras puxadas pro vinho, nunca cinza */
-  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 26px; --radius-xl: 32px;
-  --font-display: "Quicksand", -apple-system, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -56,19 +54,31 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   }
 }
 @theme {
+  --color-*: initial;                 /* só as cores do BookLie; some a paleta padrão */
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--text);
   --color-ink-2: var(--text-2);
   --color-ink-body: var(--text-body);
+  --color-separator: var(--separator);
   --color-rose: var(--rose);
   --color-rose-ink: var(--rose-ink);
+  --color-rose-ink-strong: var(--rose-ink-strong);
   --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-accent: var(--rose-ink);      /* apelidos usados no §5 */
+  --color-accent-soft: var(--rose);
+  --color-warning: var(--amber);
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 26px; --radius-xl: 32px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-display: var(--font-display);
+  --font-display: "Quicksand", -apple-system, sans-serif;
 }
 ```
+
+- Os apelidos `accent` (= `--rose-ink`), `accent-soft` (= `--rose`) e `warning` (= `--amber`) são os nomes usados nos componentes do §5 (decidido em 28/10/2026).
+- `--font-display` e os raios ficam só no `@theme`: repetir o mesmo nome em `:root` com `var()` para ele mesmo cria um ciclo e o CSS descarta a variável.
+- `.glass` é um `@utility` do Tailwind (funciona com variantes, ex.: `md:glass`).
 
 - **Quicksand** (Google Fonts, pesos 600/700; títulos em 700): títulos de tela, nome do livro, % grande, números de estatística. Todo o resto usa a fonte do sistema. Sem itálico (a Quicksand não tem). Substituiu a Fraunces em 28/10/2026.
 - **Poucas divisórias:** listas (estante, fila, busca, timeline) separam itens só com espaçamento, sem linhas finas. Cards sem a linha de 1 px embaixo, só sombra suave. Linhas separadoras ficam apenas dentro de grupos de formulário (Confirmar, Perfil).

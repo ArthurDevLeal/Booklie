@@ -130,7 +130,7 @@ Requisitos do iOS (WebKit): iOS/iPadOS **16.4+**, app **adicionado à Tela de In
 
 ## 9. PWA / iOS
 
-- Manifest: `name: "BookLie"`, `display: "standalone"`, `orientation: "portrait"`, `background_color` e `theme_color` = `--bg` do tema escuro, `lang: "pt-BR"`, ícones 192 e 512 (+ `maskable`).
+- Manifest: `name: "BookLie"`, `display: "standalone"`, `orientation: "portrait"`, `background_color` e `theme_color` = `--bg` do tema claro (`#FDF1F4`), `lang: "pt-BR"`, ícones 192 e 512 (+ `maskable`), gerados no build por `pwa-assets.config.ts` a partir de `public/amelie.png`.
 - `index.html`: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style = black-translucent`, `<link rel="apple-touch-icon" href="/apple-touch-icon.png">` (180×180, **sem transparência**).
 - Respeitar `env(safe-area-inset-*)` no topo e na tab bar.
 - Detectar se está instalado: `matchMedia('(display-mode: standalone)').matches || navigator.standalone`.
