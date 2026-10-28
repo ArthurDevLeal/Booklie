@@ -28,6 +28,8 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --rose-ink-strong: #9A3A58; /* texto dentro de botão pastel (4.5:1) */
   --amber:       #E8A33D;     /* foguinho e estrelas */
   --amber-soft:  #FCEBD3;
+  --amber-ink:   #8A5A00;     /* aviso em texto (Registrar, Avaliar) */
+  --green-ink:   #2E7048;     /* "bate a meta" no Registrar */
   --wood:        #E9D9CF;     /* prateleira, em degradê até --wood-2 */
   --wood-2:      #DCC8BC;
   --glass-bg:    rgb(255 253 250 / 0.62);
@@ -50,6 +52,8 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --color-rose-ink-strong: var(--rose-ink-strong);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
+  --color-amber-ink: var(--amber-ink);
+  --color-green-ink: var(--green-ink);
   --color-wood: var(--wood);
   --color-wood-2: var(--wood-2);
   --color-accent: var(--rose-ink);      /* apelidos usados no §5 */

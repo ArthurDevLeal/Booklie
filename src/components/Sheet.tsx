@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode }
+type Props = { open: boolean; onClose: () => void; title: string; subtitle?: string; cover?: ReactNode; children: ReactNode }
 
 /**
  * Painel de vidro que sobe de baixo (DESIGN §5). <dialog> nativo: foco preso, Esc fecha, fica por cima de tudo.
  * Fecha tocando fora ou arrastando a alça para baixo.
  */
-export function Sheet({ open, onClose, title, children }: Props) {
+export function Sheet({ open, onClose, title, subtitle, cover, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const startY = useRef<number | null>(null)
@@ -14,7 +14,11 @@ export function Sheet({ open, onClose, title, children }: Props) {
 
   useEffect(() => {
     const dialog = ref.current!
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // o showModal() leva o foco para o primeiro controle; o autoFocus do React já rodou antes dele
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -51,9 +55,15 @@ export function Sheet({ open, onClose, title, children }: Props) {
         >
           <span className="h-[5px] w-9 rounded-full bg-separator" />
         </div>
-        <h2 id={titleId} className="mb-4 font-display text-xl font-bold">
-          {title}
-        </h2>
+        <div className="mb-4 flex items-center gap-3">
+          {cover}
+          <div className="min-w-0">
+            <h2 id={titleId} className="font-display text-xl font-bold">
+              {title}
+            </h2>
+            {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
+          </div>
+        </div>
         {children}
       </div>
     </dialog>

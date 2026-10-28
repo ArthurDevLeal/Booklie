@@ -1,0 +1,161 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useCallback, useState } from 'react'
+import { BookCover } from '../components/BookCover'
+import { Celebration } from '../components/Celebration'
+import { PrimaryButton } from '../components/Form'
+import { Segmented } from '../components/Segmented'
+import { Sheet } from '../components/Sheet'
+import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
+import { pickMessage } from '../lib/messages'
+import { currentPage, dailyGoal, pagesFromInput, percent } from '../lib/reading'
+
+type Mode = 'at' | 'read'
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'at', label: 'Estou na página' },
+  { value: 'read', label: 'Li X páginas' },
+]
+
+type Props = { book: Book; reading: Reading; logs: ReadingLog[]; today: string; open: boolean; onClose: () => void }
+
+/**
+ * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou? 🎉" se chegou na
+ * última página, senão a comemoração se bateu a meta agora. `logs` = registros só desta leitura.
+ */
+export function LogReading({ book, reading, logs, today, open, onClose }: Props) {
+  const [asking, setAsking] = useState(false)
+  const [cheer, setCheer] = useState<string | null>(null)
+  const nickname = useLiveQuery(() => db.profiles.toCollection().first(), [])?.nickname ?? 'Poquela'
+  const page = currentPage(book.page_count, logs)
+  const goal = dailyGoal(reading, book.page_count, logs, today)
+  const endCheer = useCallback(() => setCheer(null), [])
+
+  async function submit(pages: number) {
+    await save('reading_logs', {
+      id: crypto.randomUUID(),
+      user_id: reading.user_id,
+      reading_id: reading.id,
+      logged_on: today,
+      pages,
+      created_at: new Date().toISOString(),
+      deleted_at: null,
+    })
+    onClose()
+    if (page + pages === book.page_count) setAsking(true)
+    // a meta é a do início do dia (PRD §4.2): bateu agora se o que faltava cabe nesse registro
+    else if (goal && goal.left > 0 && pages >= goal.left) setCheer(pickMessage('goal', { nome: nickname }))
+  }
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onClose={onClose}
+        title={book.title}
+        subtitle={`Você está na página ${page} de ${book.page_count}`}
+        cover={<BookCover title={book.title} url={book.cover_url} color={book.spine_color} className="w-10 shrink-0 rounded-[6px]" />}
+      >
+        {/* montado só aberto: cada abertura começa vazia e com o foco no campo */}
+        {open && <LogForm page={page} pageCount={book.page_count} goalLeft={goal?.left ?? 0} onSave={submit} />}
+      </Sheet>
+
+      <Sheet open={asking} onClose={() => setAsking(false)} title="Terminou? 🎉">
+        <p className="text-[15px] text-ink-body">Você chegou na última página de {book.title}.</p>
+        <PrimaryButton
+          className="mt-5"
+          onClick={async () => {
+            // shortcut: a avaliação (SCREENS §7) entra na próxima fase; por enquanto só marca como lido
+            await save('readings', { ...reading, status: 'finished', finished_on: today })
+            setAsking(false)
+          }}
+        >
+          Sim, terminei!
+        </PrimaryButton>
+        <button type="button" onClick={() => setAsking(false)} className="mt-3 h-12 w-full rounded-full text-[15px] font-semibold text-accent">
+          Ainda não
+        </button>
+      </Sheet>
+
+      {cheer && <Celebration message={cheer} onDone={endCheer} />}
+    </>
+  )
+}
+
+type FormProps = { page: number; pageCount: number; goalLeft: number; onSave: (pages: number) => Promise<void> }
+
+function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
+  const [mode, setMode] = useState<Mode>('at')
+  const [value, setValue] = useState('')
+  const [saving, setSaving] = useState(false)
+  const result = value ? pagesFromInput(mode, Number(value), page, pageCount) : null
+  const target = mode === 'at' ? Number(value) : page + Number(value)
+  const oldPct = percent(page, pageCount)
+  const newPct = result ? percent(result.page, pageCount) : oldPct
+
+  const [hint, hintColor] = !value
+    ? ['Digite um número', 'text-ink-2']
+    : !result
+      ? [target > pageCount ? `O livro tem ${pageCount} páginas` : 'Nada mudou ainda', 'text-amber-ink']
+      : result.page === pageCount
+        ? ['Última página! Terminou o livro?', 'text-accent']
+        : result.pages < 0
+          ? [`Voltar para a página ${result.page}?`, 'text-amber-ink']
+          : goalLeft > 0 && result.pages >= goalLeft
+            ? ['Com isso você bate a meta de hoje!', 'text-green-ink']
+            : goalLeft > 0
+              ? [`Faltam ${goalLeft - result.pages} para a meta de hoje`, 'text-ink-2']
+              : ['', '']
+
+  return (
+    <form
+      className="flex flex-col gap-[18px]"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (!result || saving) return
+        // página menor é uma correção válida, mas pede confirmação (PRD §4.1)
+        if (result.pages < 0 && !confirm(`Voltar para a página ${result.page}?`)) return
+        setSaving(true)
+        await onSave(result.pages)
+      }}
+    >
+      <Segmented label="Como registrar" options={MODES} value={mode} onChange={setMode} />
+
+      <div className="flex flex-col items-center gap-2">
+        <label htmlFor="log-value" className="text-[15px] text-ink-2">
+          {mode === 'at' ? 'Em que página você está?' : 'Quantas páginas você leu?'}
+        </label>
+        <input
+          id="log-value"
+          value={value}
+          onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 5))}
+          inputMode="numeric"
+          data-autofocus
+          autoComplete="off"
+          aria-invalid={!!value && !result}
+          aria-describedby="log-hint"
+          className="h-24 w-full rounded-lg border border-separator bg-surface text-center font-display text-[56px] font-bold tabular-nums caret-accent outline-none"
+        />
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-[20px] bg-bg p-4">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[15px] text-ink-body tabular-nums">
+            {result ? `Página ${page} para ${result.page}, ${result.pages > 0 ? '+' : ''}${result.pages}` : `Página ${page}`}
+          </span>
+          <span className="font-display text-[30px] font-bold text-accent tabular-nums">{newPct}%</span>
+        </div>
+        {/* o que já estava lido em rosa antigo, o que esse registro soma em pastel por baixo */}
+        <div aria-hidden className="relative h-2 overflow-hidden rounded-full bg-surface-2">
+          <div className="absolute inset-y-0 left-0 bg-rose" style={{ width: `${newPct}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${Math.min(oldPct, newPct)}%` }} />
+        </div>
+        <p id="log-hint" aria-live="polite" className={`min-h-5 text-sm font-semibold ${hintColor}`}>
+          {hint}
+        </p>
+      </div>
+
+      <PrimaryButton type="submit" disabled={!result || saving}>
+        Salvar
+      </PrimaryButton>
+    </form>
+  )
+}

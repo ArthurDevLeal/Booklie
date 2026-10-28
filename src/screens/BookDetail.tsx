@@ -14,9 +14,11 @@ import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog
 import { currentPage, dailyGoal, percent } from '../lib/reading'
 import { byTime } from '../lib/shelf'
 import { useBack } from '../lib/useBack'
+import { useCountUp } from '../lib/useCountUp'
 import { useToday } from '../lib/useToday'
 import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
+import { LogReading } from './LogReading'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
 type Tab = 'details' | 'history' | 'similar'
@@ -35,6 +37,7 @@ export default function BookDetail() {
   const today = useToday()
   const [tab, setTab] = useState<Tab>('details')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logging, setLogging] = useState(false)
 
   // undefined = lendo o Dexie; null = não existe ou foi apagado
   const data = useLiveQuery(async (): Promise<BookData | null> => {
@@ -107,8 +110,11 @@ export default function BookDetail() {
 
         {reading.status === 'reading' && (
           <div className="flex flex-col gap-2">
+            <PrimaryButton className="mb-2" onClick={() => setLogging(true)}>
+              Registrar leitura
+            </PrimaryButton>
             <div className="flex items-baseline justify-between">
-              <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums">{pct}%</span>
+              <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums"><CountUp value={pct} />%</span>
               <span className="text-sm text-ink-2">
                 página {page} de {book.page_count}
               </span>
@@ -140,8 +146,14 @@ export default function BookDetail() {
       </div>
 
       <BookMenu open={menuOpen} onClose={() => setMenuOpen(false)} book={book} reading={reading} today={today} />
+      <LogReading book={book} reading={reading} logs={readingLogs} today={today} open={logging} onClose={() => setLogging(false)} />
     </main>
   )
+}
+
+// a % anima até o novo valor depois de registrar (SCREENS §3)
+function CountUp({ value }: { value: number }) {
+  return useCountUp(value)
 }
 
 function Details({ book, reading }: { book: Book; reading: Reading }) {

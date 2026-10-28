@@ -118,7 +118,7 @@ function EditLog({ log, logs, pageCount, onClose }: { log: ReadingLog; logs: Rea
         value={value}
         onChange={(e) => setValue(e.target.value.replace(/[^\d-]/g, ''))}
         inputMode="numeric"
-        autoFocus
+        data-autofocus
         aria-invalid={!valid}
         aria-describedby="log-hint"
         className="mt-1 h-16 w-full rounded-lg bg-surface px-4 font-display text-[40px] font-bold tabular-nums outline-none"
