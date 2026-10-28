@@ -96,3 +96,33 @@ export function streak(logs: Log[], today: string) {
 
 /** Nota pela posição do dedo nas 5 estrelas: metade esquerda de cada uma = meia. De 1 a 5, de 0,5 em 0,5. */
 export const ratingAt = (x: number, width: number) => Math.min(Math.max(Math.ceil((x / width) * 10) / 2, 1), 5)
+
+// ===== tela Hoje (SCREENS §2) =====
+
+export type WeekDay = { day: string; state: 'read' | 'today' | 'frozen' | 'missed' | 'future'; read: boolean }
+
+/** Os 7 dias da semana de hoje (seg–dom) para os foguinhos. */
+export function weekDays(logs: Log[], today: string): WeekDay[] {
+  const read = new Set(live(logs).filter((l) => l.pages > 0).map((l) => l.logged_on))
+  const frozen = new Set(streak(logs, today).frozen)
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(weekStart(today), i)
+    const state = day > today ? 'future' : day === today ? 'today' : read.has(day) ? 'read' : frozen.has(day) ? 'frozen' : 'missed'
+    return { day, state, read: read.has(day) }
+  })
+}
+
+/**
+ * Qual mensagem da Amelie mostrar no topo da gaveta (SCREENS §2), na ordem:
+ * voltou depois de 3+ dias > streak em risco (depois das 20h) > meta batida > mensagem do dia.
+ */
+export function amelieSituation(logs: Log[], today: string, hour: number, goals: ReturnType<typeof dailyGoal>[]) {
+  const days = [...new Set(live(logs).filter((l) => l.pages > 0 && l.logged_on <= today).map((l) => l.logged_on))].sort()
+  const last = days.at(-1)
+  const away = last ? diffDays(today, last) : 0
+  if (away >= 3) return { kind: 'comeback' as const, days: away }
+  const { current } = streak(logs, today)
+  if (hour >= 20 && last !== today && current > 0) return { kind: 'risk' as const, days: current }
+  if (goals.some(Boolean) && totalLeftToday(goals) === 0) return { kind: 'goal' as const, days: current }
+  return { kind: 'day' as const, days: current }
+}

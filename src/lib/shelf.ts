@@ -40,6 +40,9 @@ export function useShelf() {
   }, [])
 }
 
+/** Dia do último registro (ou o início): ordena os "Lendo" pelo lido por último. */
+export const lastLog = (i: ShelfItem) => i.logs.reduce((max, l) => (l.logged_on > max ? l.logged_on : max), i.reading.started_on ?? '')
+
 /** "Última leitura hoje", "ontem", "há N dias". */
 export function lastReadLabel(logs: Pick<ReadingLog, 'logged_on'>[], today: string) {
   const last = logs.reduce<string | undefined>((max, l) => (!max || l.logged_on > max ? l.logged_on : max), undefined)

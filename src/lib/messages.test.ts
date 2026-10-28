@@ -18,3 +18,9 @@ test('troca {nome} e nunca repete a última', () => {
 test('de vez em quando usa um apelido', () => {
   expect(pickMessage('goal', { nome: 'Poquela' }, seq(0, 0.1, 0))).toMatch(/^META BATIDA, Calanguda!/)
 })
+
+test('não sorteia mensagem que pede um dado que não veio', () => {
+  // a 3ª do dia pede {falta}: sem prazo fica de fora (cai na 4ª); com prazo volta (a 4ª, última mostrada, sai)
+  expect(pickMessage('day', { nome: 'Poquela' }, seq(0.5, 0.5))).toBe('A Amelie escolheu o sofá. Você escolhe o livro.')
+  expect(pickMessage('day', { nome: 'Poquela', falta: 12 }, seq(0.5, 0.5))).toBe('Poquela, hoje tem 12 páginas te esperando 📖')
+})

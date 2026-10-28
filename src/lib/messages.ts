@@ -24,12 +24,46 @@ const MESSAGES = {
     'Parabéns, {nome}! Hora de escolher o próximo na estante.',
     'Mais uma história pra sua coleção. A Amelie tá muito orgulhosa.',
   ],
+  risk: [
+    'O foguinho de {dias} dias tá tremendo, {nome}! 🔥 Uma página salva ele.',
+    'A Amelie tá soprando o foguinho pra ele não apagar… ajuda ela?',
+    '{dias} dias seguidos! Não deixa a Amelie ver essa sequência acabar 🥺',
+    'Uma página só, {nome}. A Amelie promete não contar pra ninguém que foi só uma.',
+    'O dia tá acabando e o livro tá fechado… a Amelie tá preocupada.',
+    'Psiu, {nome}! Ainda dá tempo de salvar o foguinho 🔥',
+    'A Amelie trouxe {livro} na boca. É um sinal.',
+    'Lê um pouquinho antes de dormir? A Amelie deita do seu lado.',
+    'Sequência de {dias} dias em perigo! Chamando a {nome}!',
+    'A Amelie fez a cara mais triste do mundo. Só uma página resolve.',
+  ],
+  comeback: [
+    '{nome} voltou!!! A Amelie tá pulando de alegria 🐶',
+    'Que saudade, {nome}! A Amelie guardou seu marcador de página.',
+    'Bem-vinda de volta! Bora recomeçar com poucas páginas hoje?',
+    'A Amelie esperou {dias} dias na porta. Valeu a pena!',
+    'Sem culpa, {nome}: todo dia é dia de recomeçar 📖',
+    'Você voltou! A Amelie já tirou a poeira do livro.',
+    '{nome}! A Amelie quase esqueceu como é sua cara lendo. Mata a saudade?',
+    'Novo começo, novo foguinho 🔥 A Amelie tá pronta.',
+    'A Amelie sabia que você ia voltar. Ela sempre sabe.',
+    'Oi de novo, {nome}! Que tal só 5 páginas pra começar?',
+  ],
+  day: [
+    'Bom dia, {nome}! O que vamos ler hoje?',
+    'Oi, {nome}! A Amelie já tá no colo esperando a leitura.',
+    '{nome}, hoje tem {falta} páginas te esperando 📖',
+    'A Amelie escolheu o sofá. Você escolhe o livro.',
+    'Dia lindo pra ler, {nome}!',
+  ],
 }
 
 const NICKNAMES = ['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
 
-/** Sorteia uma mensagem da situação sem repetir a última mostrada (MESSAGES.md, regras). */
-export function pickMessage(kind: keyof typeof MESSAGES, vars: Record<string, string | number>, random = Math.random) {
+/**
+ * Sorteia uma mensagem da situação sem repetir a última mostrada (MESSAGES.md, regras).
+ * Mensagem que pede um dado ausente em `vars` (ex.: {falta} sem prazo, {livro} sem livro) fica fora do sorteio.
+ */
+export function pickMessage(kind: keyof typeof MESSAGES, vars: Record<string, string | number | undefined>, random = Math.random) {
   const list = MESSAGES[kind]
   const key = `amelie-last-${kind}`
   let last = -1
@@ -38,9 +72,9 @@ export function pickMessage(kind: keyof typeof MESSAGES, vars: Record<string, st
   } catch {
     // sem localStorage (aba privada): só pode repetir
   }
-  const repeatable = !(last >= 0 && last < list.length)
-  let i = Math.floor(random() * (repeatable ? list.length : list.length - 1))
-  if (!repeatable && i >= last) i++ // pula a última sem viciar o sorteio
+  const usable = list.flatMap((text, i) => ([...text.matchAll(/\{(\w+)\}/g)].every(([, name]) => name === 'nome' || vars[name] != null) ? [i] : []))
+  const pool = usable.length > 1 ? usable.filter((i) => i !== last) : usable
+  const i = pool[Math.floor(random() * pool.length)]
   try {
     localStorage.setItem(key, String(i))
   } catch {
@@ -48,5 +82,5 @@ export function pickMessage(kind: keyof typeof MESSAGES, vars: Record<string, st
   }
   // cerca de 1 vez em 4, um dos apelidos no lugar do nome
   const nome = random() < 0.25 ? NICKNAMES[Math.floor(random() * NICKNAMES.length)] : vars.nome
-  return list[i].replace(/\{(\w+)\}/g, (_, name: string) => String(name === 'nome' ? nome : (vars[name] ?? '')))
+  return list[i].replace(/\{(\w+)\}/g, (_, name: string) => String(name === 'nome' ? nome : vars[name]))
 }

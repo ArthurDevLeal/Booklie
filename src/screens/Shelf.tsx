@@ -1,6 +1,6 @@
 import { Library, List, Route, Search, X } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
@@ -8,7 +8,7 @@ import { Spine } from '../components/Spine'
 import { Stars } from '../components/Stars'
 import type { Reading } from '../lib/db'
 import { currentPage, percent } from '../lib/reading'
-import { byTime, lastReadLabel, matches, shelfRows, useShelf, type ShelfItem } from '../lib/shelf'
+import { byTime, lastLog, lastReadLabel, matches, shelfRows, useShelf, type ShelfItem } from '../lib/shelf'
 import { useToday } from '../lib/useToday'
 import { EmptyState } from '../components/Amelie'
 
@@ -21,7 +21,6 @@ const TABS: [Status, string][] = [
 ]
 
 // SCREENS §5: ordem de cada aba
-const lastLog = (i: ShelfItem) => i.logs.reduce((max, l) => (l.logged_on > max ? l.logged_on : max), i.reading.started_on ?? '')
 const ORDER: Record<Status, (a: ShelfItem, b: ShelfItem) => number> = {
   reading: (a, b) => lastLog(b).localeCompare(lastLog(a)),
   want: (a, b) => byTime(b.reading.created_at, a.reading.created_at),
@@ -30,7 +29,8 @@ const ORDER: Record<Status, (a: ShelfItem, b: ShelfItem) => number> = {
 }
 
 // aba e visão lembradas entre aberturas; sem armazenamento (modo privado), só não lembra
-const load = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
+const load = <T extends string>(key: string, allowed: readonly T[], fallback: T, wanted?: string): T => {
+  if (allowed.includes(wanted as T)) return wanted as T
   try {
     const saved = localStorage.getItem(key) as T | null
     return saved && allowed.includes(saved) ? saved : fallback // valor velho ou estranho: volta ao padrão
@@ -49,7 +49,8 @@ const store = (key: string, value: string) => {
 export default function Shelf() {
   const shelf = useShelf()
   const today = useToday()
-  const [tab, setTab] = useState<Status>(() => load('estante:aba', TABS.map(([s]) => s), 'reading'))
+  const opened = useLocation().state?.tab // "Ver todos" do Hoje abre direto no Quero ler
+  const [tab, setTab] = useState<Status>(() => load('estante:aba', TABS.map(([s]) => s), 'reading', opened))
   const [view, setView] = useState(() => load('estante:visao', ['list', 'shelf'] as const, 'list'))
   const [searching, setSearching] = useState(false)
   const [term, setTerm] = useState('')

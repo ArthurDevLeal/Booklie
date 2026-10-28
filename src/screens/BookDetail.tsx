@@ -3,6 +3,7 @@ import { ChevronLeft, Ellipsis } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BookCover } from '../components/BookCover'
+import { CountUp } from '../components/CountUp'
 import { Button } from '../components/Button'
 import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
@@ -14,7 +15,6 @@ import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog
 import { currentPage, dailyGoal, percent } from '../lib/reading'
 import { byTime } from '../lib/shelf'
 import { useBack } from '../lib/useBack'
-import { useCountUp } from '../lib/useCountUp'
 import { useToday } from '../lib/useToday'
 import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
@@ -160,11 +160,6 @@ export default function BookDetail() {
       {rating && <RateBook reading={reading} cheer={rating.cheer} onClose={() => setRating(null)} />}
     </main>
   )
-}
-
-// a % anima até o novo valor depois de registrar (SCREENS §3)
-function CountUp({ value }: { value: number }) {
-  return useCountUp(value)
 }
 
 function Details({ book, reading }: { book: Book; reading: Reading }) {

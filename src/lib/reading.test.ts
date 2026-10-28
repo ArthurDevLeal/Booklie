@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './day'
-import { currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday } from './reading'
+import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays } from './reading'
 
 // Casos do PRD §6. Hoje = quinta, 29/10/2026 (semana de seg 26/10 a dom 01/11).
 const HOJE = '2026-10-29'
@@ -129,5 +129,28 @@ describe('ratingAt (Avaliar, PRD §4.5)', () => {
     expect(ratingAt(-30, 100)).toBe(1)
     expect(ratingAt(0, 100)).toBe(1)
     expect(ratingAt(130, 100)).toBe(5)
+  })
+})
+
+describe('tela Hoje (SCREENS §2)', () => {
+  it('semana: leu seg, pulou ter (congelado), pulou qua (faltou), hoje e o resto por vir', () => {
+    const states = weekDays([log(em(-3), 5), log(em(-5), 5)], HOJE).map((d) => d.state)
+    expect(states).toEqual(['read', 'frozen', 'missed', 'today', 'future', 'future', 'future'])
+  })
+
+  it('Amelie: 3+ dias sem ler vence tudo', () => {
+    expect(amelieSituation([log(em(-3), 5)], HOJE, 21, [])).toEqual({ kind: 'comeback', days: 3 })
+  })
+
+  it('Amelie: depois das 20h sem ler hoje e com streak → em risco; antes das 20h → do dia', () => {
+    const logs = [log(em(-2), 5), log(em(-1), 5)]
+    expect(amelieSituation(logs, HOJE, 20, [])).toEqual({ kind: 'risk', days: 2 })
+    expect(amelieSituation(logs, HOJE, 19, []).kind).toBe('day')
+  })
+
+  it('Amelie: meta batida só quando há prazo e não falta nada', () => {
+    const feita = dailyGoal(lendo(em(9)), 300, [log(HOJE, 30)], HOJE)
+    expect(amelieSituation([log(HOJE, 30)], HOJE, 21, [feita, null]).kind).toBe('goal')
+    expect(amelieSituation([log(HOJE, 30)], HOJE, 21, [null]).kind).toBe('day')
   })
 })

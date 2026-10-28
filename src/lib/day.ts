@@ -25,5 +25,22 @@ const short = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short',
 /** '2026-10-28' → '28 de out' (como no canvas). */
 export const formatDay = (day: string) => short.format(toUtc(day)).replace('.', '')
 
+const long = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+/** '2026-10-28' → 'Quarta, 28 de outubro' (cabeçalho do Hoje). */
+export const formatLongDay = (day: string) => {
+  const text = long.format(toUtc(day)).replace('-feira', '')
+  return text[0].toUpperCase() + text.slice(1)
+}
+
 /** Segunda-feira da semana do dia (semana de segunda a domingo). */
 export const weekStart = (day: string) => addDays(day, -((new Date(toUtc(day)).getUTCDay() + 6) % 7))
+
+/** Hora (0–23) no fuso do perfil: "streak em risco" vale depois das 20h (MESSAGES.md). */
+export function hourIn(timezone: string, now = new Date()) {
+  try {
+    return Number(new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', hourCycle: 'h23' }).format(now))
+  } catch {
+    return hourIn('America/Sao_Paulo', now)
+  }
+}

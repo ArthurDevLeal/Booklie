@@ -30,6 +30,7 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --amber-soft:  #FCEBD3;
   --amber-ink:   #8A5A00;     /* aviso em texto (Registrar, Avaliar) */
   --green-ink:   #2E7048;     /* "bate a meta" no Registrar */
+  --on-dark:     #FFFFFF;     /* texto sobre a capa escurecida (topo do Hoje) */
   --wood:        #E9D9CF;     /* prateleira, em degradê até --wood-2 */
   --wood-2:      #DCC8BC;
   --glass-bg:    rgb(255 253 250 / 0.62);
@@ -54,6 +55,7 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --color-amber-soft: var(--amber-soft);
   --color-amber-ink: var(--amber-ink);
   --color-green-ink: var(--green-ink);
+  --color-on-dark: var(--on-dark);
   --color-wood: var(--wood);
   --color-wood-2: var(--wood-2);
   --color-accent: var(--rose-ink);      /* apelidos usados no §5 */
