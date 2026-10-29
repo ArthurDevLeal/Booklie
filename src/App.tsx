@@ -1,9 +1,11 @@
 import type { Session } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useEffect, useRef, useState, type TouchEvent } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useOutlet } from 'react-router'
-import { Swap } from './components/Swap'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
+import type { Swiper as SwiperType } from 'swiper'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import 'swiper/css'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
@@ -18,52 +20,55 @@ import Shelf from './screens/Shelf'
 import Stats from './screens/Stats'
 import Today from './screens/Today'
 
-// abas da TabBar, da esquerda para a direita
-const TAB_PATHS = ['/', '/estante', '/estatisticas', '/perfil']
+// uma tela por aba, na ordem da TabBar
+const TABS = [
+  ['/', Today],
+  ['/estante', Shelf],
+  ['/estatisticas', Stats],
+  ['/perfil', Profile],
+] as const
+const TAB_PATHS: string[] = TABS.map(([path]) => path)
 
-/** O toque começou num carrossel que rola de lado (ou num painel aberto)? Aí o arrasto é dele, não troca de aba. */
-function ownsHorizontalSwipe(target: EventTarget) {
-  for (let el = target as HTMLElement | null; el; el = el.parentElement) {
-    if (el.hasAttribute('data-sheet')) return true // o painel é portal, mas o toque sobe pela árvore do React até aqui
-    const overflow = getComputedStyle(el).overflowX
-    if ((overflow === 'auto' || overflow === 'scroll') && el.scrollWidth > el.clientWidth) return true
-  }
-  return false
-}
-
+/**
+ * As abas ficam lado a lado num Swiper: o dedo arrasta a tela e ela acompanha. Cada aba rola sozinha
+ * (guarda a própria rolagem), e o endereço continua mandando: tocar na TabBar desliza até a aba.
+ */
 function WithTabBar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const outlet = useOutlet()
   const index = TAB_PATHS.indexOf(pathname)
-  const start = useRef<{ x: number; y: number } | null>(null)
+  const [swiper, setSwiper] = useState<SwiperType>()
+  const reduced = useReducedMotion()
 
-  function onTouchEnd(e: TouchEvent) {
-    const from = start.current
-    start.current = null
-    if (!from || index < 0) return
-    const dx = e.changedTouches[0].clientX - from.x
-    const dy = e.changedTouches[0].clientY - from.y
-    // gesto de lado de verdade: andou 60 px e bem mais na horizontal que na vertical
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2) return
-    const next = TAB_PATHS[index + (dx < 0 ? 1 : -1)]
-    if (next) navigate(next)
-  }
+  useEffect(() => {
+    if (swiper && index >= 0 && swiper.activeIndex !== index) swiper.slideTo(index)
+  }, [swiper, index])
 
   return (
-    // espaço para a tab bar flutuante não cobrir o fim da tela
-    <div
-      className="relative overflow-x-clip pb-[calc(env(safe-area-inset-bottom)+108px)]"
-      // eventos de toque, não pointer: continuam chegando enquanto o iPhone rola a página
-      onTouchStart={(e) => {
-        const t = e.touches[0]
-        start.current = e.touches.length === 1 && !ownsHorizontalSwipe(e.target) ? { x: t.clientX, y: t.clientY } : null
-      }}
-      onTouchEnd={onTouchEnd}
-    >
-      <Swap index={index}>{outlet}</Swap>
+    <>
+      <Swiper
+        className="h-full"
+        initialSlide={Math.max(index, 0)}
+        speed={reduced ? 0 : 350}
+        // carrossel que rola de lado dentro da aba fica com o arrasto
+        noSwipingSelector=".overflow-x-auto"
+        onSwiper={setSwiper}
+        // lê o endereço na hora: o toque na TabBar já navegou e não pode empilhar de novo
+        onSlideChange={(s) => TAB_PATHS[s.activeIndex] !== window.location.pathname && navigate(TAB_PATHS[s.activeIndex])}
+      >
+        {TABS.map(([path, Tab]) => (
+          <SwiperSlide key={path}>
+            {({ isActive }) => (
+              // espaço para a tab bar flutuante não cobrir o fim da tela; inert: foco e leitor de tela só na aba à vista
+              <div inert={!isActive} className="h-full overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+108px)]">
+                <Tab />
+              </div>
+            )}
+          </SwiperSlide>
+        ))}
+      </Swiper>
       <TabBar />
-    </div>
+    </>
   )
 }
 
@@ -116,10 +121,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
           <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
           <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
             <Route element={<WithTabBar />}>
-              <Route index element={<Today />} />
-              <Route path="estante" element={<Shelf />} />
-              <Route path="estatisticas" element={<Stats />} />
-              <Route path="perfil" element={<Profile />} />
+              {/* a tela de cada aba vem do Swiper do WithTabBar; aqui só os endereços */}
+              {TAB_PATHS.map((path) => <Route key={path} path={path} />)}
             </Route>
             <Route path="adicionar" element={<AddBook />} />
             <Route path="adicionar/confirmar" element={<ConfirmBook />} />
