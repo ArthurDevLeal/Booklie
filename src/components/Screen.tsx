@@ -21,6 +21,14 @@ export function Screen({ title, back, children }: Props) {
   )
 }
 
+/**
+ * Faixa desfocada embaixo do relógio, presa no topo de quem rola (primeiro filho da camada que rola).
+ * Cobre só a área do sistema: o topo das telas começa 12 px abaixo dela e fica nítido parado.
+ */
+export function ScrollEdge() {
+  return <div aria-hidden className="scroll-edge pointer-events-none sticky top-0 z-30 -mb-[calc(env(safe-area-inset-top)+8px)] h-[calc(env(safe-area-inset-top)+8px)]" />
+}
+
 export function Soon() {
   return <p className="mt-2 text-[15px] text-ink-2">Em construção.</p>
 }

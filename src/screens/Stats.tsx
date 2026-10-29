@@ -41,7 +41,7 @@ export default function Stats() {
     <main className="flex flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+110px)]">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.4px]">Estatísticas</h1>
-        <label className="glass relative flex h-[38px] items-center gap-1 rounded-full pr-3 pl-3.5 text-[15px] font-semibold">
+        <label className="glass press relative flex h-[38px] items-center gap-1 rounded-full pr-3 pl-3.5 text-[15px] font-semibold">
           {year}
           <ChevronDown size={16} aria-hidden />
           {/* select nativo invisível por cima: no iPhone abre a roda do sistema */}
@@ -55,7 +55,7 @@ export default function Stats() {
         </label>
       </div>
 
-      <dl className="glass grid grid-cols-2 overflow-hidden rounded-3xl">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-surface shadow-[0_8px_24px_var(--shadow-tint)]">
         <Tile label="Livros lidos">{totals.books}</Tile>
         <Tile label="Páginas lidas">{totals.pages.toLocaleString('pt-BR')}</Tile>
         <Tile label="Sequência atual">

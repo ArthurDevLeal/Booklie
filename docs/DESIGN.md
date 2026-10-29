@@ -33,9 +33,10 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
   --on-dark:     #FFFFFF;     /* texto sobre a capa escurecida (topo do Hoje) */
   --wood:        #E9D9CF;     /* prateleira, em degradê até --wood-2 */
   --wood-2:      #DCC8BC;
-  --glass-bg:    rgb(255 253 250 / 0.62);
-  --glass-border:rgb(255 255 255 / 0.9);
+  --glass-bg:    rgb(255 253 250 / 0.5);
+  --glass-border:rgb(255 255 255 / 0.75);
   --glass-shine: #FFFFFF;
+  --glass-edge:  rgb(90 50 60 / 0.1);    /* + --glass-clear-*, --glass-tint-bg: ver §3 */
   --shadow-tint: rgb(90 50 60 / 0.12);   /* sombras puxadas pro vinho, nunca cinza */
   color-scheme: light;        /* + <meta name="color-scheme" content="light"> no index.html */
 }
@@ -78,25 +79,16 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
 
 ## 3. Liquid Glass (imitação em CSS)
 
-O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
+O vidro real do iOS só existe em app nativo. A receita do PWA está em `tokens.css` (`@utility glass`), revista em 29/10/2026 seguindo a regra da Apple: **vidro é a camada de controles que flutua sobre o conteúdo**, nunca o conteúdo.
 
-```css
-.glass {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),      /* reflexo de luz na borda de cima */
-    0 14px 36px var(--shadow-tint);         /* sombra puxada pro vinho, como no canvas */
-}
-```
+- **`.glass`:** fundo `--glass-bg` (50%) com um degradê de luz em cima e reflexo fraco embaixo, `blur(16px) saturate(190%) brightness(1.04)`, borda de 0,5 px, brilhos internos (borda de cima, borda de baixo, espessura) e um contorno fino `--glass-edge` por fora para separar do fundo rosinha.
+- **Modificadores** (sempre junto do `.glass`): `glass-clear` (vidro claro sobre capa, foto ou o topo vinho da lojinha, com ícone branco; substituiu o `.glass-dark`) e `glass-tint` (rosa, só a ação principal da barra: o + da tab bar e a visão ativa da estante).
+- **`press`:** controle de vidro que se toca cresce 8% e volta numa mola (`--ease-spring`), como o vidro interativo do iOS. Botões comuns afundam para 97%.
+- **Borda de rolagem (`ScrollEdge`):** faixa desfocada sob o relógio, presa no topo de cada camada que rola.
 
-**Usar em:** tab bar (cápsula flutuante com 16 px de margem), botões sobre imagens (voltar e menu no hero), header quando a página rola, chips (streak, status, offline), controles segmentados, tiles de estatística, prateleiras.
-**Não usar em:** listas longas (pesa no iPhone), atrás de blocos de texto corrido, nem vidro sobre vidro.
-**Fallback:** `@supports not (backdrop-filter: blur(1px))` → `background: var(--surface)`.
-
-**Vidro escuro (`.glass-dark`):** branco a 13% com borda branca a 26% (`--glass-dark-bg`, `--glass-dark-border`). Só no topo vinho da lojinha: botão voltar, chip com a Amelie e a fileira de ações (SCREENS §10).
+**Usar em:** tab bar e o botão de adicionar, botões de ícone (voltar, menu, buscar, avisos), campos de busca no topo, seletor de ano, banner da comemoração, rodapé flutuante do Adicionar, botões do topo da lojinha.
+**Não usar em:** cards, tiles de estatística, listas, chips de conteúdo, balões da Amelie, atrás de texto corrido, nem vidro sobre vidro. Esses usam `--surface` com sombra suave. Sheets ficam em cor lisa (decidido antes, mantido).
+**Fallback:** sem `backdrop-filter` (nem com prefixo) → `--glass-solid` (`--surface`; no claro, vinho translúcido).
 
 ## 4. Tipografia (fonte do sistema)
 
@@ -119,8 +111,8 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
 |---|---|
 | **Botão primário** | Fundo `--rose`, texto `--rose-ink-strong` **18/700** (4,5:1), altura 54, pílula. Nunca texto branco sobre o pastel. Sobre a capa (hero da tela Hoje), usar o botão de vidro claro com texto `--text` |
 | **Botão secundário** | `.glass` ou `--surface-2`, texto `--text` |
-| **Botão de ícone** | 44×44, `.glass`, redondo |
-| **Tab bar** | Cápsula `.glass` flutuante, 68 de altura, 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (11/700); inativo `--text-2` (11/500). O (+) central: círculo de 52 px, fundo `--rose`, ícone `--rose-ink` (como no canvas, 28/10/2026) |
+| **Botão de ícone** | 44×44, `.glass press`, redondo; `clear` sobre a capa do Hoje |
+| **Tab bar** | Formato do iOS 26 (29/10/2026): cápsula `.glass` de 62 px com as 4 abas e, separado à direita, o círculo `glass glass-tint` de 62 px com o (+). 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (10/700) sobre uma pílula `ink/7%` que desliza entre as abas; inativo `--text` (10/500) |
 | **Sheet** | `bg-surface` (cor lisa, sem vidro), `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
 | **Card** | `--surface`, `--radius-lg`, padding 16 |
 | **Capa** | `--radius-sm`, sombra `0 6px 20px rgb(0 0 0/.35)`, proporção 2:3, `object-fit: cover`. Sem imagem: fundo com a cor de hash + título |

@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
+import { ScrollEdge } from './components/Screen'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
@@ -62,6 +63,7 @@ function WithTabBar() {
             {({ isActive }) => (
               // espaço para a tab bar flutuante não cobrir o fim da tela; inert: foco e leitor de tela só na aba à vista
               <div inert={!isActive} className="h-full overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+108px)]">
+                <ScrollEdge />
                 <Tab />
               </div>
             )}
@@ -118,6 +120,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
         onAnimationComplete={(variant) => variant === 'center' && document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })}
         className="fixed inset-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
       >
+        {/* nas abas quem rola é cada slide do Swiper, e cada um tem a sua */}
+        {screen !== 'abas' && <ScrollEdge />}
         <Routes location={location}>
           <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
           <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>

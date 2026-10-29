@@ -58,7 +58,7 @@ function Install() {
         <h1 className="font-display text-[30px] leading-tight font-bold tracking-[-0.4px]">Leve o BookLie para a sua Tela de Início</h1>
         <p className="text-base leading-normal text-ink-body">Assim ele abre como um app de verdade, funciona sem internet e a Amelie pode te mandar lembretes.</p>
       </div>
-      <ol className="glass rounded-lg px-4 py-1.5">
+      <ol className="rounded-lg bg-surface px-4 py-1.5 shadow-[0_8px_24px_var(--shadow-tint)]">
         {steps.map(([text, icon], i) => (
           <li key={i} className="flex items-center gap-3.5 py-3">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-rose text-sm font-bold text-rose-ink-strong">{i + 1}</span>
@@ -146,7 +146,7 @@ function WelcomeStep({ profile, step, setStep }: { profile: Profile; step: Step;
       <Page step={3}>
         <div className="mt-8 flex items-end gap-3">
           <Amelie className="size-[72px] shrink-0 shadow-[0_12px_28px_var(--shadow-tint)]" />
-          <p className="glass rounded-[22px_22px_22px_6px] px-4 py-3.5 font-display text-xl leading-snug font-bold">Au au! Como você quer que eu te chame?</p>
+          <p className="rounded-[22px_22px_22px_6px] bg-surface px-4 shadow-[0_8px_24px_var(--shadow-tint)] py-3.5 font-display text-xl leading-snug font-bold">Au au! Como você quer que eu te chame?</p>
         </div>
         <div className="flex flex-col gap-2.5">
           <label htmlFor="nickname" className="text-[15px] text-ink-body">
@@ -239,7 +239,7 @@ function ReminderStep({ profile, onDone }: { profile: Profile; onDone: () => voi
     <Page step={4}>
       <div className="mt-8 flex items-end gap-3">
         <Amelie className="size-[72px] shrink-0 shadow-[0_12px_28px_var(--shadow-tint)]" />
-        <p className="glass rounded-[22px_22px_22px_6px] px-4 py-3.5 font-display text-xl leading-snug font-bold">Posso te lembrar de ler todo dia?</p>
+        <p className="rounded-[22px_22px_22px_6px] bg-surface px-4 shadow-[0_8px_24px_var(--shadow-tint)] py-3.5 font-display text-xl leading-snug font-bold">Posso te lembrar de ler todo dia?</p>
       </div>
       <Form.Group>
         <Form.Row label="Horário">

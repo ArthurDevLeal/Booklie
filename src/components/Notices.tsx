@@ -12,12 +12,12 @@ import { RemoteError } from './ShopParts'
 const ICON: Record<NoticeKind, LucideIcon> = { milestone: Bone, redeemed: ShoppingBag, canceled: Ban, delivered: PackageCheck, refused: Ban, bonus: Gift }
 
 /** Sino do Hoje (SCREENS §2): avisos da lojinha no painel `avisos`, com bolinha quando há não lidos. */
-export function Notices({ me }: { me?: ShopMe }) {
+export function Notices({ me, clear }: { me?: ShopMe; clear?: boolean }) {
   const panel = usePanel()
   const unread = me?.unread ?? 0
   return (
     <>
-      <IconButton aria-label={unread ? `Avisos, ${unread} novos` : 'Avisos'} onClick={() => panel.open('avisos')} className="relative">
+      <IconButton aria-label={unread ? `Avisos, ${unread} novos` : 'Avisos'} onClick={() => panel.open('avisos')} clear={clear} className="relative">
         <Bell size={20} aria-hidden />
         {unread > 0 && <span aria-hidden className="absolute top-2 right-2.5 size-2.5 rounded-full bg-rose-ink ring-2 ring-surface" />}
       </IconButton>

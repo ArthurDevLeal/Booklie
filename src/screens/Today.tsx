@@ -110,8 +110,8 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
             <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.5px]">Lendo agora</h1>
           </div>
           <div className="flex gap-2">
-            <Notices me={me} />
-            <IconButton aria-label="Buscar livro" onClick={() => navigate('/adicionar')}>
+            <Notices me={me} clear />
+            <IconButton aria-label="Buscar livro" clear onClick={() => navigate('/adicionar')}>
               <Search size={20} aria-hidden />
             </IconButton>
           </div>
@@ -149,9 +149,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
       </div>
 
       {/* gaveta rosinha que sobe por cima do topo */}
-      <section aria-label="Seu dia" className="relative flex flex-col gap-4 rounded-t-xl bg-bg px-5 pt-2.5 pb-6 shadow-[0_-12px_30px_var(--shadow-tint)]">
-        <span aria-hidden className="h-[5px] w-9 self-center rounded-full bg-separator" />
-
+      <section aria-label="Seu dia" className="relative flex flex-col gap-4 rounded-t-xl bg-bg px-5 pt-5 pb-6 shadow-[0_-12px_30px_var(--shadow-tint)]">
         <div className="flex items-center gap-3">
           <Amelie className="size-[52px] shrink-0" />
           <p className="flex-1 text-[15px] leading-snug">{said.text}</p>

@@ -50,7 +50,7 @@ export default function AddBook() {
         <IconButton aria-label="Voltar" onClick={back}>
           <ChevronLeft size={24} aria-hidden />
         </IconButton>
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-separator bg-surface pr-2 pl-3.5 shadow-[0_6px_18px_var(--shadow-tint)]">
+        <label className="glass flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full pr-2 pl-3.5">
           <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
           <span className="sr-only">Buscar livro</span>
           <input

@@ -27,10 +27,10 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
       <div aria-hidden className="absolute top-40 -right-28 size-72 rounded-full bg-amber/20 blur-[90px]" />
 
       <div className="relative flex items-center justify-between">
-        <button type="button" aria-label="Voltar" onClick={goBack} className="glass-dark flex size-11 items-center justify-center rounded-full">
+        <button type="button" aria-label="Voltar" onClick={goBack} className="glass glass-clear press flex size-11 items-center justify-center rounded-full">
           <ChevronLeft size={24} aria-hidden />
         </button>
-        <span className="glass-dark flex h-11 items-center gap-2 rounded-full pr-4 pl-1.5 text-[15px] font-semibold">
+        <span className="glass glass-clear flex h-11 items-center gap-2 rounded-full pr-4 pl-1.5 text-[15px] font-semibold">
           <Amelie className="size-8" />
           {owner}
         </span>
@@ -51,7 +51,7 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
       <nav aria-label="Ações da lojinha" className="relative mt-7 grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}>
         {actions.map(({ label: name, icon: Icon, onClick, badge }) => (
           <button key={name} type="button" onClick={onClick} className="group flex flex-col items-center gap-2 text-[13px] font-medium text-on-dark/90">
-            <span className="glass-dark relative flex h-14 w-full max-w-[78px] items-center justify-center rounded-full transition-transform duration-150 group-active:scale-95 motion-reduce:transition-none">
+            <span className="glass glass-clear relative flex h-14 w-full max-w-[78px] items-center justify-center rounded-full transition-transform duration-150 group-active:scale-95 motion-reduce:transition-none">
               <Icon size={22} aria-hidden />
               {!!badge && (
                 <span className="absolute -top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 text-[11px] font-bold text-ink">
@@ -70,8 +70,7 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
 /** Gaveta rosinha que sobe por cima do topo, como no Hoje. */
 export function ShopDrawer({ children }: { children: ReactNode }) {
   return (
-    <div className="relative -mt-8 flex flex-col gap-8 rounded-t-xl bg-bg px-5 pt-2.5 pb-[calc(env(safe-area-inset-bottom)+40px)] shadow-[0_-12px_30px_var(--shadow-tint)]">
-      <span aria-hidden className="-mb-4 h-[5px] w-9 self-center rounded-full bg-separator" />
+    <div className="relative -mt-8 flex flex-col gap-8 rounded-t-xl bg-bg px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+40px)] shadow-[0_-12px_30px_var(--shadow-tint)]">
       {children}
     </div>
   )

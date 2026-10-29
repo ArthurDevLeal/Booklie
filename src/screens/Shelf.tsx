@@ -83,7 +83,7 @@ export default function Shelf() {
           <IconButton
             aria-label={view === 'list' ? 'Ver como prateleira' : 'Ver como lista'}
             onClick={() => setView(view === 'list' ? 'shelf' : 'list')}
-            className={view === 'shelf' ? 'border-transparent! bg-rose! text-rose-ink-strong!' : ''} // ! vence o fundo do .glass
+            className={view === 'shelf' ? 'glass-tint text-rose-ink-strong!' : ''} // ! vence o text-ink do IconButton
           >
             {view === 'list' ? <Library size={20} aria-hidden /> : <List size={20} aria-hidden />}
           </IconButton>
@@ -91,7 +91,7 @@ export default function Shelf() {
       </div>
 
       {searching && (
-        <label className="flex h-11 items-center gap-2 rounded-full border border-separator bg-surface pr-2 pl-3.5">
+        <label className="glass flex h-11 items-center gap-2 rounded-full pr-2 pl-3.5">
           <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
           <span className="sr-only">Buscar por título ou autor</span>
           <input
