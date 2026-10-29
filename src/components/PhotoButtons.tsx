@@ -1,7 +1,7 @@
 import { Camera, Library, type LucideIcon } from 'lucide-react'
-import type { ChangeEvent } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import type { PendingUpload } from '../lib/db'
-import { shrink } from '../lib/photos'
+import { ScanCrop } from '../screens/ScanCrop'
 
 type Kind = PendingUpload['kind']
 
@@ -10,17 +10,18 @@ const BUTTONS: [Kind, string, LucideIcon][] = [
   ['spine', 'Foto da lombada', Library],
 ]
 
-/** "Tirar foto da capa" / "Foto da lombada" (SCREENS §4): abre a câmera traseira e entrega a foto já reduzida. */
+/** "Tirar foto da capa" / "Foto da lombada" (SCREENS §4): abre a câmera traseira, passa pelo Recortar e entrega a foto já reduzida. */
 export function PhotoButtons({ onPhoto, taken = [] }: { onPhoto: (kind: Kind, blob: Blob) => void; taken?: Kind[] }) {
-  const pick = (kind: Kind) => async (e: ChangeEvent<HTMLInputElement>) => {
+  // o tipo fica depois de fechar: o título não troca durante a descida do painel
+  const [kind, setKind] = useState<Kind>('cover')
+  const [file, setFile] = useState<File | null>(null)
+
+  const pick = (kind: Kind) => (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = '' // a mesma foto de novo dispara o change
-    if (!file) return
-    try {
-      onPhoto(kind, await shrink(file))
-    } catch (error) {
-      console.error('foto ilegível', error)
-      alert('Não consegui usar essa foto. Tente outra.')
+    if (file) {
+      setKind(kind)
+      setFile(file)
     }
   }
 
@@ -33,6 +34,15 @@ export function PhotoButtons({ onPhoto, taken = [] }: { onPhoto: (kind: Kind, bl
           <input type="file" accept="image/*" capture="environment" onChange={pick(kind)} className="sr-only" />
         </label>
       ))}
+      <ScanCrop
+        file={file}
+        title={kind === 'spine' ? 'Recortar a lombada' : 'Recortar a capa'}
+        onClose={() => setFile(null)}
+        onDone={(blob) => {
+          onPhoto(kind, blob)
+          setFile(null)
+        }}
+      />
     </div>
   )
 }
