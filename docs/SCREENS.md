@@ -44,7 +44,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 **Topo, "Lendo agora"** (~380 px):
 - Fundo = a capa do livro ativo, ampliada e desfocada, com um véu escuro leve. Ao deslizar para outro livro, a cor do fundo muda (transição de 0,5 s; sem transição com `prefers-reduced-motion`).
 - Cabeçalho branco: data + título "Lendo agora" + sino de avisos (bolinha rosa com aviso não lido; abre o painel `avisos`, §10.3) + botão de busca, os dois de vidro.
-- Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel, botão pastel **Registrar leitura** e, ao lado dele, o botão de vidro claro de compartilhar (§7.1). O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
+- Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel e botão pastel **Registrar leitura**. O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
 - Sem livros lendo: o topo mostra a Amelie + "Que tal começar um livro da fila?".
 
 **Gaveta rosinha** (cantos de 32 px, sobe por cima do topo):
@@ -132,7 +132,7 @@ Layout da tela "Boku no Hero" da referência 01:
 
 Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para colar por cima de uma foto no story. Gerado no aparelho (canvas, `src/lib/sticker.ts`); não grava nada nem dá biscoitinhos.
 
-- **Entradas:** aviso "Leitura salva" depois de registrar (§3), botão de compartilhar no card do Hoje (§2) e botão de vidro ao lado da ação principal do detalhe (§6, itens 3: Registrar leitura, Avaliar ou Reler).
+- **Entradas:** aviso "Leitura salva" depois de registrar (§3) e o botão de vidro ao lado da ação principal do detalhe (§6, itens 3: Registrar leitura, Avaliar ou Reler).
 - **Prévia** em cima, sobre um fundo trocável que nunca entra no PNG: **Transparente** (xadrez) | **Foto clara** | **Foto escura**.
 - **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados) ou **Números** (sem capa, cada número com o nome em cima).
 - **Cor do texto:** Branco (sombra escura, padrão), Escuro ou Vinho (halo claro).

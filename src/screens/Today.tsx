@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Flame, Search, Share, Snowflake } from 'lucide-react'
+import { Flame, Search, Snowflake } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -130,12 +130,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
               }}
             >
               {reading.map((item) => (
-                <ReadingCard
-                  key={item.book.id}
-                  item={item}
-                  onLog={() => panel.open('registrar', { params: { livro: item.book.id } })}
-                  onShare={() => panel.open('compartilhar', { params: { livro: item.book.id } })}
-                />
+                <ReadingCard key={item.book.id} item={item} onLog={() => panel.open('registrar', { params: { livro: item.book.id } })} />
               ))}
             </section>
             {reading.length > 1 && (
@@ -224,6 +219,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
         {ratingItem && <RateBook key={ratingItem.book.id} reading={ratingItem.reading} cheer={(panel.data as { cheer?: string } | undefined)?.cheer} onClose={panel.close} />}
       </AnimatePresence>
 
+      {/* aberto só pelo aviso "Leitura salva" do Registrar */}
       <ShareSticker bookId={panelBook} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
 
       <Sheet open={panel.panel === 'sequencia'} onClose={panel.close} title={`🔥 ${streakNow.current} ${streakNow.current === 1 ? 'dia seguido' : 'dias seguidos'}`}>
@@ -239,7 +235,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   )
 }
 
-function ReadingCard({ item: { book, logs }, onLog, onShare }: { item: ShelfItem; onLog: () => void; onShare: () => void }) {
+function ReadingCard({ item: { book, logs }, onLog }: { item: ShelfItem; onLog: () => void }) {
   const page = currentPage(book.page_count, logs)
   const pct = percent(page, book.page_count)
   return (
@@ -262,14 +258,9 @@ function ReadingCard({ item: { book, logs }, onLog, onShare }: { item: ShelfItem
           <div aria-hidden className="h-[5px] overflow-hidden rounded-full bg-on-dark/30">
             <div className="h-full rounded-full bg-rose transition-[width] duration-600 ease-out motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
-          <div className="mt-1 flex gap-2">
-            <Button variant="compact" onClick={onLog}>
-              Registrar leitura
-            </Button>
-            <IconButton aria-label={`Compartilhar ${book.title}`} clear onClick={onShare}>
-              <Share size={20} aria-hidden />
-            </IconButton>
-          </div>
+          <Button variant="compact" className="mt-1" onClick={onLog}>
+            Registrar leitura
+          </Button>
         </div>
       </div>
     </article>
