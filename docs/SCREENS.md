@@ -189,7 +189,7 @@ Timer imersivo (referência: app de respiração com círculos). Tela cheia, sem
 
 - **Fundo:** a capa do livro ampliada e desfocada com véu escuro, como o topo do Hoje (cada livro tem a sua "sala"); sem livro, o vinho do app. Pausado, o véu escurece.
 - **Topo:** voltar e o chip do som (botões claros lisos, sem vidro) ("Chuva ⌄"), que abre o painel `som`.
-- **Centro:** círculos concêntricos claros que respiram (8 s, só com o timer correndo; parados com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
+- **Centro:** círculos concêntricos em degradê rosa com um brilho por trás, pulsando de dentro para fora: pulso leve antes de começar, respiração de 8 s com o timer correndo, parados na pausa e no fim (e com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
 - **Antes de começar:** durações 10, 20, 30, 40, 50 e 60 em botões redondos claros (a escolhida em rosa), − e + de 5 em 5 (5 min a 3 h) e o botão redondo rosa ▶. A duração e o som ficam lembrados no aparelho.
 - **Correndo:** ⏸ no centro e ■ Encerrar à esquerda. O relógio conta pelo horário de fim: segue certo com a tela bloqueada.
 - **Fim:** sininho, "Tempo concluído", **Registrar leitura** (abre o Registrar no detalhe do livro) e "Ler mais um pouco" (volta para o começo).
