@@ -94,6 +94,14 @@
   }
 }
 
+/* sem barra de rolagem em lugar nenhum; a rolagem continua funcionando */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 /* com um sheet aberto (Sheet.tsx, portal no body), a tela de trás não rola; quem rola é a camada da tela (App.tsx).
    Fora do @layer: precisa vencer a classe overflow-y-auto da camada */
 body:has([data-sheet]) [data-screen] {
