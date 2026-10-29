@@ -17,6 +17,7 @@ export const SOUNDS: { value: SoundKind; label: string }[] = [
 const LEVEL: Record<Exclude<SoundKind, 'none'>, number> = { rain: 0.5, waves: 0.7, fire: 0.6, birds: 0.6, brown: 0.55, music: 0.5 }
 
 let ctx: AudioContext | undefined
+let analyser: AnalyserNode | undefined
 let mixing = false
 
 type AudioSessionType = 'auto' | 'playback' | 'ambient'
@@ -30,10 +31,18 @@ export function unlockAudio(mix?: boolean) {
   if (mix !== undefined) mixing = mix
   const session = (navigator as WithSession).audioSession
   if (session) session.type = mixing ? 'ambient' : 'playback'
-  ctx ??= new AudioContext()
+  if (!ctx) {
+    ctx = new AudioContext()
+    // tudo passa por aqui antes do alto-falante: as barrinhas da tela leem as frequências daqui
+    analyser = new AnalyserNode(ctx, { fftSize: 1024, smoothingTimeConstant: 0.82 }) // faixas de ~23 Hz: dá para separar os graves
+    analyser.connect(ctx.destination)
+  }
   void ctx.resume()
   return ctx
 }
+
+/** Frequências do que está tocando agora (as barrinhas em volta da Amelie). undefined antes do primeiro toque. */
+export const soundAnalyser = () => analyser
 
 /** Toca um som em loop. Devolve a função que para (com fade de ~1 s). */
 export function playSound(kind: SoundKind): () => void {
@@ -42,7 +51,7 @@ export function playSound(kind: SoundKind): () => void {
   const master = c.createGain()
   master.gain.setValueAtTime(0, c.currentTime)
   master.gain.linearRampToValueAtTime(LEVEL[kind], c.currentTime + 2)
-  master.connect(c.destination)
+  master.connect(analyser!)
   const cleanup: (() => void)[] = []
   BUILD[kind](c, master, cleanup)
 
@@ -68,7 +77,7 @@ export function chime() {
     gain.gain.setValueAtTime(0.0001, t)
     gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.6)
-    osc.connect(gain).connect(c.destination)
+    osc.connect(gain).connect(analyser!)
     osc.start(t)
     osc.stop(t + 2.7)
   }

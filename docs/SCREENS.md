@@ -187,9 +187,9 @@ Estrutura das duas visões, como no Hoje:
 
 Timer imersivo (referência: app de respiração com círculos). Tela cheia, sem tab bar. Só local: não grava nada na conta.
 
-- **Fundo:** a capa do livro ampliada e desfocada com véu escuro, como o topo do Hoje (cada livro tem a sua "sala"); sem livro, o vinho do app. Pausado, o véu escurece.
+- **Fundo:** liso, na cor mais escura do app (`--text`).
 - **Topo:** voltar e o chip do som (botões claros lisos, sem vidro) ("Chuva ⌄"), que abre o painel `som`.
-- **Centro:** um degradê rosa só, uma luz suave sem contorno que gira devagar e cresce/encolhe (respiração de 8 s com o timer correndo, mais lenta antes de começar, parada na pausa e no fim e com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
+- **Centro:** a Amelie num círculo com 72 barrinhas de som em volta (visualizador de música, `SoundRing`): com o timer correndo, cada barra segue uma faixa de frequência do som tocando (graves embaixo, agudos em cima, espelhado) e a Amelie pulsa com os graves; parado ou em Silêncio, uma onda leve; com movimento reduzido, quieto. Embaixo, o tempo em Quicksand 56 e o título do livro / "Pausado" / "Tempo concluído".
 - **Antes de começar:** durações 10, 20, 30, 40, 50 e 60 em botões redondos claros (a escolhida em rosa), − e + de 5 em 5 (5 min a 3 h) e o botão redondo rosa ▶. A duração e o som ficam lembrados no aparelho.
 - **Correndo:** ⏸ no centro e ■ Encerrar à esquerda. O relógio conta pelo horário de fim: segue certo com a tela bloqueada.
 - **Fim:** sininho, "Tempo concluído" e o painel do Registrar (§3) já sobe ali mesmo para ela anotar as páginas (se o livro está em `reading`). Fechado, ficam **Registrar páginas lidas** (abre de novo) e "Ler mais um pouco" (volta para o começo). Chegou na última página: o "Terminou?" e o Avaliar seguem no detalhe do livro.

@@ -1,14 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bird, Check, ChevronDown, ChevronLeft, CloudRain, Flame, Minus, Music, Pause, Play, Plus, Square, VolumeX, Waves, Wind, type LucideIcon } from 'lucide-react'
-import { motion } from 'motion/react'
 import { useEffect, useState, type ButtonHTMLAttributes } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
 import { Sheet } from '../components/Sheet'
-import { colorFor } from '../lib/covers'
+import { SoundRing } from '../components/SoundRing'
 import { db } from '../lib/db'
-import { coverOf } from '../lib/photos'
 import { SOUNDS, chime, playSound, unlockAudio, type SoundKind } from '../lib/sounds'
 import { PRESETS, clampMinutes, clock, isSpotifyLink } from '../lib/timer'
 import { useBack } from '../lib/useBack'
@@ -110,15 +108,7 @@ export default function ReadingTimer() {
 
   // clip e não hidden: a tela inteira é fixa, nada pode rolar ela (nem o foco num botão)
   return (
-    <main className="relative flex h-dvh flex-col overflow-clip text-on-dark">
-      {/* fundo: a capa do livro ampliada e desfocada, como o topo do Hoje; sem livro, o vinho do app */}
-      <div aria-hidden className="absolute inset-0 overflow-hidden bg-rose-ink-strong" style={live ? { background: live.spine_color ?? colorFor(live.title) } : undefined}>
-        {live && coverOf(live) && <img src={coverOf(live)} alt="" decoding="async" className="absolute inset-0 size-full scale-125 object-cover blur-[48px] saturate-115" />}
-        <div className="absolute inset-0 bg-linear-to-b from-ink/45 via-ink/30 to-ink/60" />
-        {/* pausado: a sala escurece um pouco, como luz apagando */}
-        <div className={`absolute inset-0 bg-ink/30 transition-opacity duration-700 ${phase.kind === 'paused' ? 'opacity-100' : 'opacity-0'}`} />
-      </div>
-
+    <main className="relative flex h-dvh flex-col overflow-clip bg-ink text-on-dark">
       <header className="relative flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
         <Round aria-label="Voltar" onClick={back}>
           <ChevronLeft size={22} aria-hidden />
@@ -136,10 +126,11 @@ export default function ReadingTimer() {
         <span className="size-11" />
       </header>
 
-      <section aria-label="Timer" className="relative flex flex-1 items-center justify-center">
-        <Glow mode={phase.kind === 'running' ? 'breathe' : phase.kind === 'setup' ? 'calm' : 'still'} />
-        <div className="relative flex flex-col items-center gap-2 px-10 text-center [text-shadow:0_2px_12px_var(--shadow-dark)]">
-          <p role="timer" aria-live="off" className="font-display text-[68px] leading-none font-bold tracking-[-1px] tabular-nums">
+      <section aria-label="Timer" className="relative flex flex-1 flex-col items-center justify-center gap-3">
+        {/* fundo liso escuro; a Amelie no meio das barrinhas, que dançam com o som tocando */}
+        <SoundRing live={phase.kind === 'running' && sound !== 'none'} />
+        <div className="flex flex-col items-center gap-1.5 px-10 text-center">
+          <p role="timer" aria-live="off" className="font-display text-[56px] leading-none font-bold tracking-[-1px] tabular-nums">
             {clock(left)}
           </p>
           <p aria-live="polite" className="line-clamp-2 max-w-[240px] text-[15px] font-semibold text-on-dark/85">
@@ -247,35 +238,6 @@ function Round({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElem
 function SoundIcon({ kind, size = 18 }: { kind: SoundKind; size?: number }) {
   const Icon = ICON[kind]
   return <Icon size={size} aria-hidden />
-}
-
-type GlowMode = 'breathe' | 'calm' | 'still'
-
-/**
- * Um degradê rosa que se mexe: a luz gira devagar em volta do centro e o todo cresce e encolhe.
- * Correndo: respiração de 8 s. Antes de começar: mais lento e leve. Pausado ou no fim: parado.
- */
-function Glow({ mode }: { mode: GlowMode }) {
-  const moving = mode !== 'still'
-  return (
-    <div aria-hidden className="absolute inset-0 flex items-center justify-center">
-      <motion.span
-        className="absolute size-[380px]"
-        animate={moving ? { scale: mode === 'breathe' ? [1, 1.12, 1] : [1, 1.04, 1] } : { scale: 1 }}
-        transition={moving ? { duration: mode === 'breathe' ? 8 : 6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.8 }}
-      >
-        {/* o giro é CSS: pausado, para exatamente onde está (sem voltar para o começo) */}
-        <span
-          className={`block size-full rounded-full motion-reduce:animate-none ${mode === 'calm' ? 'animate-[spin_24s_linear_infinite]' : 'animate-[spin_14s_linear_infinite]'} ${moving ? '' : '[animation-play-state:paused]'}`}
-          style={{
-            background:
-              // closest-side a partir do centro deslocado: some antes da borda do círculo, sem contorno; girando, a luz passeia
-              'radial-gradient(circle closest-side at 42% 40%, color-mix(in srgb, var(--rose) 85%, transparent), color-mix(in srgb, var(--rose-ink) 45%, transparent) 55%, transparent)',
-          }}
-        />
-      </motion.span>
-    </div>
-  )
 }
 
 type SheetProps = { open: boolean; onClose: () => void; sound: SoundKind; onPick: (sound: SoundKind) => void }
