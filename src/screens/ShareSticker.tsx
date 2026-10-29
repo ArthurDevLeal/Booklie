@@ -146,14 +146,18 @@ function Editor({ bookId, today }: { bookId: string; today: string }) {
         <h3 className="font-display text-[17px] font-bold">Cor do texto</h3>
         <div role="radiogroup" aria-label="Cor do texto" className="flex gap-2">
           {INKS.map((o) => (
-            <label
+            // botão e não rádio escondido: no iPhone o toque na label às vezes não virava a escolha na primeira vez
+            <button
               key={o.value}
-              className={`flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full text-sm has-focus-visible:outline-2 has-focus-visible:outline-rose-ink ${o.value === ink ? 'bg-rose font-bold text-rose-ink-strong' : 'bg-surface-2 font-medium text-ink'}`}
+              type="button"
+              role="radio"
+              aria-checked={o.value === ink}
+              onClick={() => setInk(o.value)}
+              className={`press flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm ${o.value === ink ? 'bg-rose font-bold text-rose-ink-strong' : 'bg-surface-2 font-medium text-ink'}`}
             >
-              <input type="radio" name="sticker-ink" value={o.value} checked={o.value === ink} onChange={() => setInk(o.value)} className="sr-only" />
               <span aria-hidden className={`size-4 rounded-full shadow-[0_0_0_1px_var(--separator)] ${o.swatch}`} />
               {o.label}
-            </label>
+            </button>
           ))}
         </div>
       </section>
