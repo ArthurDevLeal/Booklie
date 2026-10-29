@@ -104,10 +104,18 @@ export async function loadMe(): Promise<ShopMe> {
   return me
 }
 
-/** Tudo da tela da loja de uma vez. */
-export async function loadShop() {
+export type ShopData = { me: ShopMe; items: ShopItem[]; orders: ShopOrder[] }
+
+/** Tudo da tela da loja de uma vez. Guarda a resposta: a loja abre na hora com ela e atualiza por baixo. */
+export async function loadShop(): Promise<ShopData> {
+  const data = await fetchShop()
+  await db.meta.put({ key: 'shop:data', value: JSON.stringify(data) })
+  return data
+}
+
+async function fetchShop(): Promise<ShopData> {
   const me = await loadMe()
-  if (!me.shop) return { me, items: [] as ShopItem[], orders: [] as ShopOrder[] }
+  if (!me.shop) return { me, items: [], orders: [] }
   const [items, orders] = await Promise.all([
     rows<ShopItem>(supabase.from('shop_items').select('*').eq('shop_id', me.shop.id).is('deleted_at', null).order('price')),
     // shortcut: só os 100 pedidos mais recentes; paginar se um dia passar disso

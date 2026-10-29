@@ -11,14 +11,18 @@ import { formatDay } from '../lib/day'
 import { db } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { canAfford, formatPoints as points } from '../lib/points'
-import { CATEGORIES, cancelOrder, loadShop, redeem, type Category, type Shop as ShopRow, type ShopItem, type ShopOrder } from '../lib/shop'
+import { CATEGORIES, cancelOrder, loadShop, redeem, type Category, type ShopData, type Shop as ShopRow, type ShopItem, type ShopOrder } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
 import { useRemote } from '../lib/useShop'
 import { ShopActivate, ShopAdmin } from './ShopAdmin'
 
 /** Lojinha (`/loja`, SCREENS §10). A dela é a vitrine; a do Arthur, a gestão. Só funciona com internet. */
 export default function Shop() {
-  const { data, error, reload } = useRemote(loadShop)
+  const remote = useRemote(loadShop)
+  // a última loja guardada aparece na hora; a resposta nova troca quando chega
+  const cached = useLiveQuery(() => db.meta.get('shop:data'), [])
+  const data: ShopData | undefined = remote.data ?? (cached ? JSON.parse(cached.value) : undefined)
+  const { error, reload } = remote
 
   if (!data) {
     return <Screen title="Lojinha" back>{error ? <RemoteError message={error} onRetry={reload} /> : null}</Screen>

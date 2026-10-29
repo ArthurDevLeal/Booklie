@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Flame, Search, Snowflake } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Amelie, EmptyState } from '../components/Amelie'
@@ -83,8 +83,23 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   return (
     <main className="relative overflow-x-clip">
       {/* topo: a capa do livro ativo ampliada e desfocada, com véu escuro */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[440px] overflow-hidden bg-accent transition-colors duration-500 motion-reduce:transition-none" style={current && { background: current.book.spine_color ?? colorFor(current.book.title) }}>
-        {current && coverOf(current.book) && <img key={current.book.id} src={coverOf(current.book)} alt="" decoding="async" className="size-full scale-125 object-cover blur-[42px] saturate-115" />}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[440px] overflow-hidden bg-accent transition-colors duration-700 ease-out motion-reduce:transition-none" style={current && { background: current.book.spine_color ?? colorFor(current.book.title) }}>
+        {/* troca de livro: a capa nova surge por cima enquanto a antiga some (cruzado, sem piscar) */}
+        <AnimatePresence initial={false}>
+          {current && coverOf(current.book) && (
+            <motion.img
+              key={current.book.id}
+              src={coverOf(current.book)}
+              alt=""
+              decoding="async"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
+              className="absolute inset-0 size-full scale-125 object-cover blur-[42px] saturate-115"
+            />
+          )}
+        </AnimatePresence>
         <div className="absolute inset-0 bg-linear-to-b from-ink/30 via-ink/18 to-ink/40" />
       </div>
 
