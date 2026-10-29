@@ -14,6 +14,7 @@ Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Per
 | `/adicionar/confirmar` | Confirmar livro | não |
 | `/livro/:bookId` | Detalhe | não |
 | `/jornada` | Minha jornada (timeline dos lidos) | não |
+| `/leitura/:bookId?` | Hora da leitura (timer) | não |
 | `/estatisticas` | Estatísticas (v1: placeholder "em breve" da Amelie) | sim |
 | `/perfil` | Perfil | sim |
 | `/bem-vinda` | Onboarding | não |
@@ -49,9 +50,10 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 **Gaveta rosinha** (cantos de 32 px, sobe por cima do topo):
 1. **Amelie + streak:** avatar, mensagem sorteada (`MESSAGES.md`, ordem: voltou depois de dias > streak em risco > meta batida > mensagem do dia) e o chip 🔥 N. Tocar no chip abre um mini-sheet: streak atual, maior streak e "❄️ congelamento disponível/usado esta semana".
-2. **Lojinha:** card "Lojinha da Amelie" com o saldo ("342 biscoitinhos" ou "Devendo 120 biscoitinhos") que abre `/loja`. Some para quem não tem loja; para o Arthur mostra o cartão dela.
-3. **Semana em foguinhos + meta:** 7 dias (seg–dom), âmbar = leu, pastel = hoje, tracejado = ainda não chegou, ❄️ = congelado. Embaixo, a barra "20 de 30 páginas hoje" (some se não houver prazos).
-4. **Próximos da fila:** lista de Leituras `want` (capa, título, autor, páginas), da mais antiga para a mais nova na fila. "Ver todos" leva à Estante, aba Quero ler.
+2. **Hora da leitura:** card "Hora da leitura" (ícone de timer, "Timer com chuva, mar ou música") que abre `/leitura/{livro do carrossel}` (§11).
+3. **Lojinha:** card "Lojinha da Amelie" com o saldo ("342 biscoitinhos" ou "Devendo 120 biscoitinhos") que abre `/loja`. Some para quem não tem loja; para o Arthur mostra o cartão dela.
+4. **Semana em foguinhos + meta:** 7 dias (seg–dom), âmbar = leu, pastel = hoje, tracejado = ainda não chegou, ❄️ = congelado. Embaixo, a barra "20 de 30 páginas hoje" (some se não houver prazos).
+5. **Próximos da fila:** lista de Leituras `want` (capa, título, autor, páginas), da mais antiga para a mais nova na fila. "Ver todos" leva à Estante, aba Quero ler.
 
 **Vazio** (nenhum livro): sino no topo, Amelie + "Sua estante está vazia, {nome}! Vamos adicionar o primeiro?" + botão **Adicionar livro**, e o card da lojinha embaixo (a conta do Arthur costuma cair aqui).
 
@@ -180,6 +182,19 @@ Estrutura das duas visões, como no Hoje:
 ### 10.3 Avisos (painel `avisos`, do sino do Hoje)
 - Os 50 avisos mais recentes, com ícone, texto (`MESSAGES.md`, "Avisos da lojinha") e dia. Os não lidos em negrito; abrir o painel marca todos como lidos.
 - **Abrir a lojinha** no fim, para quem tem loja.
+
+## 11. Hora da leitura (`/leitura/:bookId?`)
+
+Timer imersivo (referência: app de respiração com círculos). Tela cheia, sem tab bar. Só local: não grava nada na conta.
+
+- **Fundo:** a capa do livro ampliada e desfocada com véu escuro, como o topo do Hoje (cada livro tem a sua "sala"); sem livro, o vinho do app. Pausado, o véu escurece.
+- **Topo:** voltar (vidro claro) e o chip de vidro do som ("Chuva ⌄"), que abre o painel `som`.
+- **Centro:** círculos concêntricos claros que respiram (8 s, só com o timer correndo; parados com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
+- **Antes de começar:** durações 10, 20, 30, 45 e 60 min (a escolhida em branco), − e + de 5 em 5 (5 min a 3 h) e o botão redondo rosa ▶. A duração e o som ficam lembrados no aparelho.
+- **Correndo:** ⏸ no centro e ■ Encerrar à esquerda. O relógio conta pelo horário de fim: segue certo com a tela bloqueada.
+- **Fim:** sininho, "Tempo concluído", **Registrar leitura** (abre o Registrar no detalhe do livro) e "Ler mais um pouco" (volta para o começo).
+- **Painel `som`:** Chuva, Mar, Lareira, Passarinhos, Ruído marrom, Música calma e Silêncio, todos gerados no aparelho (Web Audio, `src/lib/sounds.ts`: sem arquivo, funciona offline). Trocar no meio troca na hora.
+- **Spotify:** o PWA no iPhone não consegue tocar o Spotify dentro dele (o SDK do Spotify não roda no Safari do celular). O painel guarda o link de uma playlist (só aceita `https://open.spotify.com/…`) e **Abrir a playlist** / **Abrir o Spotify** (sem link: busca "lofi para ler") abre o app do Spotify. Daí em diante o som do BookLie toca junto em vez de pausar o Spotify (sessão de áudio `ambient`, que respeita a chave de silencioso).
 
 ## Estados globais
 

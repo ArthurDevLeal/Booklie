@@ -16,6 +16,7 @@ import { ConfirmBook } from './screens/ConfirmBook'
 import Journey from './screens/Journey'
 import Onboarding from './screens/Onboarding'
 import Profile from './screens/Profile'
+import ReadingTimer from './screens/ReadingTimer'
 import Shelf from './screens/Shelf'
 import Shop from './screens/Shop'
 import Stats from './screens/Stats'
@@ -130,6 +131,7 @@ function Stack({ session, onboarding, profile }: StackProps) {
             <Route path="livro/:bookId" element={<BookDetail />} />
             <Route path="jornada" element={<Journey />} />
             <Route path="loja" element={<Shop />} />
+            <Route path="leitura/:bookId?" element={<ReadingTimer />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

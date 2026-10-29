@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Flame, Search, Snowflake } from 'lucide-react'
+import { ChevronRight, Flame, Search, Snowflake, Timer } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -165,6 +165,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           </button>
         </div>
 
+        <ReadingTimeEntry bookId={current?.book.id} />
         <ShopEntry me={me} />
 
         <div className="flex flex-col gap-2.5 rounded-[22px] bg-surface px-3.5 py-3 shadow-[0_8px_24px_var(--shadow-tint)]">
@@ -264,6 +265,22 @@ function ReadingCard({ item: { book, logs }, onLog }: { item: ShelfItem; onLog: 
         </div>
       </div>
     </article>
+  )
+}
+
+/** Atalho para a hora da leitura (§11), com o livro que está no carrossel. Mesmo desenho do card da lojinha. */
+function ReadingTimeEntry({ bookId }: { bookId?: string }) {
+  return (
+    <Link to={bookId ? `/leitura/${bookId}` : '/leitura'} className="flex items-center gap-3 rounded-[22px] bg-surface px-3.5 py-3 shadow-[0_8px_24px_var(--shadow-tint)]">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rose text-rose-ink-strong">
+        <Timer size={22} aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-display text-[17px] font-bold">Hora da leitura</span>
+        <span className="truncate text-sm text-ink-2">Timer com chuva, mar ou música</span>
+      </span>
+      <ChevronRight size={20} aria-hidden className="shrink-0 text-ink-2" />
+    </Link>
   )
 }
 
