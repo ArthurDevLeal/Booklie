@@ -7,7 +7,7 @@ import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
 import { db } from '../lib/db'
 import { coverOf, largeCover } from '../lib/photos'
-import { drawSticker, loadCover, stickerStats, toPng, type Ink, type StatKey, type Template } from '../lib/sticker'
+import { drawSticker, loadCover, stickerStats, toPng, type Brand, type Ink, type StatKey, type Template } from '../lib/sticker'
 
 const TEMPLATES: { value: Template; label: string }[] = [
   { value: 'cover', label: 'Capa' },
@@ -18,6 +18,12 @@ const INKS: { value: Ink; label: string; swatch: string }[] = [
   { value: 'light', label: 'Branco', swatch: 'bg-on-dark' },
   { value: 'dark', label: 'Escuro', swatch: 'bg-ink' },
   { value: 'wine', label: 'Vinho', swatch: 'bg-rose-ink-strong' },
+]
+const BRANDS: { value: Brand; label: string }[] = [
+  { value: 'none', label: 'Nenhuma' },
+  { value: 'name', label: 'Nome' },
+  { value: 'logo', label: 'Amelie' },
+  { value: 'both', label: 'Os dois' },
 ]
 type Backdrop = 'check' | 'light' | 'dark'
 const BACKDROPS: { value: Backdrop; label: string }[] = [
@@ -61,7 +67,7 @@ function Editor({ bookId, today }: { bookId: string; today: string }) {
   const [ink, setInk] = useState<Ink>('light')
   const [backdrop, setBackdrop] = useState<Backdrop>('dark')
   const [toggles, setToggles] = useState<Partial<Record<StatKey, boolean>>>({})
-  const [brand, setBrand] = useState(true)
+  const [brand, setBrand] = useState<Brand>('both')
   const [loaded, setLoaded] = useState<{ url: string | undefined; img: HTMLImageElement | null }>()
   const [png, setPng] = useState<{ blob: Blob; url: string } | null>(null)
   const [status, setStatus] = useState<'copied' | 'copy-failed' | 'share-failed' | null>(null)
@@ -170,10 +176,12 @@ function Editor({ bookId, today }: { bookId: string; today: string }) {
               <Form.Switch checked={s.on} onChange={(on) => setToggles((t) => ({ ...t, [s.key]: on }))} />
             </Form.Row>
           ))}
-          <Form.Row label="Marca BookLie">
-            <Form.Switch checked={brand} onChange={setBrand} />
-          </Form.Row>
         </Form.Group>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h3 className="font-display text-[17px] font-bold">Marca BookLie</h3>
+        <Segmented label="Marca no pé do adesivo" options={BRANDS} value={brand} onChange={setBrand} />
       </section>
 
       <div className="flex flex-col gap-3">

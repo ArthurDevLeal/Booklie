@@ -7,6 +7,8 @@ import { currentPage, dailyGoal, percent, streak, yearTotals } from './reading'
 export type StatKey = 'progress' | 'today' | 'streak' | 'goal' | 'rating' | 'year'
 export type Template = 'cover' | 'row' | 'numbers'
 export type Ink = 'light' | 'dark' | 'wine'
+/** Propaganda no pé do adesivo: nada, só o nome, só a Amelie ou os dois. */
+export type Brand = 'none' | 'name' | 'logo' | 'both'
 
 /** label: título curto (modelo Números); value + unit: o número; phrase: o que vem depois do número nos outros modelos. */
 export type Stat = { key: StatKey; label: string; value: string; unit: string; phrase: string; on: boolean }
@@ -75,7 +77,7 @@ function inkStyle(ink: Ink) {
   return { color: token(ink === 'dark' ? '--text' : '--rose-ink-strong'), shadow: token('--sticker-shadow-light') }
 }
 
-export type StickerOptions = { template: Template; ink: Ink; stats: Stat[]; brand: boolean; book: Book; cover: HTMLImageElement | null }
+export type StickerOptions = { template: Template; ink: Ink; stats: Stat[]; brand: Brand; book: Book; cover: HTMLImageElement | null }
 
 /** Desenha o adesivo e devolve o canvas já recortado na altura certa. */
 export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement> {
@@ -84,6 +86,9 @@ export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement>
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: 2600 })
   const ctx = canvas.getContext('2d')!
   const { color, shadow } = inkStyle(o.ink)
+  // logo que não carregou: cai para o nome, a propaganda não some
+  const logo = o.brand === 'logo' || o.brand === 'both' ? await loadLogo() : null
+  const showName = o.brand === 'name' || o.brand === 'both' || (o.brand === 'logo' && !logo)
   const shown = o.stats.filter((s) => s.on)
   const progress = shown.find((s) => s.key === 'progress')
   const others = shown.filter((s) => s.key !== 'progress')
@@ -114,9 +119,28 @@ export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement>
   else if (o.template === 'row') bottom = drawRowTemplate()
   else bottom = drawNumbersTemplate()
 
-  if (o.brand) {
-    bottom += 70
-    text('BookLie', W / 2, bottom, font(700, 38), 'center', 0.8)
+  if (o.brand !== 'none') {
+    const size = 96
+    const gap = 24
+    const nameFont = font(700, 50)
+    const total = (logo ? size : 0) + (logo && showName ? gap : 0) + (showName ? measure('BookLie', nameFont) : 0)
+    const left = (W - total) / 2
+    const cy = bottom + 70 + size / 2
+    bottom += 70 + size
+    if (logo) {
+      withShadow(16, () => {
+        ctx.beginPath()
+        ctx.arc(left + size / 2, cy, size / 2, 0, Math.PI * 2)
+        ctx.fill() // a sombra do disco; a imagem cobre o disco inteiro
+      })
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(left + size / 2, cy, size / 2, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.drawImage(logo, left, cy - size / 2, size, size)
+      ctx.restore()
+    }
+    if (showName) text('BookLie', left + (logo ? size + gap : 0), cy + 17, nameFont, 'left', 0.9)
   }
 
   // recorta: o desenho foi feito numa tela alta e sobra espaço vazio embaixo
@@ -334,6 +358,15 @@ export async function loadCover(url: string | undefined): Promise<HTMLImageEleme
   }
   return null
 }
+
+let logoImage: Promise<HTMLImageElement | null> | undefined
+/** A Amelie do app (mesma origem, então o canvas não fica "tainted"). null se não carregar. */
+const loadLogo = () =>
+  (logoImage ??= (async () => {
+    const img = new Image()
+    img.src = '/amelie.png'
+    return img.decode().then(() => img, () => null)
+  })())
 
 export const toPng = (canvas: HTMLCanvasElement) =>
   new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('adesivo vazio'))), 'image/png'))

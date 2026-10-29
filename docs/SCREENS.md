@@ -136,7 +136,7 @@ Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para col
 - **Prévia** em cima, sobre um fundo trocável que nunca entra no PNG: **Transparente** (xadrez) | **Foto clara** | **Foto escura**.
 - **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados) ou **Números** (sem capa, cada número com o nome em cima).
 - **Cor do texto:** Branco (sombra escura, padrão), Escuro ou Vinho (halo claro).
-- **Mostrar** (interruptores): Progresso, Páginas de hoje e Sequência ligados; Meta do dia, Nota e Livros no ano desligados. Só aparece o que existe (ex.: sem leitura hoje, não há "Páginas de hoje"). Marca BookLie ligada.
+- **Mostrar** (interruptores): Progresso, Páginas de hoje e Sequência ligados; Meta do dia, Nota e Livros no ano desligados. Só aparece o que existe (ex.: sem leitura hoje, não há "Páginas de hoje"). Marca BookLie no pé do adesivo, à escolha: **Nenhuma | Nome | Amelie | Os dois** (padrão: os dois, a Amelie em círculo ao lado do nome; se a imagem não carregar, cai para o nome).
 - **Capa:** sempre tenta a capa de verdade. As de fora (Google Books não manda CORS) passam pelo `/api/capa` (função da Vercel que só aceita os sites de capa); se mesmo assim falhar, usa a capa gerada do app (cor do livro + título).
 - **Copiar adesivo** (principal): copia o PNG; o Instagram cola como adesivo no story ("toque e segure na tela e escolha Colar"). **Salvar ou compartilhar:** abre o compartilhar do iOS com o arquivo (Salvar imagem, Instagram, WhatsApp); sem suporte, baixa o PNG.
 
