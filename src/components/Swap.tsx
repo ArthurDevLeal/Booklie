@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 
-// a tela inteira desliza na ordem dos itens: indo para o seguinte, o novo vem da direita e o antigo sai pela esquerda
+// desliza só um pouco e esmaece, na ordem dos itens: o novo vem do lado do seguinte, o antigo sai pelo outro.
+// Deslizar a largura toda fazia o conteúdo atravessar a tela por cima do resto (carrosséis, título, abas)
 const slide = {
-  enter: (dir: number) => ({ x: `${dir * 100}%` }),
-  center: { x: 0 },
-  exit: (dir: number) => ({ x: `${dir * -100}%` }),
+  enter: (dir: number) => ({ x: dir * 32, opacity: 0 }),
+  center: { x: 0, opacity: 1, pointerEvents: 'auto' as const },
+  // o que sai ainda fica por cima um instante: não pode roubar o toque do que entrou
+  exit: (dir: number) => ({ x: dir * -32, opacity: 0, pointerEvents: 'none' as const }),
 }
 
 /** Conteúdo que troca no mesmo lugar (aba, passo). `index` é a posição do conteúdo atual na ordem. */
@@ -24,7 +26,7 @@ export function Swap({ index, children }: { index: number; children: ReactNode }
           initial="enter"
           animate="center"
           exit="exit"
-          transition={{ type: 'spring', bounce: 0, visualDuration: 0.3 }}
+          transition={{ type: 'spring', bounce: 0, visualDuration: 0.22 }}
         >
           {children}
         </motion.div>
