@@ -1,9 +1,8 @@
-import { Sparkles } from 'lucide-react'
+import { RotateCcw, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
-import { shrink } from '../lib/photos'
-import { DEFAULT_QUAD, ENHANCE_CSS, detectCorners, enhance, warp, type Pixels, type Quad } from '../lib/scan'
+import { DEFAULT_QUAD, ENHANCE_CSS, detectCorners, enhance, rotateLeft, upright, warp, type Pixels, type Quad } from '../lib/scan'
 
 const CORNERS = ['superior esquerdo', 'superior direito', 'inferior direito', 'inferior esquerdo']
 const DETECT_SIDE = 256 // a detecção roda numa cópia pequena: rápida e ignora textura fina
@@ -12,27 +11,46 @@ const OUT_SIDE = 1200 // o mesmo máximo do shrink (ARCHITECTURE §6)
 const LOUPE = 96
 const ZOOM = 2.5
 
-type Props = { file: Blob | null; title: string; onDone: (blob: Blob) => void; onClose: () => void }
+const WHOLE: Quad = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]
+
+type Props = { file: Blob | null; title: string; spine: boolean; onDone: (blob: Blob) => void; onClose: () => void }
 
 /**
  * Recortar (SCREENS §4): a foto da capa/lombada com os 4 cantos já no livro; ela ajusta arrastando e o app desentorta.
+ * Lombada passa por uma prévia de como fica na estante, com Girar (a foto pode ter saído de cabeça para baixo).
  * Estado local, não `usePanel`: a foto é um Blob (não cabe no endereço) e abre de dentro do Editar livro, que já é um painel.
  */
-export function ScanCrop({ file, title, onDone, onClose }: Props) {
+export function ScanCrop({ file, title, spine, onDone, onClose }: Props) {
   return (
-    <Sheet open={!!file} onClose={onClose} title={title} subtitle="Arraste os cantos até as bordas do livro">
-      {file && <Crop file={file} onDone={onDone} />}
+    <Sheet open={!!file} onClose={onClose} title={title}>
+      {file && <Crop file={file} spine={spine} onDone={onDone} />}
     </Sheet>
   )
 }
 
-function Crop({ file, onDone }: { file: Blob; onDone: (blob: Blob) => void }) {
+function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (blob: Blob) => void }) {
   const [image, setImage] = useState<{ url: string; img: HTMLImageElement }>()
   const [quad, setQuad] = useState<Quad>(DEFAULT_QUAD)
   const [boost, setBoost] = useState(false)
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState<{ i: number; box: DOMRect }>()
   const box = useRef<HTMLDivElement>(null)
+  // lombada já recortada, esperando ela conferir na prévia
+  const [result, setResult] = useState<Pixels>()
+  const [preview, setPreview] = useState<{ blob: Blob; url: string }>()
+
+  useEffect(() => {
+    if (!result) return setPreview(undefined)
+    let url = ''
+    let alive = true
+    jpeg(result)
+      .then((blob) => alive && setPreview({ blob, url: (url = URL.createObjectURL(blob)) }))
+      .catch((error) => console.error('prévia falhou', error))
+    return () => {
+      alive = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [result])
 
   useEffect(() => {
     const url = URL.createObjectURL(file)
@@ -71,12 +89,14 @@ function Crop({ file, onDone }: { file: Blob; onDone: (blob: Blob) => void }) {
     if (!image) return
     setBusy(true)
     try {
-      if (!crop) return onDone(await shrink(file))
-      const out = warp(pixels(image.img, WORK_SIDE), quad, OUT_SIDE)
+      // "Usar como está" = recorte da foto inteira: passa pelo mesmo giro da lombada
+      let out = warp(pixels(image.img, WORK_SIDE), crop ? quad : WHOLE, OUT_SIDE)
+      if (spine) out = upright(out)
       if (boost) enhance(out)
-      const canvas = Object.assign(document.createElement('canvas'), { width: out.width, height: out.height })
-      canvas.getContext('2d')!.putImageData(new ImageData(out.data as ImageDataArray, out.width, out.height), 0, 0)
-      onDone(await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('foto vazia'))), 'image/jpeg', 0.8)))
+      if (spine) {
+        setResult(out)
+        setBusy(false)
+      } else onDone(await jpeg(out))
     } catch (error) {
       console.error('recorte falhou', error)
       alert('Não consegui usar essa foto. Tente outra.')
@@ -84,7 +104,34 @@ function Crop({ file, onDone }: { file: Blob; onDone: (blob: Blob) => void }) {
     }
   }
 
-  if (!image) return <div className="h-[55dvh] animate-pulse rounded-md bg-surface-2" />
+  if (!image || (result && !preview)) return <div className="h-[55dvh] animate-pulse rounded-md bg-surface-2" />
+
+  if (preview)
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-ink-2">Assim ela fica na estante. Está de cabeça para baixo? Toque em Girar.</p>
+        <div className="flex items-end justify-center gap-6 rounded-md bg-wood px-4 pt-6 pb-3">
+          {/* mesma moldura da Spine: a foto em pé, cortada para caber */}
+          <div
+            role="img"
+            aria-label="Prévia da lombada na estante"
+            className="h-[180px] w-12 shrink-0 rounded-t-[4px] rounded-b-[2px] shadow-[inset_-3px_0_0_rgb(0_0_0/0.14),inset_2px_0_0_rgb(255_255_255/0.18),0_6px_12px_var(--shadow-tint)]"
+            style={{ background: `center / cover url("${preview.url}")` }}
+          />
+          <img src={preview.url} alt="Lombada recortada" className="max-h-[180px] max-w-[60%] rounded-sm object-contain" />
+        </div>
+        <button type="button" onClick={() => setResult(rotateLeft(result!))} className="mx-auto flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-sm font-semibold text-ink-body">
+          <RotateCcw size={16} aria-hidden />
+          Girar
+        </button>
+        <div className="flex flex-col gap-1">
+          <Button onClick={() => onDone(preview.blob)}>Usar esta foto</Button>
+          <Button variant="text" onClick={() => setResult(undefined)}>
+            Recortar de novo
+          </Button>
+        </div>
+      </div>
+    )
 
   const filter = boost ? ENHANCE_CSS : undefined
   const outline = quad.map((p) => `${p.x},${p.y}`).join(' ')
@@ -92,6 +139,7 @@ function Crop({ file, onDone }: { file: Blob; onDone: (blob: Blob) => void }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <p className="text-sm text-ink-2">Arraste os cantos até as bordas do livro</p>
       <div ref={box} className="relative mx-auto w-fit touch-none select-none" onPointerMove={onPointerMove} onPointerUp={() => setDrag(undefined)} onPointerCancel={() => setDrag(undefined)}>
         <img src={image.url} alt="" draggable={false} className="block max-h-[55dvh] max-w-full rounded-sm" style={{ filter }} />
         <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden className="pointer-events-none absolute inset-0 size-full">
@@ -156,6 +204,13 @@ function Crop({ file, onDone }: { file: Blob; onDone: (blob: Blob) => void }) {
       </div>
     </div>
   )
+}
+
+/** Pixels → JPEG 0,8. */
+function jpeg({ data, width, height }: Pixels) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  canvas.getContext('2d')!.putImageData(new ImageData(data as ImageDataArray, width, height), 0, 0)
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('foto vazia'))), 'image/jpeg', 0.8))
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))

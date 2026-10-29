@@ -82,7 +82,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 ### Confirmar livro (`/adicionar/confirmar`)
 - Capa grande centralizada (v1.1: "Tirar foto da capa" / "Foto da lombada").
-- **Recortar** (toda foto de capa ou lombada, aqui e no Editar livro): painel com a foto e os 4 cantos já detectados no livro; ela arrasta para ajustar (lupa acima do dedo). **Realçar** liga um contraste leve. **Pronto** desentorta e recorta; **Usar como está** fica com a foto inteira. Fechar o painel descarta a foto.
+- **Recortar** (toda foto de capa ou lombada, aqui e no Editar livro): painel com a foto e os 4 cantos já detectados no livro; ela arrasta para ajustar (lupa acima do dedo). **Realçar** liga um contraste leve. **Pronto** desentorta e recorta; **Usar como está** fica com a foto inteira. A lombada sai sempre em pé: foto deitada gira 90° para a esquerda. Na lombada, antes de usar, vem a **prévia** de como ela fica na estante, com **Girar** (90° por toque), **Usar esta foto** e **Recortar de novo**. Fechar o painel descarta a foto.
 - Campos editáveis: título*, autor(es), **páginas*** (com o aviso "Use o número do seu exemplar"), editora, ano, sinopse (textarea).
 - **Status:** segmentado `Quero ler | Lendo | Já li`.
   - **Lendo:** "Comecei em" (data, padrão hoje) + "Quero terminar até" (data opcional), com a prévia "≈ 18 páginas por dia".

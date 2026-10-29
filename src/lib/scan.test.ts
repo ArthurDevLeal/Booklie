@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apply, detectCorners, enhance, homography, warp, type Pixels, type Quad } from './scan'
+import { apply, detectCorners, enhance, homography, upright, warp, type Pixels, type Quad } from './scan'
 
 /** Foto falsa: fundo claro com um "livro" escuro nos pixels em que `inside` é verdadeiro. */
 function photo(width: number, height: number, inside: (x: number, y: number) => boolean): Pixels {
@@ -70,5 +70,22 @@ describe('enhance', () => {
     expect(px.data[0]).toBeLessThan(40)
     expect(px.data[4]).toBeGreaterThan(200)
     expect(px.data[3]).toBe(200)
+  })
+})
+
+describe('upright', () => {
+  // 2×1: vermelho à esquerda, azul à direita
+  const lying = (): Pixels => ({ data: new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]), width: 2, height: 1 })
+
+  it('lombada deitada fica em pé, girando para a esquerda (o fim do título vai para cima)', () => {
+    const out = upright(lying())
+    expect([out.width, out.height]).toEqual([1, 2])
+    expect([...out.data.subarray(0, 4)]).toEqual([0, 0, 255, 255])
+    expect([...out.data.subarray(4, 8)]).toEqual([255, 0, 0, 255])
+  })
+
+  it('lombada já em pé não mexe', () => {
+    const tall: Pixels = { data: new Uint8ClampedArray(8), width: 1, height: 2 }
+    expect(upright(tall)).toBe(tall)
   })
 })

@@ -138,6 +138,20 @@ function sample({ data, width, height }: Pixels, x: number, y: number, out: Uint
     out[o + k] = (data[a + k] * (1 - fx) + data[b + k] * fx) * (1 - fy) + (data[c + k] * (1 - fx) + data[d + k] * fx) * fy
 }
 
+/**
+ * Gira 90° no sentido anti-horário: a lombada fotografada deitada fica em pé, como na prateleira.
+ * shortcut: supõe o título lido da esquerda para a direita na foto (padrão dos livros brasileiros, de baixo para cima em pé); acrescentar um botão de girar se aparecer livro de cabeça para baixo.
+ */
+export function rotateLeft({ data, width, height }: Pixels): Pixels {
+  const out = new Uint8ClampedArray(data.length)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) out.set(data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4), ((width - 1 - x) * height + y) * 4)
+  return { data: out, width: height, height: width }
+}
+
+/** Lombada sempre em pé: deitada (mais larga que alta), gira. */
+export const upright = (px: Pixels) => (px.width > px.height ? rotateLeft(px) : px)
+
 // realce leve: os mesmos números do filtro CSS da prévia (ENHANCE_CSS), para o resultado sair igual ao que ela viu
 const CONTRAST = 1.2
 const BRIGHTNESS = 1.05

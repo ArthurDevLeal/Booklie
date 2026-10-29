@@ -36,6 +36,7 @@ export function PhotoButtons({ onPhoto, taken = [] }: { onPhoto: (kind: Kind, bl
       ))}
       <ScanCrop
         file={file}
+        spine={kind === 'spine'}
         title={kind === 'spine' ? 'Recortar a lombada' : 'Recortar a capa'}
         onClose={() => setFile(null)}
         onDone={(blob) => {
