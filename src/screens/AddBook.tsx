@@ -55,7 +55,8 @@ export default function AddBook() {
           <span className="sr-only">Buscar livro</span>
           <input
             type="search"
-            autoFocus
+            // o foco (e o teclado) entra quando a tela termina de subir (Stack, App.tsx)
+            data-autofocus
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             placeholder="Título, autor ou ISBN"

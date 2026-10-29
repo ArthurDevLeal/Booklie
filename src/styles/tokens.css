@@ -94,8 +94,8 @@
   }
 }
 
-/* com um sheet aberto, a tela de trás não rola (o iPhone ignora o bloqueio do <dialog>); quem rola é a camada da tela (App.tsx).
+/* com um sheet aberto (Sheet.tsx, portal no body), a tela de trás não rola; quem rola é a camada da tela (App.tsx).
    Fora do @layer: precisa vencer a classe overflow-y-auto da camada */
-[data-screen]:has(dialog[open]) {
+body:has([data-sheet]) [data-screen] {
   overflow: hidden;
 }

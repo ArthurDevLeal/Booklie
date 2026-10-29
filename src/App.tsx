@@ -24,7 +24,7 @@ const TAB_PATHS = ['/', '/estante', '/estatisticas', '/perfil']
 /** O toque começou num carrossel que rola de lado (ou num painel aberto)? Aí o arrasto é dele, não troca de aba. */
 function ownsHorizontalSwipe(target: EventTarget) {
   for (let el = target as HTMLElement | null; el; el = el.parentElement) {
-    if (el.tagName === 'DIALOG') return true
+    if (el.hasAttribute('data-sheet')) return true // o painel é portal, mas o toque sobe pela árvore do React até aqui
     const overflow = getComputedStyle(el).overflowX
     if ((overflow === 'auto' || overflow === 'scroll') && el.scrollWidth > el.clientWidth) return true
   }
@@ -108,6 +108,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
         animate="center"
         exit="exit"
         transition={{ type: 'spring', bounce: 0, visualDuration: 0.4 }}
+        // focar durante a subida chama o teclado e a rolagem do iPhone no meio dela: espera terminar
+        onAnimationComplete={(variant) => variant === 'center' && document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })}
         className="fixed inset-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
       >
         <Routes location={location}>
