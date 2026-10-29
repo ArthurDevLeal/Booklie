@@ -21,6 +21,8 @@ Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Per
 
 Bottom sheets (painéis que sobem de baixo, sem rota): **Registrar leitura**, **Avaliar**, **Começar a ler**, **Menu do livro**, **Compartilhar leitura** (§7.1).
 
+Tela cheia: o manifest usa `display: fullscreen`, que no Android esconde a barra de status e a de navegação (no iPhone vale o `black-translucent`, com o app por baixo da barra). Mudar o manifest só chega no Android depois que o Chrome atualiza o app instalado, ou reinstalando.
+
 Regra de entrada: sem sessão → `/bem-vinda`. Com sessão e `profiles.onboarded = false` → `/bem-vinda` no passo do nome.
 
 ---
@@ -187,9 +189,9 @@ Estrutura das duas visões, como no Hoje:
 
 Timer imersivo (referência: app de respiração com círculos). Tela cheia, sem tab bar. Só local: não grava nada na conta.
 
-- **Fundo:** liso, na cor mais escura do app (`--text`).
+- **Fundo:** liso, na cor mais escura do app (`--text`). A barra de status (quando aparece) fica da mesma cor (`theme-color`).
 - **Topo:** voltar e o chip do som (botões claros lisos, sem vidro) ("Chuva ⌄"), que abre o painel `som`.
-- **Centro:** a Amelie num círculo com 72 barrinhas de som em volta (visualizador de música, `SoundRing`): com o timer correndo, cada barra segue uma faixa de frequência do som tocando (graves embaixo, agudos em cima, espelhado) e a Amelie pulsa com os graves; parado ou em Silêncio, uma onda leve; com movimento reduzido, quieto. Embaixo, o tempo em Quicksand 56 e o título do livro / "Pausado" / "Tempo concluído".
+- **Centro:** a Amelie num círculo com 72 barrinhas de som em volta (visualizador de música, `SoundRing`): com o timer correndo, cada barra segue uma faixa de frequência do som tocando (graves embaixo, agudos em cima, espelhado) e a Amelie pulsa com os graves; em Silêncio depois de abrir o Spotify por aqui, uma batida própria (~96 bpm: o celular não deixa um site ouvir outro app); parado ou em Silêncio, uma onda leve; com movimento reduzido, quieto. Embaixo, o tempo em Quicksand 56 e o título do livro / "Pausado" / "Tempo concluído".
 - **Antes de começar:** durações 10, 20, 30, 40, 50 e 60 em botões redondos claros (a escolhida em rosa), − e + de 5 em 5 (5 min a 3 h) e o botão redondo rosa ▶. A duração e o som ficam lembrados no aparelho.
 - **Correndo:** ⏸ no centro e ■ Encerrar à esquerda. O relógio conta pelo horário de fim: segue certo com a tela bloqueada.
 - **Fim:** sininho, "Tempo concluído" e o painel do Registrar (§3) já sobe ali mesmo para ela anotar as páginas (se o livro está em `reading`). Fechado, ficam **Registrar páginas lidas** (abre de novo) e "Ler mais um pouco" (volta para o começo). Chegou na última página: o "Terminou?" e o Avaliar seguem no detalhe do livro.

@@ -62,6 +62,18 @@ export default function ReadingTimer() {
   const [sound, setSound] = useState<SoundKind>(() => stored('leitura:som', 'rain'))
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const [now, setNow] = useState(Date.now)
+  // abriu o Spotify por aqui: sem som do BookLie, as barrinhas dançam numa batida (não dá para ouvir outro app)
+  const [spotify, setSpotify] = useState(false)
+
+  // barra de status escura enquanto a tela é escura (quando o sistema mostra ela)
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const before = meta?.content
+    meta?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--text').trim())
+    return () => {
+      if (before) meta?.setAttribute('content', before)
+    }
+  }, [])
 
   // relógio pelo horário de fim, não por contagem: segue certo com a tela bloqueada ou o app em segundo plano
   useEffect(() => {
@@ -128,7 +140,7 @@ export default function ReadingTimer() {
 
       <section aria-label="Timer" className="relative flex flex-1 flex-col items-center justify-center gap-3">
         {/* fundo liso escuro; a Amelie no meio das barrinhas, que dançam com o som tocando */}
-        <SoundRing live={phase.kind === 'running' && sound !== 'none'} />
+        <SoundRing mode={phase.kind !== 'running' ? 'idle' : sound !== 'none' ? 'live' : spotify ? 'groove' : 'idle'} />
         <div className="flex flex-col items-center gap-1.5 px-10 text-center">
           <p role="timer" aria-live="off" className="font-display text-[56px] leading-none font-bold tracking-[-1px] tabular-nums">
             {clock(left)}
@@ -215,7 +227,7 @@ export default function ReadingTimer() {
       {/* o aviso "Leitura salva" do Registrar abre o compartilhar aqui mesmo */}
       <ShareSticker bookId={live?.id ?? null} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
 
-      <SoundSheet open={panel.panel === 'som'} onClose={panel.close} sound={sound} onPick={(s) => {
+      <SoundSheet open={panel.panel === 'som'} onClose={panel.close} sound={sound} onSpotify={() => setSpotify(true)} onPick={(s) => {
         setSound(s)
         store('leitura:som', s)
         panel.close()
@@ -240,16 +252,17 @@ function SoundIcon({ kind, size = 18 }: { kind: SoundKind; size?: number }) {
   return <Icon size={size} aria-hidden />
 }
 
-type SheetProps = { open: boolean; onClose: () => void; sound: SoundKind; onPick: (sound: SoundKind) => void }
+type SheetProps = { open: boolean; onClose: () => void; sound: SoundKind; onPick: (sound: SoundKind) => void; onSpotify: () => void }
 
 /** Painel `som`: os sons do app e o atalho para a playlist no Spotify. */
-function SoundSheet({ open, onClose, sound, onPick }: SheetProps) {
+function SoundSheet({ open, onClose, sound, onPick, onSpotify }: SheetProps) {
   const [link, setLink] = useState(() => stored('leitura:spotify', ''))
   const bad = link.trim() !== '' && !isSpotifyLink(link)
 
   function openSpotify() {
     store('leitura:spotify', bad ? '' : link.trim())
     unlockAudio(true) // daqui em diante o som do BookLie toca junto, sem pausar o Spotify
+    onSpotify()
     window.open(isSpotifyLink(link) ? link.trim() : SPOTIFY_SEARCH, '_blank', 'noopener')
   }
 
@@ -276,7 +289,7 @@ function SoundSheet({ open, onClose, sound, onPick }: SheetProps) {
 
       <section className="mt-5 flex flex-col gap-3 border-t border-separator pt-5">
         <h3 className="font-display text-[17px] font-bold">Spotify</h3>
-        <p className="text-[15px] text-ink-body">A sua playlist toca no app do Spotify, e o timer e o som daqui continuam junto.</p>
+        <p className="text-[15px] text-ink-body">A sua playlist toca no app do Spotify e o timer continua aqui. O celular não deixa o BookLie ouvir outro app, então as barrinhas dançam numa batida própria.</p>
         <Form.Group className="bg-bg">
           <Form.Row label="Playlist">
             <Form.Input value={link} onChange={(e) => setLink(e.target.value)} inputMode="url" autoComplete="off" placeholder="Cole o link da playlist" aria-invalid={bad} />

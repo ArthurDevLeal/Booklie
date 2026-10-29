@@ -8,11 +8,19 @@ const INNER = 80 // raio onde as barras nascem: logo fora da Amelie
 const REACH = 80 // comprimento máximo de uma barra
 
 /**
+ * - live: segue as frequências do som do BookLie tocando, e a Amelie pulsa com os graves.
+ * - groove: batida inventada (~96 bpm) para quando a música vem do Spotify: o celular não deixa um site ouvir outro app.
+ * - idle: uma onda leve.
+ */
+export type RingMode = 'live' | 'groove' | 'idle'
+
+const BEAT = 60_000 / 96
+
+/**
  * Visualizador de música em círculo com a Amelie no meio (Hora da leitura, SCREENS §11).
- * `live`: as barras seguem as frequências do som tocando e a Amelie pulsa com os graves; senão, uma onda leve.
  * Desenha num canvas a cada quadro, com um traço só (um stroke com brilho): leve no iPhone.
  */
-export function SoundRing({ live }: { live: boolean }) {
+export function SoundRing({ mode }: { mode: RingMode }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const amelie = useRef<HTMLImageElement>(null)
 
@@ -50,7 +58,10 @@ export function SoundRing({ live }: { live: boolean }) {
     const bins = Array.from({ length: side }, (_, h) => Math.round(120 ** (h / (side - 1))))
 
     const draw = (time: number) => {
-      const analyser = live ? soundAnalyser() : undefined
+      const analyser = mode === 'live' ? soundAnalyser() : undefined
+      // batida: sobe no tempo e cai rápido; de 4 em 4, uma mais forte
+      const beat = (time % BEAT) / BEAT
+      const pulse = mode === 'groove' ? Math.exp(-beat * 5) * (Math.floor(time / BEAT) % 4 === 0 ? 1 : 0.7) : 0
       analyser?.getByteFrequencyData(data)
       ctx.clearRect(0, 0, SIZE, SIZE)
       ctx.beginPath()
@@ -60,8 +71,11 @@ export function SoundRing({ live }: { live: boolean }) {
         const half = i < side ? i : BARS - 1 - i
         const idle = 0.1 + 0.06 * Math.sin(time / 700 + half * 0.35)
         // os agudos são mais fracos: um reforço crescente para o círculo todo se mexer
-        const heard = analyser ? Math.min(((data[bins[half]] / 255) * (0.75 + (half / side) * 0.9)) ** 1.4, 1) : 0
-        const level = Math.max(heard, analyser ? idle * 0.6 : idle)
+        const heard = analyser
+          ? Math.min(((data[bins[half]] / 255) * (0.75 + (half / side) * 0.9)) ** 1.4, 1)
+          : // groove: graves batem forte, agudos tremem com um brilho que corre pelo círculo
+            pulse * (0.75 - (half / side) * 0.45) * (0.7 + 0.3 * Math.sin(time / 90 + half * 1.7))
+        const level = Math.max(heard, mode === 'idle' ? idle : idle * 0.6)
         if (half < 6) bass += heard / 6
         const angle = Math.PI / 2 + (i / BARS) * Math.PI * 2
         const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
@@ -76,7 +90,7 @@ export function SoundRing({ live }: { live: boolean }) {
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [live])
+  }, [mode])
 
   return (
     <div aria-hidden className="relative flex size-[min(340px,86vw,44dvh)] items-center justify-center">

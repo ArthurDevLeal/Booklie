@@ -36,7 +36,8 @@ export default defineConfig({
         short_name: 'BookLie',
         description: 'Sua estante, suas metas de leitura e a Amelie torcendo por você.',
         lang: 'pt-BR',
-        display: 'standalone',
+        // tela cheia: no Android esconde a barra de status e a de navegação (o app vira uma coisa só); o iPhone trata como standalone
+        display: 'fullscreen',
         orientation: 'portrait',
         background_color: '#FDF1F4',
         theme_color: '#FDF1F4',
