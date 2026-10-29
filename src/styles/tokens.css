@@ -28,6 +28,13 @@
   --glass-tint-bg: color-mix(in srgb, var(--rose) 80%, transparent);
   --shadow-tint: rgb(90 50 60 / 0.12);
   --shadow-dark: rgb(0 0 0 / 0.18);
+  /* adesivo de compartilhar (sticker.ts): sombra que segura o texto sobre qualquer foto */
+  --sticker-shadow-dark:  rgb(0 0 0 / 0.38);
+  --sticker-shadow-light: rgb(255 255 255 / 0.55);
+  /* fundos só da prévia do adesivo: nunca entram no PNG */
+  --preview-check: #E4DCD8;
+  --preview-light: linear-gradient(160deg, #F6E7D8, #E9C9B9 55%, #CFA79A);
+  --preview-dark:  linear-gradient(160deg, #2E3448, #1C1F2B 60%, #3B2A33);
   /* só o tema claro do canvas; o escuro entra quando for desenhado lá */
   color-scheme: light;
 }
@@ -123,6 +130,10 @@
 
 @keyframes banner-in {
   from { transform: translateY(-24px); opacity: 0; }
+}
+
+@keyframes toast-in {
+  from { transform: translateY(24px); opacity: 0; }
 }
 
 @layer base {

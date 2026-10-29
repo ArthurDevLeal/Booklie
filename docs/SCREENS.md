@@ -18,7 +18,7 @@ Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Per
 | `/perfil` | Perfil | sim |
 | `/bem-vinda` | Onboarding | não |
 
-Bottom sheets (painéis que sobem de baixo, sem rota): **Registrar leitura**, **Avaliar**, **Começar a ler**, **Menu do livro**.
+Bottom sheets (painéis que sobem de baixo, sem rota): **Registrar leitura**, **Avaliar**, **Começar a ler**, **Menu do livro**, **Compartilhar leitura** (§7.1).
 
 Regra de entrada: sem sessão → `/bem-vinda`. Com sessão e `profiles.onboarded = false` → `/bem-vinda` no passo do nome.
 
@@ -44,7 +44,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 **Topo, "Lendo agora"** (~380 px):
 - Fundo = a capa do livro ativo, ampliada e desfocada, com um véu escuro leve. Ao deslizar para outro livro, a cor do fundo muda (transição de 0,5 s; sem transição com `prefers-reduced-motion`).
 - Cabeçalho branco: data + título "Lendo agora" + sino de avisos (bolinha rosa com aviso não lido; abre o painel `avisos`, §10.3) + botão de busca, os dois de vidro.
-- Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel e botão pastel **Registrar leitura**. O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
+- Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel, botão pastel **Registrar leitura** e, ao lado dele, o botão de vidro claro de compartilhar (§7.1). O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
 - Sem livros lendo: o topo mostra a Amelie + "Que tal começar um livro da fila?".
 
 **Gaveta rosinha** (cantos de 32 px, sobe por cima do topo):
@@ -64,6 +64,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 - **Salvar** (rosa, largura total). Desabilitado se o valor for inválido (PRD §4.1).
 - Ao salvar:
   - Fecha o sheet, e a % do card/detalhe anima até o novo valor (contador de 600 ms).
+  - Aviso de vidro embaixo, "Leitura salva" + **Compartilhar** (abre §7.1), que some em 6 s.
   - Se bateu a meta do dia agora: toast/banner de comemoração com uma mensagem "Meta batida".
   - Se chegou na última página: abre "Terminou? 🎉" com **Sim, terminei!** (→ Avaliar) | **Ainda não** (o registro fica, o status não muda).
 
@@ -118,7 +119,7 @@ Layout da tela "Boku no Hero" da referência 01:
    - **Detalhes:** sinopse (recolhida em 6 linhas, com "ler mais"), páginas, editora, ano, ISBN, assuntos (chips), datas da leitura atual (início, prazo, fim).
    - **Histórico (timeline):** referência `08-historico-timeline.jpg`. Linha vertical pastel com um marco por dia de leitura (mais recente no topo): data à esquerda (dia em Quicksand + mês) e um card "+8 páginas, chegou na página 111" com botão de editar (lápis) → editar/apagar o registro. O último marco é "Começou a ler" (com o prazo escolhido), em âmbar. Leituras anteriores aparecem abaixo como marcos "1ª leitura, terminada em 3 de fev de 2025" com as estrelas e o comentário.
    - **Parecidos:** v1 → Amelie "Em breve vou farejar livros parecidos pra você 🐾". v1.1 → carrossel de capas; tocar abre uma prévia (sheet) com sinopse e **Quero ler**.
-5. **Menu ⋯:** Editar livro, Mudar status (Abandonar / Retomar), Reler (se `finished`), Excluir livro (confirmação: "Apagar {livro} e todo o histórico?").
+5. **Menu ⋯:** Compartilhar leitura (se `reading` ou `finished`, §7.1), Editar livro, Mudar status (Abandonar / Retomar), Reler (se `finished`), Excluir livro (confirmação: "Apagar {livro} e todo o histórico?").
 
 ## 7. Avaliar (sheet)
 
@@ -126,6 +127,18 @@ Layout da tela "Boku no Hero" da referência 01:
 - 5 estrelas grandes: tocar na metade esquerda = meia estrela. Arrastar desliza a nota.
 - Comentário: textarea "O que você achou?" (até 2.000 caracteres, com contador a partir de 1.800).
 - **Salvar** | **Depois**. Ao salvar pela primeira vez: comemoração "Livro terminado".
+
+## 7.1 Compartilhar leitura (sheet, painel `compartilhar&livro=…`)
+
+Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para colar por cima de uma foto no story. Gerado no aparelho (canvas, `src/lib/sticker.ts`); não grava nada nem dá biscoitinhos.
+
+- **Entradas:** aviso "Leitura salva" depois de registrar (§3), botão de compartilhar no card do Hoje (§2) e Menu ⋯ do livro (§6).
+- **Prévia** em cima, sobre um fundo trocável que nunca entra no PNG: **Transparente** (xadrez) | **Foto clara** | **Foto escura**.
+- **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados) ou **Números** (sem capa, cada número com o nome em cima).
+- **Cor do texto:** Branco (sombra escura, padrão), Escuro ou Vinho (halo claro).
+- **Mostrar** (interruptores): Progresso, Páginas de hoje e Sequência ligados; Meta do dia, Nota e Livros no ano desligados. Só aparece o que existe (ex.: sem leitura hoje, não há "Páginas de hoje"). Marca BookLie ligada.
+- **Capa:** sempre tenta a capa de verdade. As de fora (Google Books não manda CORS) passam pelo `/api/capa` (função da Vercel que só aceita os sites de capa); se mesmo assim falhar, usa a capa gerada do app (cor do livro + título).
+- **Copiar adesivo** (principal): copia o PNG; o Instagram cola como adesivo no story ("toque e segure na tela e escolha Colar"). **Salvar ou compartilhar:** abre o compartilhar do iOS com o arquivo (Salvar imagem, Instagram, WhatsApp); sem suporte, baixa o PNG.
 
 ## 8. Estatísticas (`/estatisticas`, v1.1)
 

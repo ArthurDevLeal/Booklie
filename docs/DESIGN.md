@@ -85,7 +85,7 @@ O vidro real do iOS só existe em app nativo. A receita do PWA está em `tokens.
 - **Modificadores** (sempre junto do `.glass`): `glass-clear` (vidro claro sobre capa, foto ou o topo vinho da lojinha, com ícone branco; substituiu o `.glass-dark`) e `glass-tint` (rosa, só a ação principal da barra: o + da tab bar e a visão ativa da estante).
 - **`press`:** controle de vidro que se toca cresce 8% e volta numa mola (`--ease-spring`), como o vidro interativo do iOS. Botões comuns afundam para 97%.
 
-**Usar em:** tab bar e o botão de adicionar, botões de ícone (voltar, menu, buscar, avisos), campos de busca no topo, seletor de ano, banner da comemoração, rodapé flutuante do Adicionar, botões do topo da lojinha.
+**Usar em:** tab bar e o botão de adicionar, botões de ícone (voltar, menu, buscar, avisos), campos de busca no topo, seletor de ano, banner da comemoração, aviso "Leitura salva", rodapé flutuante do Adicionar, botões do topo da lojinha.
 **Não usar em:** cards, tiles de estatística, listas, chips de conteúdo, balões da Amelie, atrás de texto corrido, nem vidro sobre vidro. Esses usam `--surface` com sombra suave. Sheets ficam em cor lisa (decidido antes, mantido).
 **Fallback:** sem `backdrop-filter` (nem com prefixo) → `--glass-solid` (`--surface`; no claro, vinho translúcido).
 

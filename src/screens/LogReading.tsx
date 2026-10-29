@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useState } from 'react'
+import { Share } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { BookCover } from '../components/BookCover'
 import { Celebration } from '../components/Celebration'
 import { QuickAdd } from '../components/QuickAdd'
@@ -35,6 +36,8 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
   const page = currentPage(book.page_count, logs)
   const goal = dailyGoal(reading, book.page_count, logs, today)
   const endCheer = useCallback(() => setCheer(null), [])
+  const [saved, setSaved] = useState(false)
+  const endSaved = useCallback(() => setSaved(false), [])
 
   async function submit(pages: number) {
     await save('reading_logs', {
@@ -49,6 +52,7 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
     // troca o Registrar pelo "Terminou?" no mesmo lugar do histórico
     if (page + pages === book.page_count) return panel.open('terminou', { params: livro ? { livro } : undefined })
     onClose()
+    setSaved(true)
     // a meta é a do início do dia (PRD §4.2): bateu agora se o que faltava cabe nesse registro
     if (goal && goal.left > 0 && pages >= goal.left) setCheer(pickMessage('goal', { nome: nickname }))
   }
@@ -83,7 +87,36 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
       </Sheet>
 
       {cheer && <Celebration message={cheer} onDone={endCheer} />}
+      {saved && (
+        <SavedToast
+          onDone={endSaved}
+          onShare={() => {
+            setSaved(false)
+            panel.open('compartilhar', { params: { livro: book.id } })
+          }}
+        />
+      )}
     </>
+  )
+}
+
+/** Depois de salvar: aviso de vidro embaixo com o atalho para compartilhar a leitura (some em 6 s). */
+function SavedToast({ onDone, onShare }: { onDone: () => void; onShare: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(onDone, 6000)
+    return () => clearTimeout(timer)
+  }, [onDone])
+  return (
+    <div
+      role="status"
+      className="glass fixed inset-x-5 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-30 flex animate-[toast-in_350ms_cubic-bezier(0.32,0.72,0,1)] items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 motion-reduce:animate-none"
+    >
+      <p className="flex-1 text-[15px] font-semibold">Leitura salva</p>
+      <button type="button" onClick={onShare} className="press flex h-11 items-center gap-2 rounded-full bg-rose px-4 text-[15px] font-bold text-rose-ink-strong">
+        <Share size={18} aria-hidden />
+        Compartilhar
+      </button>
+    </div>
   )
 }
 

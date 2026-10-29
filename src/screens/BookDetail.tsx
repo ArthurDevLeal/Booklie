@@ -23,6 +23,7 @@ import { BookHistory } from './BookHistory'
 import { BookMenu } from './BookMenu'
 import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
+import { ShareSticker } from './ShareSticker'
 import { SimilarBooks } from './SimilarBooks'
 import { EmptyState } from '../components/Amelie'
 
@@ -159,6 +160,7 @@ export default function BookDetail() {
         onFinished={(message) => panel.open('avaliar', { state: { cheer: message } })}
       />
       <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} />}</AnimatePresence>
+      <ShareSticker bookId={book.id} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
     </main>
   )
 }
