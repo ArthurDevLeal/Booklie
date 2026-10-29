@@ -3,7 +3,7 @@
 Referências em `docs/design/references/` (leia o README de lá). **Layout: referência 01 (app de mangá).** Estilo: padrão Apple (iOS 26), limpo, informação no lugar certo, sem cara de IA. Ícone: `docs/design/app-icon.png`.
 
 ## 1. Princípios
-1. **Parece nativo do iPhone:** fonte do sistema, títulos grandes, tab bar e sheets de vidro, safe areas, toque mínimo de 44×44 pt.
+1. **Parece nativo do iPhone:** fonte do sistema, títulos grandes, tab bar de vidro, sheets em cor lisa, safe areas, toque mínimo de 44×44 pt.
 2. **Biblioteca aconchegante:** fundo rosinha, tons quentes, títulos em Quicksand (arredondada). A capa é o único elemento saturado da tela; o resto é calmo.
 3. **Rosa pastel, nunca neon:** o pastel é fundo de destaque (botões, chips, anel); o rosa antigo é texto, ícone e barra de progresso.
 4. **Um destaque por tela:** um botão pastel principal por tela.
@@ -92,7 +92,7 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
 }
 ```
 
-**Usar em:** tab bar (cápsula flutuante com 16 px de margem), sheets, botões sobre imagens (voltar e menu no hero), header quando a página rola, chips (streak, status, offline), controles segmentados, tiles de estatística, prateleiras.
+**Usar em:** tab bar (cápsula flutuante com 16 px de margem), botões sobre imagens (voltar e menu no hero), header quando a página rola, chips (streak, status, offline), controles segmentados, tiles de estatística, prateleiras.
 **Não usar em:** listas longas (pesa no iPhone), atrás de blocos de texto corrido, nem vidro sobre vidro.
 **Fallback:** `@supports not (backdrop-filter: blur(1px))` → `background: var(--surface)`.
 
@@ -119,7 +119,7 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
 | **Botão secundário** | `.glass` ou `--surface-2`, texto `--text` |
 | **Botão de ícone** | 44×44, `.glass`, redondo |
 | **Tab bar** | Cápsula `.glass` flutuante, 68 de altura, 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (11/700); inativo `--text-2` (11/500). O (+) central: círculo de 52 px, fundo `--rose`, ícone `--rose-ink` (como no canvas, 28/10/2026) |
-| **Sheet** | `.glass`, `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
+| **Sheet** | `bg-surface` (cor lisa, sem vidro), `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
 | **Card** | `--surface`, `--radius-lg`, padding 16 |
 | **Capa** | `--radius-sm`, sombra `0 6px 20px rgb(0 0 0/.35)`, proporção 2:3, `object-fit: cover`. Sem imagem: fundo com a cor de hash + título |
 | **Barra de progresso** | 6 px, trilho `--surface-2`, preenchimento `--accent`, pontas arredondadas |

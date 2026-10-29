@@ -85,7 +85,7 @@ function Panel({ onClose, title, subtitle, cover, children }: Omit<Props, 'open'
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className={`glass max-h-[90dvh] overflow-y-auto rounded-t-xl border-b-0 px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] outline-none ${drag ? '' : 'transition-transform duration-200'}`}
+          className={`max-h-[90dvh] overflow-y-auto rounded-t-xl bg-surface shadow-[0_-8px_30px_var(--shadow-tint)] px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] outline-none ${drag ? '' : 'transition-transform duration-200'}`}
           style={drag ? { transform: `translateY(${drag}px)` } : undefined}
         >
           {/* arrasta só pela alça: o resto do painel continua rolando normal */}
