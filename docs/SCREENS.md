@@ -43,16 +43,17 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 **Topo, "Lendo agora"** (~380 px):
 - Fundo = a capa do livro ativo, ampliada e desfocada, com um véu escuro leve. Ao deslizar para outro livro, a cor do fundo muda (transição de 0,5 s; sem transição com `prefers-reduced-motion`).
-- Cabeçalho branco: data + título "Lendo agora" + botão de busca de vidro.
+- Cabeçalho branco: data + título "Lendo agora" + sino de avisos (bolinha rosa com aviso não lido; abre o painel `avisos`, §10.3) + botão de busca, os dois de vidro.
 - Carrossel com scroll-snap, um item por Leitura `reading`: capa 122×183 (abre o detalhe) e, à direita, título em Quicksand, autor, "**42%**, faltam 153 páginas", barra pastel e botão pastel **Registrar leitura**. O próximo livro aparece "espiando" na direita. Bolinhas indicam o livro ativo.
 - Sem livros lendo: o topo mostra a Amelie + "Que tal começar um livro da fila?".
 
 **Gaveta rosinha** (cantos de 32 px, sobe por cima do topo):
 1. **Amelie + streak:** avatar, mensagem sorteada (`MESSAGES.md`, ordem: voltou depois de dias > streak em risco > meta batida > mensagem do dia) e o chip 🔥 N. Tocar no chip abre um mini-sheet: streak atual, maior streak e "❄️ congelamento disponível/usado esta semana".
-2. **Semana em foguinhos + meta:** 7 dias (seg–dom), âmbar = leu, pastel = hoje, tracejado = ainda não chegou, ❄️ = congelado. Embaixo, a barra "20 de 30 páginas hoje" (some se não houver prazos).
-3. **Próximos da fila:** lista de Leituras `want` (capa, título, autor, páginas), da mais antiga para a mais nova na fila. "Ver todos" leva à Estante, aba Quero ler.
+2. **Lojinha:** card "Lojinha da Amelie" com o saldo ("342 biscoitinhos" ou "Devendo 120 biscoitinhos") que abre `/loja`. Some para quem não tem loja; para o Arthur mostra o cartão dela.
+3. **Semana em foguinhos + meta:** 7 dias (seg–dom), âmbar = leu, pastel = hoje, tracejado = ainda não chegou, ❄️ = congelado. Embaixo, a barra "20 de 30 páginas hoje" (some se não houver prazos).
+4. **Próximos da fila:** lista de Leituras `want` (capa, título, autor, páginas), da mais antiga para a mais nova na fila. "Ver todos" leva à Estante, aba Quero ler.
 
-**Vazio** (nenhum livro): Amelie + "Sua estante está vazia, {nome}! Vamos adicionar o primeiro?" + botão **Adicionar livro**.
+**Vazio** (nenhum livro): sino no topo, Amelie + "Sua estante está vazia, {nome}! Vamos adicionar o primeiro?" + botão **Adicionar livro**, e o card da lojinha embaixo (a conta do Arthur costuma cair aqui).
 
 ## 3. Registrar leitura (sheet)
 
@@ -141,8 +142,32 @@ Layout da tela "Boku no Hero" da referência 01:
 - **Sair da conta** (com o aviso de mudanças não enviadas, ARCHITECTURE §4).
 - Rodapé: "Feito com 💗 para a Poquela · v1.0".
 
+## 10. Lojinha (`/loja`)
+
+Referência visual: app de banco (número grande no meio, cartão, extrato), com as cores do BookLie. Só com internet: sem rede, mostra o erro com **Tentar de novo**.
+
+### 10.1 Vitrine (conta dela)
+- Título "Lojinha da Amelie" + "Contando desde {dia}".
+- **Cartão Amelie** (vinho, `--rose-ink-strong`): saldo grande no meio ("biscoitinhos de cachorro"; devendo, o número fica positivo e a legenda vira "biscoitinhos devendo"), embaixo "Limite" e "Disponível" com a barra âmbar de quanto do limite a dívida usou.
+- Linha de apoio: a dívida ("Cada página lida paga 1 biscoitinho da dívida") ou quanto falta para o próximo marco.
+- **Ver extrato** → painel `extrato`: um lançamento por dia de leitura, por bônus e por resgate; cancelados e recusados riscados.
+- **Seções** Livros, Marca-textos, Doces e Presentes (só as que têm item), em grade de 2: foto (ou ícone da seção), nome e preço com ossinho. Esgotado fica esmaecido e não abre.
+- Item → painel `item&item={id}`: foto, quantidade (− / +, de 1 a 99), total e "depois do resgate" (sobra, fica devendo ou passa do limite). **Resgatar por N** → comemoração com mensagem da Amelie (`MESSAGES.md`, "Resgate feito").
+- **Meus pedidos:** nome ×quantidade, dia, total e status (Pendente, Entregue, Cancelado, Recusado). Pendente tem **Cancelar pedido** (com confirmação).
+
+### 10.2 Gestão (conta do Arthur)
+- Sem loja ainda: "Abrir a lojinha" com o e-mail do Google dela.
+- O mesmo cartão, com o saldo e a dívida dela. Atalhos **Dar bônus** (painel `bonus`: biscoitinhos + motivo), **Novo item** (painel `vitrine`) e **Limite** (painel `limite`). **Ver extrato**.
+- **Pedidos para entregar:** **Entreguei** / **Recusar** (com confirmação).
+- **Vitrine:** lista dos itens; tocar abre o painel `vitrine&item={id}`: foto (galeria ou câmera), nome, seção, preço, esgotado e **Tirar da vitrine**.
+- **Pedidos fechados** embaixo.
+
+### 10.3 Avisos (painel `avisos`, do sino do Hoje)
+- Os 50 avisos mais recentes, com ícone, texto (`MESSAGES.md`, "Avisos da lojinha") e dia. Os não lidos em negrito; abrir o painel marca todos como lidos.
+- **Abrir a lojinha** no fim, para quem tem loja.
+
 ## Estados globais
 
-- **Offline:** um chip de vidro discreto no topo "Offline · suas mudanças serão enviadas depois". Nada fica bloqueado, exceto a busca de livros, a assinatura do push e o login.
+- **Offline:** um chip de vidro discreto no topo "Offline · suas mudanças serão enviadas depois". Nada fica bloqueado, exceto a busca de livros, a assinatura do push, a lojinha e o login.
 - **Erro de sync:** silencioso, tenta de novo. Se o outbox tiver itens há mais de 24 h, mostrar o chip "Não consegui sincronizar".
 - **Carregando:** as telas leem do Dexie, então não há spinner de página inteira. Skeleton só na busca.

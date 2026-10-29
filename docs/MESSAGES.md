@@ -71,3 +71,19 @@ Regras:
 3. {nome}, hoje tem {falta} páginas te esperando 📖
 4. A Amelie escolheu o sofá. Você escolhe o livro.
 5. Dia lindo pra ler, {nome}!
+
+## Resgate feito (lojinha, comemoração dela)
+1. Pedido feito, {nome}! A Amelie já saiu correndo pra avisar 🐾
+2. Resgatado! A Amelie vai ficar de olho na porta esperando a entrega.
+3. {nome} gastando biscoitinhos com estilo. A Amelie aprova 🦴
+4. Anotado! Agora é só esperar. A Amelie espera junto.
+5. Biscoitinhos bem gastos, {nome}! A Amelie queria um também.
+
+## Avisos da lojinha (sino do Hoje; um texto fixo por tipo)
+Aqui `{nome}` é o apelido dela, sem sorteio de apelido. `{item}` ganha " ×N" quando a quantidade passa de 1.
+- **Marco (para o Arthur):** {nome} juntou {pontos} biscoitinhos! 🦴
+- **Resgate (para o Arthur):** {nome} resgatou {item} por {total} biscoitinhos. Hora de providenciar!
+- **Cancelado (para o Arthur):** {nome} cancelou o pedido de {item}. Os {total} biscoitinhos voltaram pra ela.
+- **Entregue (para ela):** {item} entregue! A Amelie conferiu o pacote 🐾
+- **Recusado (para ela):** O pedido de {item} foi recusado e os {total} biscoitinhos voltaram pro seu cartão.
+- **Bônus (para ela):** Bônus de {pontos} biscoitinhos: {motivo} 🎁

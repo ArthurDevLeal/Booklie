@@ -12,9 +12,9 @@ import { formatDay } from '../lib/day'
  */
 const RowId = createContext<string | undefined>(undefined)
 
-/** Card com linhas de 50 px separadas por linha fina. */
-export function Group({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-separator rounded-[20px] bg-surface px-4 shadow-[0_1px_0_var(--separator)]">{children}</div>
+/** Card com linhas de 50 px separadas por linha fina. Dentro de um sheet (que já é surface), use `bg-bg`. */
+export function Group({ children, className = 'bg-surface' }: { children: ReactNode; className?: string }) {
+  return <div className={`divide-y divide-separator rounded-[20px] px-4 shadow-[0_1px_0_var(--separator)] ${className}`}>{children}</div>
 }
 
 export function Row({ label, children }: { label: string; children: ReactNode }) {

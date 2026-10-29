@@ -12,6 +12,7 @@ Regras gerais:
 profiles (1 por usuário)
 books 1 ──< readings 1 ──< reading_logs
 push_subscriptions (v1.1, não sincroniza com o Dexie)
+shops 1 ──< shop_items, shop_bonuses, shop_orders, shop_notifications, shop_milestones  (lojinha, §8; fora do Dexie)
 ```
 
 ## 2. SQL (migration inicial)
@@ -227,7 +228,7 @@ db.version(1).stores({
 });
 ```
 
-`push_subscriptions` e `last_reminder_on` não passam pelo Dexie.
+`push_subscriptions`, `last_reminder_on` e as tabelas da lojinha não passam pelo Dexie. Do `shop_me` fica só a última resposta em `meta` (`key: 'shop'`), para o Hoje mostrar o card da lojinha offline.
 
 ## 7. Consultas derivadas (cliente)
 
@@ -240,3 +241,23 @@ db.version(1).stores({
 | Calendário (v1.1) | soma de `pages > 0` por `logged_on` nos últimos 365 dias |
 
 O volume é de centenas de livros e milhares de registros, então calcular tudo em memória a cada render (memoizado) é suficiente.
+
+## 8. Lojinha (migration `0006_shop.sql`)
+
+Regras no PRD §4.8, casos L1 a L7 no PRD §6 (teste: `supabase/tests/shop.sql`, que roda numa transação e desfaz tudo).
+
+| Tabela | O quê | Quem escreve |
+|---|---|---|
+| `shop_managers` | e-mails que podem abrir loja | à mão, no SQL do Supabase (o e-mail não vai para o git) |
+| `shops` | gestor, cliente, `started_on`, `credit_limit` (800) | `shop_activate`, `shop_set_limit` |
+| `shop_items` | vitrine: seção, nome, preço, foto, esgotado, `deleted_at` | o gestor, direto (RLS) |
+| `shop_bonuses` | bônus com motivo (só soma) | `shop_give_bonus` |
+| `shop_orders` | resgate: id do app, nome e preço como estavam, quantidade, `total`, status | `shop_redeem`, `shop_cancel_order`, `shop_close_order` |
+| `shop_milestones` | marcos já avisados | `shop_check_milestones` |
+| `shop_notifications` | avisos do sino: `kind` + `data` (o texto vem do app) | as funções acima; o dono só marca `read_at` |
+
+- **Saldo** (`shop_balance_of`, nunca guardado): `sum(pages)` dela desde `started_on` + bônus − pedidos `pending`/`delivered`.
+- Todas as funções são `security definer` e conferem `auth.uid()`. Erros são exceções com um código curto (`over_limit`, `item_unavailable`, `order_closed`, `not_manager`...) que `src/lib/shop.ts` traduz.
+- `shop_redeem` trava a linha da loja (`for update`): dois resgates ao mesmo tempo não passam juntos do limite.
+- O gatilho `shop_milestones` em `reading_logs` (after insert/update) confere os marcos; qualquer erro vira `warning` e nunca segura o sync.
+- Fotos dos itens: bucket `book-images`, na pasta do Arthur (`{manager_id}/shop/{item_id}-{horário}.jpg`).

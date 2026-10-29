@@ -3,7 +3,7 @@ import { db, save, type Book, type PendingUpload } from './db'
 import { supabase } from './supabase'
 import { sync } from './sync'
 
-const BUCKET = 'book-images'
+export const BUCKET = 'book-images'
 const MAX_SIDE = 1200
 
 /** Foto da câmera → JPEG 0,8 com no máximo 1200 px no maior lado (ARCHITECTURE §6). */

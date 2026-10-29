@@ -8,6 +8,7 @@ import { BookCover } from '../components/BookCover'
 import { Button } from '../components/Button'
 import { CountUp } from '../components/CountUp'
 import { IconButton } from '../components/IconButton'
+import { Notices, ShopEntry } from '../components/Notices'
 import { Sheet } from '../components/Sheet'
 import { coverOf } from '../lib/photos'
 import { colorFor } from '../lib/covers'
@@ -16,7 +17,9 @@ import { db, type Profile, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { amelieSituation, currentPage, dailyGoal, percent, streak, totalLeftToday, weekDays, type WeekDay } from '../lib/reading'
 import { buildShelf, byTime, lastLog, type ShelfItem } from '../lib/shelf'
+import type { ShopMe } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
+import { useShopMe } from '../lib/useShop'
 import { useToday } from '../lib/useToday'
 import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
@@ -31,26 +34,31 @@ export default function Today() {
     // a streak conta todos os registros, também os de leituras anteriores do mesmo livro
     return { items: buildShelf(books, readings, logs), logs: logs.filter((l) => !l.deleted_at) }
   }, [])
+  const me = useShopMe()
 
   if (!data) return null
   const nickname = profile?.nickname ?? 'Poquela'
   if (!data.items.length) {
     return (
-      <main className="px-5">
-        <EmptyState message={`Sua estante está vazia, ${nickname}! Vamos adicionar o primeiro?`} className="pt-[calc(env(safe-area-inset-top)+96px)]">
+      <main className="flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
+        <div className="flex justify-end">
+          <Notices me={me} />
+        </div>
+        <EmptyState message={`Sua estante está vazia, ${nickname}! Vamos adicionar o primeiro?`} className="pt-10">
           <Button className="mt-2" onClick={() => navigate('/adicionar')}>
             Adicionar livro
           </Button>
         </EmptyState>
+        <ShopEntry me={me} />
       </main>
     )
   }
-  return <Day items={data.items} logs={data.logs} today={today} profile={profile} nickname={nickname} />
+  return <Day items={data.items} logs={data.logs} today={today} profile={profile} nickname={nickname} me={me} />
 }
 
-type DayProps = { items: ShelfItem[]; logs: ReadingLog[]; today: string; profile?: Profile; nickname: string }
+type DayProps = { items: ShelfItem[]; logs: ReadingLog[]; today: string; profile?: Profile; nickname: string; me?: ShopMe }
 
-function Day({ items, logs, today, profile, nickname }: DayProps) {
+function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   const navigate = useNavigate()
   const [active, setActive] = useState(0)
   // painéis `registrar` e `avaliar` com `livro={book_id}`, e `sequencia`
@@ -86,9 +94,12 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
             <p className="text-sm text-on-dark/85">{formatLongDay(today)}</p>
             <h1 className="font-display text-[32px] leading-tight font-bold tracking-[-0.5px]">Lendo agora</h1>
           </div>
-          <IconButton aria-label="Buscar livro" onClick={() => navigate('/adicionar')}>
-            <Search size={20} aria-hidden />
-          </IconButton>
+          <div className="flex gap-2">
+            <Notices me={me} />
+            <IconButton aria-label="Buscar livro" onClick={() => navigate('/adicionar')}>
+              <Search size={20} aria-hidden />
+            </IconButton>
+          </div>
         </header>
 
         {reading.length ? (
@@ -139,6 +150,8 @@ function Day({ items, logs, today, profile, nickname }: DayProps) {
             {streakNow.current}
           </button>
         </div>
+
+        <ShopEntry me={me} />
 
         <div className="flex flex-col gap-2.5 rounded-[22px] bg-surface px-3.5 py-3 shadow-[0_8px_24px_var(--shadow-tint)]">
           <ol aria-label="Sua semana" className="grid grid-cols-7 gap-1">

@@ -6,7 +6,7 @@
 
 App pessoal para a namorada do Arthur ("Poquela") organizar os livros dela: o que quer ler, o que está lendo e o que já leu. O app motiva a leitura com meta diária, porcentagem subindo e streak 🔥, no estilo Duolingo. O nome vem da cachorrinha dela, **Amelie**, que é o ícone e a voz do app.
 
-- **Usuária:** uma pessoa, no iPhone, em português. Qualquer conta Google pode entrar, e cada conta tem a sua estante isolada. Não há recurso social.
+- **Usuária:** uma pessoa, no iPhone, em português. Qualquer conta Google pode entrar, e cada conta tem a sua estante isolada. O único recurso entre contas é a **lojinha** (§4.8), que liga a conta dela à do Arthur.
 - **Plataforma:** PWA instalado na Tela de Início do iPhone, só na vertical.
 - **Sucesso:** ela registra a leitura quase todo dia e termina os livros no prazo que escolheu.
 
@@ -107,6 +107,17 @@ Widget (impossível em PWA no iOS), número no ícone, exportar dados, excluir c
 - Não envia mais de uma vez no mesmo dia local.
 - Comemorações (meta batida, livro terminado) só dentro do app.
 
+### 4.8 Lojinha da Amelie
+Ela ganha **biscoitinhos de cachorro** lendo e gasta em mimos que o Arthur entrega (livros, marca-textos, doces, presentes).
+- **Ativação:** a conta do Arthur é reconhecida pelo e-mail guardado no servidor (`shop_managers`). Ele abre a loja digitando o e-mail do Google dela. A contagem começa no dia da ativação (fuso dela); nada de antes conta.
+- **Ganhar:** 1 biscoitinho por página registrada desde a ativação (`sum(pages)` dos registros, então uma correção para trás também tira). O Arthur pode dar **bônus** com motivo, que só somam.
+- **Cartão com limite:** `saldo = páginas + bônus − resgates pendentes e entregues`. O saldo pode ficar negativo até `−limite` (padrão **800**, o Arthur altera). Saldo negativo é dívida; as próximas páginas pagam a dívida primeiro. Sem juros.
+- **Resgatar:** escolhe o item e a quantidade; o servidor confere o limite na hora e trava a loja durante o resgate. Precisa de internet. Reenviar o mesmo resgate (mesmo id) não cobra duas vezes.
+- **Pedido:** pendente → entregue (o Arthur marca), cancelado (ela, enquanto pendente) ou recusado (o Arthur). Cancelado e recusado devolvem os biscoitinhos.
+- **Marcos:** 100, 500, 1000 e 2000 biscoitinhos de saldo (já sem a dívida) avisam o Arthur uma vez cada; cair e voltar não avisa de novo.
+- **Avisos (sino do Hoje):** para o Arthur, marco, resgate e cancelamento; para ela, entregue, recusado e bônus. Push fica para depois (vai ler da mesma tabela).
+- **Privacidade:** o Arthur vê só o saldo, o limite, o extrato de biscoitinhos e os pedidos. Os livros e o histórico de leitura dela continuam só dela.
+
 ## 5. Tom e textos
 - Interface toda em PT-BR. Apelido principal: **"Poquela"**. De vez em quando, "Calanguda", "Mocinho", "Pelacunda" e "Beicuda".
 - A Amelie é carinhosa e brincalhona, com uma pitada de drama, sem dar bronca. Os textos ficam em `MESSAGES.md`.
@@ -128,3 +139,10 @@ Widget (impossível em PWA no iOS), número no ícone, exportar dados, excluir c
 | S5 | Só registros com `pages` negativo no dia | o dia não conta |
 | P1 | "Estou na página 142", atual 120 | grava `pages = 22` |
 | P2 | Registro apagado | a página atual e a % recalculam |
+| L1 | Registro de antes da ativação | não conta biscoitinho |
+| L2 | 120 páginas + bônus de 50 | saldo 170; o marco de 100 avisa o Arthur uma vez |
+| L3 | Saldo 170, limite 800, resgata 3 × 300 | saldo −730 (dentro do limite); mais 300 é recusado (`over_limit`) |
+| L4 | O mesmo resgate (mesmo id) enviado de novo | não cobra duas vezes |
+| L5 | Devendo 730, lê 200 páginas | devendo 530 (páginas pagam a dívida primeiro) |
+| L6 | Cancela o pedido de 900 | saldo volta para 370; o marco de 100 não avisa de novo |
+| L7 | Pedido recusado / entregue | recusado devolve; entregue continua descontado |

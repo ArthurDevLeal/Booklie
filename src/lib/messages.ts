@@ -1,3 +1,5 @@
+import type { NoticeKind } from './shop'
+
 // Textos da Amelie, copiados de docs/MESSAGES.md (mudou lá, muda aqui).
 const MESSAGES = {
   goal: [
@@ -48,6 +50,13 @@ const MESSAGES = {
     'A Amelie sabia que você ia voltar. Ela sempre sabe.',
     'Oi de novo, {nome}! Que tal só 5 páginas pra começar?',
   ],
+  redeemed: [
+    'Pedido feito, {nome}! A Amelie já saiu correndo pra avisar 🐾',
+    'Resgatado! A Amelie vai ficar de olho na porta esperando a entrega.',
+    '{nome} gastando biscoitinhos com estilo. A Amelie aprova 🦴',
+    'Anotado! Agora é só esperar. A Amelie espera junto.',
+    'Biscoitinhos bem gastos, {nome}! A Amelie queria um também.',
+  ],
   day: [
     'Bom dia, {nome}! O que vamos ler hoje?',
     'Oi, {nome}! A Amelie já tá no colo esperando a leitura.',
@@ -57,7 +66,29 @@ const MESSAGES = {
   ],
 }
 
-const NICKNAMES = ['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
+// Avisos do sino da lojinha (MESSAGES.md, "Avisos da lojinha"): um texto fixo por tipo, com os dados do aviso
+const NOTICES: Record<NoticeKind, string> = {
+  milestone: '{nome} juntou {pontos} biscoitinhos! 🦴',
+  redeemed: '{nome} resgatou {item} por {total} biscoitinhos. Hora de providenciar!',
+  canceled: '{nome} cancelou o pedido de {item}. Os {total} biscoitinhos voltaram pra ela.',
+  delivered: '{item} entregue! A Amelie conferiu o pacote 🐾',
+  refused: 'O pedido de {item} foi recusado e os {total} biscoitinhos voltaram pro seu cartão.',
+  bonus: 'Bônus de {pontos} biscoitinhos: {motivo} 🎁',
+}
+
+export function noticeText(kind: NoticeKind, data: Record<string, string | number>) {
+  const quantity = Number(data.quantity ?? 1)
+  const vars: Record<string, string | number | undefined> = {
+    nome: data.name,
+    pontos: data.points,
+    item: quantity > 1 ? `${data.item} ×${quantity}` : data.item,
+    total: data.total,
+    motivo: data.reason,
+  }
+  return NOTICES[kind].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''))
+}
+
+const NICKNAMES =['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
 
 /**
  * Sorteia uma mensagem da situação sem repetir a última mostrada (MESSAGES.md, regras).
