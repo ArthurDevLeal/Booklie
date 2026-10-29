@@ -3,7 +3,6 @@ import { ChevronLeft, Ellipsis } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { BookCover } from '../components/BookCover'
 import { CountUp } from '../components/CountUp'
 import { Button } from '../components/Button'
 import { IconButton } from '../components/IconButton'
@@ -11,7 +10,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { Segmented } from '../components/Segmented'
 import { Stars } from '../components/Stars'
 import { Swap } from '../components/Swap'
-import { coverOf } from '../lib/photos'
+import { coverOf, largeCover } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatDay } from '../lib/day'
 import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog } from '../lib/db'
@@ -81,12 +80,12 @@ export default function BookDetail() {
 
   return (
     <main className="relative overflow-x-clip pb-10">
-      {/* hero: a capa ampliada e desfocada, derretendo no fundo */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[400px] overflow-hidden" style={{ background: book.spine_color ?? colorFor(book.title) }}>
+      {/* hero: a capa nítida na largura toda, e o fundo sobe por cima dela até onde o título começa */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[470px] overflow-hidden" style={{ background: book.spine_color ?? colorFor(book.title) }}>
         {/* a cor da capa fica por baixo enquanto a imagem carrega (ou se ela não existir) */}
-        {coverOf(book) && <img src={coverOf(book)} alt="" decoding="async" className="size-full scale-130 object-cover blur-[40px] saturate-120" />}
-        {/* degradê do canvas: 0 → 25% (38%) → 85% (66%) → fundo (82%) */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--bg)_25%,transparent)_38%,color-mix(in_srgb,var(--bg)_85%,transparent)_66%,var(--bg)_82%)]" />
+        {coverOf(book) && <img src={largeCover(coverOf(book)!)} alt="" decoding="async" className="size-full object-cover object-top" />}
+        {/* degradê do canvas "Tela do livro": capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_38%,color-mix(in_srgb,var(--bg)_78%,transparent)_61%,var(--bg)_80%)]" />
       </div>
 
       <div className="relative flex flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
@@ -99,22 +98,19 @@ export default function BookDetail() {
           </IconButton>
         </div>
 
-        <div className="mt-10 flex items-end gap-[18px]">
-          <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[120px] shadow-[0_18px_38px_var(--shadow-tint)]" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 pb-0.5">
-            <div className="flex gap-1.5">
-              <span className="flex h-[26px] items-center rounded-full bg-rose px-3 text-[13px] font-bold text-accent">{STATUS_LABEL[reading.status]}</span>
-              {reading.reading_number >= 2 && (
-                <span className="flex h-[26px] items-center rounded-full bg-surface px-2.5 text-[13px] font-bold text-rose-ink-strong">{reading.reading_number}x</span>
-              )}
-            </div>
-            <h1 className="line-clamp-3 font-display text-[31px] leading-[1.05] font-bold tracking-[-0.5px]">{book.title}</h1>
-            <p className="text-[15px] text-ink-body">{book.authors.join(', ')}</p>
-            {(book.publisher || book.published_year) && (
-              <p className="text-[13px] text-ink-2">{[book.publisher, book.published_year].filter(Boolean).join(', ')}</p>
+        <div className="mt-[196px] flex flex-col gap-1.5">
+          <div className="flex gap-1.5">
+            <span className="flex h-[26px] items-center rounded-full bg-rose px-3 text-[13px] font-bold text-accent">{STATUS_LABEL[reading.status]}</span>
+            {reading.reading_number >= 2 && (
+              <span className="flex h-[26px] items-center rounded-full bg-surface px-2.5 text-[13px] font-bold text-rose-ink-strong">{reading.reading_number}x</span>
             )}
-            {reading.rating != null && <Stars rating={reading.rating} />}
           </div>
+          <h1 className="line-clamp-3 font-display text-[34px] leading-[1.05] font-bold tracking-[-0.5px]">{book.title}</h1>
+          <p className="text-[15px] text-ink-body">{book.authors.join(', ')}</p>
+          {(book.publisher || book.published_year) && (
+            <p className="text-[13px] text-ink-2">{[book.publisher, book.published_year].filter(Boolean).join(', ')}</p>
+          )}
+          {reading.rating != null && <Stars rating={reading.rating} />}
         </div>
 
         {reading.status === 'reading' && (

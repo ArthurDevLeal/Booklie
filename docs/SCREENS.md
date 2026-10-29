@@ -106,8 +106,8 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 Layout da tela "Boku no Hero" da referência 01:
 
-1. **Hero (topo, ~45% da altura):** a capa ampliada, desfocada (`blur(40px)`, `scale(1.3)`, saturação 1,2), com degradê até `--bg`. Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
-2. **Bloco de identidade** (sobreposto à base do hero): capa nítida 112×168 com sombra, e à direita o título (28 px, negrito, até 3 linhas), o autor, o chip de status (e "2x" se houver) e as estrelas, se avaliado.
+1. **Hero (topo, 470 px):** a capa nítida na largura toda (alinhada pelo topo), e um degradê de `--bg` subindo por cima dela: capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% (canvas "Tela do livro"). Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
+2. **Bloco de identidade** (sobre a parte esmaecida da capa, sem capa pequena ao lado): chip de status (e "2x" se houver), título (34 px, negrito, até 3 linhas), autor, editora e ano, e as estrelas, se avaliado.
 3. **Ação principal**, conforme o status:
    - `reading`: botão rosa **Registrar leitura** + barra "42% · pág. 142 de 336" + linha da meta.
    - `want`: **Começar a ler** (sheet com início e prazo + prévia de pág/dia).

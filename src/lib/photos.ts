@@ -68,3 +68,6 @@ export async function uploadPhotos() {
 
 /** Capa a mostrar: a foto dela tem prioridade sobre a capa da busca. */
 export const coverOf = (book: Pick<Book, 'cover_path' | 'cover_url'>) => (book.cover_path ? photoUrl(book.cover_path) : (book.cover_url ?? undefined))
+
+/** Capa para ocupar a largura da tela: a miniatura do Google Books tem 128 px; `fife=w800` pede a de 800. */
+export const largeCover = (url: string) => (url.startsWith('https://books.google.com/') ? `${url}&fife=w800` : url)
