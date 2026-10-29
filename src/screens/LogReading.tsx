@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useState } from 'react'
 import { BookCover } from '../components/BookCover'
 import { Celebration } from '../components/Celebration'
+import { QuickAdd } from '../components/QuickAdd'
 import { Button } from '../components/Button'
 import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
@@ -141,11 +142,16 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
           value={value}
           onChange={(e) => setValue(e.target.value.replace(/\D/g, '').slice(0, 5))}
           inputMode="numeric"
-          data-autofocus
           autoComplete="off"
           aria-invalid={!!value && !result}
           aria-describedby="log-hint"
           className="h-24 w-full rounded-lg border border-separator bg-surface text-center font-display text-[56px] font-bold tabular-nums caret-accent outline-none"
+        />
+        {/* sem foco automático: os atalhos resolvem sem abrir o teclado ("estou na página" parte da página atual) */}
+        <QuickAdd
+          label={mode === 'at' ? 'Avançar páginas' : 'Somar páginas'}
+          steps={[5, 10, 25, 50]}
+          onAdd={(n) => setValue((v) => String(Math.min(99999, (v ? Number(v) : mode === 'at' ? page : 0) + n)))}
         />
       </div>
 

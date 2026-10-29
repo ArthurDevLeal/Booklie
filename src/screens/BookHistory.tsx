@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Button } from '../components/Button'
+import { QuickAdd } from '../components/QuickAdd'
 import { Sheet } from '../components/Sheet'
 import { Stars } from '../components/Stars'
 import { formatDay } from '../lib/day'
@@ -122,11 +123,11 @@ function EditLog({ log, logs, pageCount, onClose }: { log: ReadingLog; logs: Rea
         value={value}
         onChange={(e) => setValue(e.target.value.replace(/[^\d-]/g, ''))}
         inputMode="numeric"
-        data-autofocus
         aria-invalid={!valid}
         aria-describedby="log-hint"
-        className="mt-1 h-16 w-full rounded-lg bg-surface px-4 font-display text-[40px] font-bold tabular-nums outline-none"
+        className="mt-1 mb-3 h-16 w-full rounded-lg bg-bg px-4 font-display text-[40px] font-bold tabular-nums outline-none"
       />
+      <QuickAdd label="Ajustar páginas" steps={[-5, 5, 10, 25]} onAdd={(n) => setValue((v) => String((Number(v) || 0) + n))} />
       <p id="log-hint" className="mt-2 text-sm text-ink-2">
         {valid ? `Fica na página ${final} de ${pageCount}.` : 'Use um número diferente de zero que não passe do total do livro.'}
       </p>

@@ -1,6 +1,7 @@
 import { Camera, ChevronRight, Gift, Plus, ReceiptText, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
+import { QuickAdd } from '../components/QuickAdd'
 import * as Form from '../components/Form'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
@@ -167,12 +168,13 @@ function BonusForm({ shopId, onDone }: { shopId: string; onDone: () => void }) {
     <form onSubmit={submit} className="flex flex-col gap-[18px]">
       <Form.Group className="bg-bg">
         <Form.Row label="Biscoitinhos">
-          <Form.Input value={amount} onChange={(e) => setAmount(digits(e.target.value))} inputMode="numeric" data-autofocus className="text-right" placeholder="50" />
+          <Form.Input value={amount} onChange={(e) => setAmount(digits(e.target.value))} inputMode="numeric" className="text-right" placeholder="50" />
         </Form.Row>
         <Form.Row label="Motivo">
           <Form.Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} className="text-right" placeholder="Ex.: terminou um livro difícil" />
         </Form.Row>
       </Form.Group>
+      <QuickAdd label="Somar biscoitinhos" steps={[10, 25, 50, 100]} onAdd={(n) => setAmount((v) => digits(String((Number(v) || 0) + n)))} />
       <p className="text-sm text-ink-2">Ela vê o motivo no extrato e recebe um aviso.</p>
       <ErrorLine message={error} />
       <Button type="submit" disabled={!value || !reason.trim() || busy}>
@@ -192,9 +194,10 @@ function LimitForm({ shop, onDone }: { shop: Shop; onDone: () => void }) {
     <form onSubmit={submit} className="flex flex-col gap-[18px]">
       <Form.Group className="bg-bg">
         <Form.Row label="Limite">
-          <Form.Input value={limit} onChange={(e) => setValue(digits(e.target.value))} inputMode="numeric" data-autofocus className="text-right" />
+          <Form.Input value={limit} onChange={(e) => setValue(digits(e.target.value))} inputMode="numeric" className="text-right" />
         </Form.Row>
       </Form.Group>
+      <QuickAdd label="Mudar o limite" steps={[-100, 100, 200, 500]} onAdd={(n) => setValue((v) => String(Math.max(0, (Number(v) || 0) + n)))} />
       <p className="text-sm text-ink-2">Com limite 0 ela só gasta o que já tem. Baixar o limite não apaga uma dívida, só impede novos resgates.</p>
       <ErrorLine message={error} />
       <Button type="submit" disabled={limit === '' || busy}>
@@ -258,7 +261,7 @@ function ItemForm({ shopId, item, onDone }: { shopId: string; item: ShopItem | n
 
       <Form.Group className="bg-bg">
         <Form.Row label="Nome">
-          <Form.Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} data-autofocus className="text-right" placeholder="Ex.: caixa de bombom" />
+          <Form.Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className="text-right" placeholder="Ex.: caixa de bombom" />
         </Form.Row>
         <Form.Row label="Seção">
           <Form.Select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
@@ -277,6 +280,7 @@ function ItemForm({ shopId, item, onDone }: { shopId: string; item: ShopItem | n
         </Form.Row>
       </Form.Group>
 
+      <QuickAdd label="Somar ao preço" steps={[10, 25, 50, 100]} onAdd={(n) => setPrice((v) => digits(String((Number(v) || 0) + n)))} />
       <ErrorLine message={error} />
       <Button type="submit" disabled={!name.trim() || !Number(price) || busy}>
         {busy ? 'Salvando…' : 'Salvar item'}
