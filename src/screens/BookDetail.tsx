@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Ellipsis } from 'lucide-react'
+import { ChevronLeft, Ellipsis, Share } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -78,6 +78,12 @@ export default function BookDetail() {
   const page = currentPage(book.page_count, readingLogs)
   const pct = percent(page, book.page_count)
   const goal = dailyGoal(reading, book.page_count, readingLogs, today)
+  // vidro ao lado da ação principal (DESIGN §3); 54 px = a altura do botão rosa
+  const shareButton = (
+    <IconButton aria-label="Compartilhar leitura" className="size-[54px]!" onClick={() => panel.open('compartilhar')}>
+      <Share size={22} aria-hidden />
+    </IconButton>
+  )
 
   return (
     <main className="relative overflow-x-clip pb-10">
@@ -116,9 +122,10 @@ export default function BookDetail() {
 
         {reading.status === 'reading' && (
           <div className="flex flex-col gap-2">
-            <Button className="mb-2" onClick={() => panel.open('registrar')}>
-              Registrar leitura
-            </Button>
+            <div className="mb-2 flex gap-3">
+              <Button onClick={() => panel.open('registrar')}>Registrar leitura</Button>
+              {shareButton}
+            </div>
             <div className="flex items-baseline justify-between">
               <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums"><CountUp value={pct} />%</span>
               <span className="text-sm text-ink-2">
@@ -137,8 +144,12 @@ export default function BookDetail() {
           </div>
         )}
         {reading.status === 'abandoned' && <Button onClick={() => resumeReading(reading)}>Retomar leitura</Button>}
-        {reading.status === 'finished' &&
-          (reading.rating == null ? <Button onClick={() => panel.open('avaliar')}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>)}
+        {reading.status === 'finished' && (
+          <div className="flex gap-3">
+            {reading.rating == null ? <Button onClick={() => panel.open('avaliar')}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>}
+            {shareButton}
+          </div>
+        )}
 
         <Segmented label="Seções do livro" options={TABS} value={tab} onChange={setTab} />
 

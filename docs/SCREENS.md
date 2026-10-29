@@ -111,7 +111,7 @@ Layout da tela "Boku no Hero" da referência 01:
 1. **Hero (topo, 470 px):** a capa nítida na largura toda (alinhada pelo topo), e um degradê de `--bg` subindo por cima dela: capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% (canvas "Tela do livro"). Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
 2. **Bloco de identidade** (sobre a parte esmaecida da capa, sem capa pequena ao lado): chip de status (e "2x" se houver), título (34 px, negrito, até 3 linhas), autor, editora e ano, e as estrelas, se avaliado.
 3. **Ação principal**, conforme o status:
-   - `reading`: botão rosa **Registrar leitura** + barra "42% · pág. 142 de 336" + linha da meta.
+   - `reading`: botão rosa **Registrar leitura** (com o botão de vidro de compartilhar ao lado, §7.1) + barra "42% · pág. 142 de 336" + linha da meta.
    - `want`: **Começar a ler** (sheet com início e prazo + prévia de pág/dia).
    - `finished`: **Avaliar** (se ainda não avaliou) ou **Reler**.
    - `abandoned`: **Retomar leitura**.
@@ -119,7 +119,7 @@ Layout da tela "Boku no Hero" da referência 01:
    - **Detalhes:** sinopse (recolhida em 6 linhas, com "ler mais"), páginas, editora, ano, ISBN, assuntos (chips), datas da leitura atual (início, prazo, fim).
    - **Histórico (timeline):** referência `08-historico-timeline.jpg`. Linha vertical pastel com um marco por dia de leitura (mais recente no topo): data à esquerda (dia em Quicksand + mês) e um card "+8 páginas, chegou na página 111" com botão de editar (lápis) → editar/apagar o registro. O último marco é "Começou a ler" (com o prazo escolhido), em âmbar. Leituras anteriores aparecem abaixo como marcos "1ª leitura, terminada em 3 de fev de 2025" com as estrelas e o comentário.
    - **Parecidos:** v1 → Amelie "Em breve vou farejar livros parecidos pra você 🐾". v1.1 → carrossel de capas; tocar abre uma prévia (sheet) com sinopse e **Quero ler**.
-5. **Menu ⋯:** Compartilhar leitura (se `reading` ou `finished`, §7.1), Editar livro, Mudar status (Abandonar / Retomar), Reler (se `finished`), Excluir livro (confirmação: "Apagar {livro} e todo o histórico?").
+5. **Menu ⋯:** Editar livro, Mudar status (Abandonar / Retomar), Reler (se `finished`), Excluir livro (confirmação: "Apagar {livro} e todo o histórico?").
 
 ## 7. Avaliar (sheet)
 
@@ -132,7 +132,7 @@ Layout da tela "Boku no Hero" da referência 01:
 
 Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para colar por cima de uma foto no story. Gerado no aparelho (canvas, `src/lib/sticker.ts`); não grava nada nem dá biscoitinhos.
 
-- **Entradas:** aviso "Leitura salva" depois de registrar (§3), botão de compartilhar no card do Hoje (§2) e Menu ⋯ do livro (§6).
+- **Entradas:** aviso "Leitura salva" depois de registrar (§3), botão de compartilhar no card do Hoje (§2) e botão de vidro ao lado da ação principal do detalhe (§6, itens 3: Registrar leitura, Avaliar ou Reler).
 - **Prévia** em cima, sobre um fundo trocável que nunca entra no PNG: **Transparente** (xadrez) | **Foto clara** | **Foto escura**.
 - **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados) ou **Números** (sem capa, cada número com o nome em cima).
 - **Cor do texto:** Branco (sombra escura, padrão), Escuro ou Vinho (halo claro).

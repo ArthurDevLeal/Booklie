@@ -1,4 +1,4 @@
-import { CircleSlash, Pencil, Play, RotateCcw, Share, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { CircleSlash, Pencil, Play, RotateCcw, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -13,7 +13,7 @@ import { abandonReading, db, deleteBook, rereadBook, resumeReading, save, type B
 
 type Props = { book: Book; reading: Reading; today: string }
 
-/** Menu ⋯ do detalhe (SCREENS §6.5), painel `menu`: compartilhar (painel `compartilhar`), editar (painel `editar`), abandonar/retomar, avaliar, reler, excluir. */
+/** Menu ⋯ do detalhe (SCREENS §6.5), painel `menu`: editar (painel `editar`), abandonar/retomar, avaliar, reler, excluir. */
 export function BookMenu({ book, reading, today }: Props) {
   const navigate = useNavigate()
   const panel = usePanel()
@@ -33,7 +33,6 @@ export function BookMenu({ book, reading, today }: Props) {
     <>
       <Sheet open={panel.panel === 'menu'} onClose={panel.close} title={book.title}>
         <ul className="flex flex-col">
-          {(reading.status === 'reading' || reading.status === 'finished') && <Item icon={Share} label="Compartilhar leitura" onClick={() => panel.open('compartilhar')} />}
           <Item icon={Pencil} label="Editar livro" onClick={() => panel.open('editar')} />
           {reading.status === 'reading' && <Item icon={CircleSlash} label="Abandonar leitura" onClick={act(() => abandonReading(reading))} />}
           {reading.status === 'abandoned' && <Item icon={Play} label="Retomar leitura" onClick={act(() => resumeReading(reading))} />}
