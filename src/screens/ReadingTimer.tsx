@@ -13,6 +13,9 @@ import { SOUNDS, chime, playSound, unlockAudio, type SoundKind } from '../lib/so
 import { PRESETS, clampMinutes, clock, isSpotifyLink } from '../lib/timer'
 import { useBack } from '../lib/useBack'
 import { usePanel } from '../lib/usePanel'
+import { useToday } from '../lib/useToday'
+import { LogReading } from './LogReading'
+import { ShareSticker } from './ShareSticker'
 
 const ICON: Record<SoundKind, LucideIcon> = { rain: CloudRain, waves: Waves, fire: Flame, birds: Bird, brown: Wind, music: Music, none: VolumeX }
 const SPOTIFY_SEARCH = 'https://open.spotify.com/search/lofi%20para%20ler'
@@ -45,7 +48,17 @@ export default function ReadingTimer() {
   const back = useBack()
   const navigate = useNavigate()
   const panel = usePanel()
-  const book = useLiveQuery(async () => (bookId ? ((await db.books.get(bookId)) ?? null) : null), [bookId])
+  const today = useToday()
+  // o livro e a leitura atual (maior reading_number), para o Registrar do fim
+  const data = useLiveQuery(async () => {
+    const book = bookId ? await db.books.get(bookId) : undefined
+    if (!book || book.deleted_at) return null
+    const reading = (await db.readings.where('book_id').equals(book.id).toArray()).filter((r) => !r.deleted_at).sort((a, b) => b.reading_number - a.reading_number)[0]
+    const logs = reading ? (await db.reading_logs.where('reading_id').equals(reading.id).toArray()).filter((l) => !l.deleted_at) : []
+    return { book, reading, logs }
+  }, [bookId])
+  const live = data?.book ?? null
+  const canLog = data?.reading?.status === 'reading'
 
   const [minutes, setMinutes] = useState(() => clampMinutes(stored('leitura:minutos', 20)))
   const [sound, setSound] = useState<SoundKind>(() => stored('leitura:som', 'rain'))
@@ -55,12 +68,16 @@ export default function ReadingTimer() {
   // relógio pelo horário de fim, não por contagem: segue certo com a tela bloqueada ou o app em segundo plano
   useEffect(() => {
     if (phase.kind !== 'running') return
+    let ended = false // o intervalo e a volta do segundo plano podem chegar juntos no fim
     const tick = () => {
       const t = Date.now()
       setNow(t)
-      if (t >= phase.endAt) {
+      if (t >= phase.endAt && !ended) {
+        ended = true
         setPhase({ kind: 'done' })
         chime()
+        // já pergunta quantas páginas ela leu: o mesmo Registrar das outras telas
+        if (canLog) panel.open('registrar')
       }
     }
     const timer = setInterval(tick, 250)
@@ -69,13 +86,12 @@ export default function ReadingTimer() {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [phase])
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps -- canLog e panel são lidos no fim, não reiniciam o relógio
 
   // o som só toca com o timer correndo; trocar de som no meio troca na hora
   useEffect(() => (phase.kind === 'running' ? playSound(sound) : undefined), [phase.kind, sound])
 
   const left = phase.kind === 'running' ? phase.endAt - now : phase.kind === 'paused' ? phase.left : phase.kind === 'done' ? 0 : minutes * 60_000
-  const live = book && !book.deleted_at ? book : null
 
   function run(ms: number) {
     unlockAudio() // dentro do toque: o iPhone só libera o áudio assim
@@ -153,7 +169,7 @@ export default function ReadingTimer() {
 
         {phase.kind === 'done' ? (
           <div className="flex w-full flex-col gap-2">
-            {live && <Button onClick={() => navigate(`/livro/${live.id}?painel=registrar`, { replace: true })}>Registrar leitura</Button>}
+            {canLog && <Button onClick={() => panel.open('registrar')}>Registrar páginas lidas</Button>}
             <button type="button" onClick={() => setPhase({ kind: 'setup' })} className="h-12 text-[15px] font-semibold text-on-dark">
               Ler mais um pouco
             </button>
@@ -193,6 +209,20 @@ export default function ReadingTimer() {
           </div>
         )}
       </div>
+
+      {data && canLog && (
+        <LogReading
+          book={data.book}
+          reading={data.reading!}
+          logs={data.logs}
+          today={today}
+          open={panel.panel === 'registrar'}
+          onClose={panel.close}
+          onFinished={(cheer) => navigate(`/livro/${data.book.id}?painel=avaliar`, { replace: true, state: { data: { cheer } } })}
+        />
+      )}
+      {/* o aviso "Leitura salva" do Registrar abre o compartilhar aqui mesmo */}
+      <ShareSticker bookId={live?.id ?? null} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
 
       <SoundSheet open={panel.panel === 'som'} onClose={panel.close} sound={sound} onPick={(s) => {
         setSound(s)
