@@ -1,11 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bird, Check, ChevronDown, ChevronLeft, CloudRain, Flame, Minus, Music, Pause, Play, Plus, Square, VolumeX, Waves, Wind, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ButtonHTMLAttributes } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
-import { IconButton } from '../components/IconButton'
 import { Sheet } from '../components/Sheet'
 import { colorFor } from '../lib/covers'
 import { db } from '../lib/db'
@@ -105,14 +104,14 @@ export default function ReadingTimer() {
       </div>
 
       <header className="relative flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
-        <IconButton aria-label="Voltar" clear onClick={back}>
+        <Round aria-label="Voltar" onClick={back}>
           <ChevronLeft size={22} aria-hidden />
-        </IconButton>
+        </Round>
         <button
           type="button"
           aria-label={`Som: ${SOUNDS.find((s) => s.value === sound)?.label}. Trocar`}
           onClick={() => panel.open('som')}
-          className="glass glass-clear press flex h-11 items-center gap-2 rounded-full pr-3.5 pl-4 text-[15px] font-semibold"
+          className="press flex h-11 items-center gap-2 rounded-full bg-surface pr-3.5 pl-4 text-[15px] font-semibold text-ink shadow-[0_6px_16px_var(--shadow-dark)]"
         >
           <SoundIcon kind={sound} />
           {SOUNDS.find((s) => s.value === sound)?.label}
@@ -135,17 +134,18 @@ export default function ReadingTimer() {
 
       <div className="relative flex flex-col items-center gap-6 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)]">
         {phase.kind === 'setup' && (
-          <div role="radiogroup" aria-label="Duração" className="flex justify-center gap-2">
+          <div role="radiogroup" aria-label="Duração em minutos" className="flex justify-center gap-2.5">
             {PRESETS.map((m) => (
               <button
                 key={m}
                 type="button"
                 role="radio"
                 aria-checked={m === minutes}
+                aria-label={`${m} minutos`}
                 onClick={() => setDuration(m)}
-                className={`press h-9 rounded-full px-3 text-sm font-bold tabular-nums ${m === minutes ? 'bg-on-dark text-ink' : 'glass glass-clear'}`}
+                className={`press size-11 rounded-full text-[15px] font-bold tabular-nums shadow-[0_6px_16px_var(--shadow-dark)] ${m === minutes ? 'bg-rose text-rose-ink-strong' : 'bg-surface text-ink'}`}
               >
-                {m} min
+                {m}
               </button>
             ))}
           </div>
@@ -161,13 +161,13 @@ export default function ReadingTimer() {
         ) : (
           <div className="flex items-center gap-7">
             {phase.kind === 'setup' ? (
-              <IconButton aria-label="Menos 5 minutos" clear onClick={() => setDuration(minutes - 5)} disabled={minutes <= 5} className="disabled:opacity-40">
+              <Round aria-label="Menos 5 minutos" onClick={() => setDuration(minutes - 5)} disabled={minutes <= 5}>
                 <Minus size={22} aria-hidden />
-              </IconButton>
+              </Round>
             ) : (
-              <IconButton aria-label="Encerrar" clear onClick={() => setPhase({ kind: 'setup' })}>
+              <Round aria-label="Encerrar" onClick={() => setPhase({ kind: 'setup' })}>
                 <Square size={18} aria-hidden className="fill-current" />
-              </IconButton>
+              </Round>
             )}
 
             <button
@@ -184,9 +184,9 @@ export default function ReadingTimer() {
             </button>
 
             {phase.kind === 'setup' ? (
-              <IconButton aria-label="Mais 5 minutos" clear onClick={() => setDuration(minutes + 5)} disabled={minutes >= 180} className="disabled:opacity-40">
+              <Round aria-label="Mais 5 minutos" onClick={() => setDuration(minutes + 5)} disabled={minutes >= 180}>
                 <Plus size={22} aria-hidden />
-              </IconButton>
+              </Round>
             ) : (
               <span className="size-11" />
             )}
@@ -200,6 +200,17 @@ export default function ReadingTimer() {
         panel.close()
       }} />
     </main>
+  )
+}
+
+/** Botão redondo liso (sem vidro): claro sobre o fundo escuro da sala. */
+function Round({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { 'aria-label': string }) {
+  return (
+    <button
+      type="button"
+      className={`press flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-[0_6px_16px_var(--shadow-dark)] disabled:opacity-40 ${className}`}
+      {...props}
+    />
   )
 }
 

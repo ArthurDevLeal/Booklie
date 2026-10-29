@@ -133,7 +133,8 @@ function Editor({ bookId, today }: { bookId: string; today: string }) {
       <figure className="flex flex-col gap-2.5">
         <div className="flex h-[300px] items-center justify-center overflow-hidden rounded-[20px] p-5 transition-[background] duration-300" style={BACKDROP_STYLE[backdrop]}>
           {png ? (
-            <img src={png.url} alt={`Prévia do adesivo de ${data.book.title}`} className="max-h-full max-w-full object-contain" />
+            // tamanho fixo (contain): com max-h/max-w o Safari mede antes da imagem carregar e ela aparece como uma barra fina
+            <img src={png.url} alt={`Prévia do adesivo de ${data.book.title}`} className="size-full object-contain" />
           ) : (
             <span className="text-[15px] text-ink-2">Montando o adesivo…</span>
           )}

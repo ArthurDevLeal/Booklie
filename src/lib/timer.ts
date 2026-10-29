@@ -1,7 +1,7 @@
 // Hora da leitura (SCREENS §11): contas do timer, puras para testar.
 
-// cabem numa linha no iPhone; os outros tempos saem no − e + de 5 em 5
-export const PRESETS = [10, 20, 30, 45, 60]
+// botões redondos numa linha; os outros tempos saem no − e + de 5 em 5
+export const PRESETS = [10, 20, 30, 40, 50, 60]
 
 /** Entre 5 min e 3 h. */
 export const clampMinutes = (minutes: number) => Math.min(Math.max(Math.round(minutes), 5), 180)
