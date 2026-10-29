@@ -110,7 +110,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 Layout da tela "Boku no Hero" da referência 01:
 
-1. **Hero (topo, 470 px):** a capa nítida na largura toda (alinhada pelo topo), e um degradê de `--bg` subindo por cima dela: capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% (canvas "Tela do livro"). Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
+1. **Hero (topo, 470 px):** a capa nítida na largura toda (alinhada pelo topo), e um degradê de `--bg` subindo por cima dela: capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% (canvas "Tela do livro"). Uma máscara some o hero em transparência nos últimos 15% (sem ela, alguns celulares mostravam 1 px da cor da capa como uma linha na altura dos botões). Botões de vidro em cima: **voltar** (esquerda) e **⋯ menu** (direita).
 2. **Bloco de identidade** (sobre a parte esmaecida da capa, sem capa pequena ao lado): chip de status (e "2x" se houver), título (34 px, negrito, até 3 linhas), autor, editora e ano, e as estrelas, se avaliado.
 3. **Ação principal**, conforme o status:
    - `reading`: botão rosa **Registrar leitura** (com o botão de vidro de compartilhar ao lado, §7.1) + barra "42% · pág. 142 de 336" + linha da meta.
@@ -189,7 +189,7 @@ Timer imersivo (referência: app de respiração com círculos). Tela cheia, sem
 
 - **Fundo:** a capa do livro ampliada e desfocada com véu escuro, como o topo do Hoje (cada livro tem a sua "sala"); sem livro, o vinho do app. Pausado, o véu escurece.
 - **Topo:** voltar e o chip do som (botões claros lisos, sem vidro) ("Chuva ⌄"), que abre o painel `som`.
-- **Centro:** círculos concêntricos em degradê rosa com um brilho por trás, pulsando de dentro para fora: pulso leve antes de começar, respiração de 8 s com o timer correndo, parados na pausa e no fim (e com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
+- **Centro:** um degradê rosa só, uma luz suave sem contorno que gira devagar e cresce/encolhe (respiração de 8 s com o timer correndo, mais lenta antes de começar, parada na pausa e no fim e com movimento reduzido), o tempo em Quicksand 68 e embaixo o título do livro / "Pausado" / "Tempo concluído".
 - **Antes de começar:** durações 10, 20, 30, 40, 50 e 60 em botões redondos claros (a escolhida em rosa), − e + de 5 em 5 (5 min a 3 h) e o botão redondo rosa ▶. A duração e o som ficam lembrados no aparelho.
 - **Correndo:** ⏸ no centro e ■ Encerrar à esquerda. O relógio conta pelo horário de fim: segue certo com a tela bloqueada.
 - **Fim:** sininho, "Tempo concluído", **Registrar leitura** (abre o Registrar no detalhe do livro) e "Ler mais um pouco" (volta para o começo).

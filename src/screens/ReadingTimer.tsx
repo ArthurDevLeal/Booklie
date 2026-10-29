@@ -121,7 +121,7 @@ export default function ReadingTimer() {
       </header>
 
       <section aria-label="Timer" className="relative flex flex-1 items-center justify-center">
-        <Rings mode={phase.kind === 'running' ? 'breathe' : phase.kind === 'setup' ? 'calm' : 'still'} />
+        <Glow mode={phase.kind === 'running' ? 'breathe' : phase.kind === 'setup' ? 'calm' : 'still'} />
         <div className="relative flex flex-col items-center gap-2 px-10 text-center [text-shadow:0_2px_12px_var(--shadow-dark)]">
           <p role="timer" aria-live="off" className="font-display text-[68px] leading-none font-bold tracking-[-1px] tabular-nums">
             {clock(left)}
@@ -219,42 +219,31 @@ function SoundIcon({ kind, size = 18 }: { kind: SoundKind; size?: number }) {
   return <Icon size={size} aria-hidden />
 }
 
-// tamanhos dos círculos, do de fora para o de dentro
-const RINGS = [320, 250, 186, 128]
-
-// luz rosa vindo de cima em cada círculo: o de dentro mais aceso, o de fora quase some
-const ringFill = (i: number) =>
-  `radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--rose) ${22 + i * 14}%, transparent), color-mix(in srgb, var(--rose-ink) ${6 + i * 6}%, transparent) 72%)`
-
-type RingMode = 'breathe' | 'calm' | 'still'
+type GlowMode = 'breathe' | 'calm' | 'still'
 
 /**
- * Círculos em degradê que pulsam do de dentro para fora, como uma onda. Correndo: respiração de 8 s (4 enchendo, 4 esvaziando).
- * Antes de começar: pulso leve. Pausado ou no fim: parados.
+ * Um degradê rosa que se mexe: a luz gira devagar em volta do centro e o todo cresce e encolhe.
+ * Correndo: respiração de 8 s. Antes de começar: mais lento e leve. Pausado ou no fim: parado.
  */
-function Rings({ mode }: { mode: RingMode }) {
+function Glow({ mode }: { mode: GlowMode }) {
+  const moving = mode !== 'still'
   return (
     <div aria-hidden className="absolute inset-0 flex items-center justify-center">
-      {/* brilho difuso por trás, que acende junto com a respiração */}
       <motion.span
-        className="absolute size-[380px] rounded-full"
-        style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--rose) 40%, transparent), transparent 68%)' }}
-        animate={mode === 'still' ? { opacity: 0.5, scale: 1 } : { opacity: [0.45, 0.9, 0.45], scale: [0.96, 1.06, 0.96] }}
-        transition={mode === 'still' ? { duration: 0.8 } : { duration: mode === 'breathe' ? 8 : 5, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      {RINGS.map((size, i) => (
-        <motion.span
-          key={size}
-          className="absolute rounded-full"
-          style={{ width: size, height: size, background: ringFill(i) }}
-          animate={mode === 'still' ? { scale: 1 } : { scale: [1, mode === 'breathe' ? 1.1 : 1.035, 1] }}
-          transition={
-            mode === 'still'
-              ? { duration: 0.8 }
-              : { duration: mode === 'breathe' ? 8 : 5, repeat: Infinity, ease: 'easeInOut', delay: (RINGS.length - 1 - i) * 0.35 }
-          }
+        className="absolute size-[380px]"
+        animate={moving ? { scale: mode === 'breathe' ? [1, 1.12, 1] : [1, 1.04, 1] } : { scale: 1 }}
+        transition={moving ? { duration: mode === 'breathe' ? 8 : 6, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.8 }}
+      >
+        {/* o giro é CSS: pausado, para exatamente onde está (sem voltar para o começo) */}
+        <span
+          className={`block size-full rounded-full motion-reduce:animate-none ${mode === 'calm' ? 'animate-[spin_24s_linear_infinite]' : 'animate-[spin_14s_linear_infinite]'} ${moving ? '' : '[animation-play-state:paused]'}`}
+          style={{
+            background:
+              // closest-side a partir do centro deslocado: some antes da borda do círculo, sem contorno; girando, a luz passeia
+              'radial-gradient(circle closest-side at 42% 40%, color-mix(in srgb, var(--rose) 85%, transparent), color-mix(in srgb, var(--rose-ink) 45%, transparent) 55%, transparent)',
+          }}
         />
-      ))}
+      </motion.span>
     </div>
   )
 }

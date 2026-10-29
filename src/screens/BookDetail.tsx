@@ -88,7 +88,12 @@ export default function BookDetail() {
   return (
     <main className="relative overflow-x-clip pb-10">
       {/* hero: a capa nítida na largura toda, e o fundo sobe por cima dela até onde o título começa */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[470px] overflow-hidden" style={{ background: book.spine_color ?? colorFor(book.title) }}>
+      {/* máscara: o hero some em transparência no fim; só o degradê deixava 1 px da cor da capa na beirada (linha na altura dos botões) */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[470px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_85%,transparent)]"
+        style={{ background: book.spine_color ?? colorFor(book.title) }}
+      >
         {/* a cor da capa fica por baixo enquanto a imagem carrega (ou se ela não existir) */}
         {coverOf(book) && <img src={largeCover(coverOf(book)!)} alt="" decoding="async" className="size-full object-cover object-top" />}
         {/* degradê do canvas "Tela do livro": capa inteira até 38%, 78% de fundo em 61%, só fundo a partir de 80% */}
