@@ -1,9 +1,10 @@
-import { Library, List, Route, Search, X } from 'lucide-react'
+import { Library, List, Route, Search } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { Swap } from '../components/Swap'
 import { IconButton } from '../components/IconButton'
+import { SearchField } from '../components/SearchField'
 import { ProgressBar } from '../components/ProgressBar'
 import { Spine } from '../components/Spine'
 import { Stars } from '../components/Stars'
@@ -76,7 +77,12 @@ export default function Shelf() {
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.5px]">Estante</h1>
         <div className="flex gap-2.5">
-          <IconButton aria-label="Buscar na estante" aria-pressed={searching} onClick={() => setSearching(!searching)}>
+          <IconButton
+            aria-label="Buscar na estante"
+            aria-pressed={searching}
+            onClick={() => setSearching(!searching)}
+            className={searching ? 'glass-tint text-rose-ink-strong!' : ''}
+          >
             <Search size={20} aria-hidden />
           </IconButton>
           {/* um botão só (não troca de elemento): o foco do teclado/VoiceOver fica nele */}
@@ -91,26 +97,15 @@ export default function Shelf() {
       </div>
 
       {searching && (
-        <label className="glass flex h-11 items-center gap-2 rounded-full pr-2 pl-3.5">
-          <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
-          <span className="sr-only">Buscar por título ou autor</span>
-          <input
-            type="search"
-            autoFocus
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            placeholder="Título ou autor"
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-2 [&::-webkit-search-cancel-button]:hidden"
-          />
-          <button
-            type="button"
-            aria-label="Fechar busca"
-            onClick={() => (setTerm(''), setSearching(false))}
-            className="flex size-6 items-center justify-center rounded-full bg-separator text-ink-body"
-          >
-            <X size={12} strokeWidth={3} aria-hidden />
-          </button>
-        </label>
+        <SearchField
+          label="Buscar por título ou autor"
+          autoFocus
+          value={term}
+          onChange={setTerm}
+          placeholder="Título ou autor"
+          onClear={() => (setTerm(''), setSearching(false))}
+          clearLabel="Fechar busca"
+        />
       )}
 
       <div role="group" aria-label="Status" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">

@@ -33,7 +33,7 @@ export default function Journey() {
 
   return (
     <main className="relative overflow-x-clip px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-10">
-      <div aria-hidden className="pointer-events-none absolute -top-28 -right-24 h-70 w-80 rounded-full bg-rose/70 blur-[60px]" />
+      <div aria-hidden className="pointer-events-none absolute -top-52 -right-48 h-[520px] w-[560px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--rose)_70%,transparent),transparent)]" />
       <div className="relative flex flex-col gap-3.5">
         <IconButton aria-label="Voltar para a estante" onClick={back}>
           <ChevronLeft size={24} aria-hidden />

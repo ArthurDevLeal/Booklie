@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Search, X } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { IconButton } from '../components/IconButton'
+import { SearchField } from '../components/SearchField'
 import { useBack } from '../lib/useBack'
 import { searchGoogleBooks, searchOpenLibrary, withoutDuplicates, type BookCandidate } from '../lib/books-api'
 import { db } from '../lib/db'
@@ -50,25 +51,16 @@ export default function AddBook() {
         <IconButton aria-label="Voltar" onClick={back}>
           <ChevronLeft size={24} aria-hidden />
         </IconButton>
-        <label className="glass flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full pr-2 pl-3.5">
-          <Search size={18} className="shrink-0 text-ink-2" aria-hidden />
-          <span className="sr-only">Buscar livro</span>
-          <input
-            type="search"
-            // o foco (e o teclado) entra quando a tela termina de subir (Stack, App.tsx)
-            data-autofocus
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            placeholder="Título, autor ou ISBN"
-            enterKeyHint="search"
-            className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-2 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {term && (
-            <button type="button" aria-label="Limpar busca" onClick={() => setTerm('')} className="flex size-6 items-center justify-center rounded-full bg-separator text-ink-body">
-              <X size={12} strokeWidth={3} aria-hidden />
-            </button>
-          )}
-        </label>
+        <SearchField
+          label="Buscar livro"
+          // o foco (e o teclado) entra quando a tela termina de subir (Stack, App.tsx)
+          data-autofocus
+          value={term}
+          onChange={setTerm}
+          placeholder="Título, autor ou ISBN"
+          enterKeyHint="search"
+          className="flex-1"
+        />
       </div>
 
       {/* leitor de tela ouve só o resumo, não a lista inteira */}

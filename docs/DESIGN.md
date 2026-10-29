@@ -81,10 +81,9 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
 
 O vidro real do iOS só existe em app nativo. A receita do PWA está em `tokens.css` (`@utility glass`), revista em 29/10/2026 seguindo a regra da Apple: **vidro é a camada de controles que flutua sobre o conteúdo**, nunca o conteúdo.
 
-- **`.glass`:** fundo `--glass-bg` (50%) com um degradê de luz em cima e reflexo fraco embaixo, `blur(16px) saturate(190%) brightness(1.04)`, borda de 0,5 px, brilhos internos (borda de cima, borda de baixo, espessura) e um contorno fino `--glass-edge` por fora para separar do fundo rosinha.
+- **`.glass`:** fundo `--glass-bg` (50%) com um degradê de luz em cima e reflexo fraco embaixo, `blur(16px) saturate(190%)`, borda de 0,5 px, brilhos internos (borda de cima, borda de baixo, espessura) e um contorno fino `--glass-edge` por fora para separar do fundo rosinha.
 - **Modificadores** (sempre junto do `.glass`): `glass-clear` (vidro claro sobre capa, foto ou o topo vinho da lojinha, com ícone branco; substituiu o `.glass-dark`) e `glass-tint` (rosa, só a ação principal da barra: o + da tab bar e a visão ativa da estante).
 - **`press`:** controle de vidro que se toca cresce 8% e volta numa mola (`--ease-spring`), como o vidro interativo do iOS. Botões comuns afundam para 97%.
-- **Borda de rolagem (`ScrollEdge`):** faixa desfocada sob o relógio, presa no topo de cada camada que rola.
 
 **Usar em:** tab bar e o botão de adicionar, botões de ícone (voltar, menu, buscar, avisos), campos de busca no topo, seletor de ano, banner da comemoração, rodapé flutuante do Adicionar, botões do topo da lojinha.
 **Não usar em:** cards, tiles de estatística, listas, chips de conteúdo, balões da Amelie, atrás de texto corrido, nem vidro sobre vidro. Esses usam `--surface` com sombra suave. Sheets ficam em cor lisa (decidido antes, mantido).

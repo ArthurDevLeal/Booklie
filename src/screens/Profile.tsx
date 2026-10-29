@@ -17,7 +17,7 @@ export default function Profile() {
   const profile = useLiveQuery(() => db.profiles.toCollection().first(), [])
   return (
     <main className="relative flex flex-col gap-[22px] px-5 pt-[calc(env(safe-area-inset-top)+20px)]">
-      <div aria-hidden className="absolute -top-20 left-1/2 h-[260px] w-[300px] -translate-x-1/2 rounded-full bg-rose/75 blur-[60px]" />
+      <div aria-hidden className="absolute -top-44 left-1/2 h-[500px] w-[540px] -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--rose)_75%,transparent),transparent)]" />
       <div className="relative flex flex-col items-center gap-2.5 pt-1.5">
         <Amelie className="size-[104px] shadow-[0_0_0_4px_var(--surface),0_16px_36px_var(--shadow-tint)]" />
         <h1 className="font-display text-[30px] font-bold">{profile?.nickname ?? 'Poquela'}</h1>

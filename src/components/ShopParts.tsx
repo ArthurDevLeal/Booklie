@@ -23,8 +23,8 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
   const { debt, available } = card(balance, limit)
   return (
     <header className="relative overflow-hidden bg-rose-ink-strong px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-16 text-on-dark">
-      <div aria-hidden className="absolute -top-32 -left-24 size-80 rounded-full bg-rose/30 blur-[80px]" />
-      <div aria-hidden className="absolute top-40 -right-28 size-72 rounded-full bg-amber/20 blur-[90px]" />
+      <div aria-hidden className="absolute -top-60 -left-52 size-[560px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--rose)_30%,transparent),transparent)]" />
+      <div aria-hidden className="absolute top-10 -right-56 size-[540px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--amber)_20%,transparent),transparent)]" />
 
       <div className="relative flex items-center justify-between">
         <button type="button" aria-label="Voltar" onClick={goBack} className="glass glass-clear press flex size-11 items-center justify-center rounded-full">

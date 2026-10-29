@@ -6,7 +6,6 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
-import { ScrollEdge } from './components/Screen'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
@@ -63,7 +62,6 @@ function WithTabBar() {
             {({ isActive }) => (
               // espaço para a tab bar flutuante não cobrir o fim da tela; inert: foco e leitor de tela só na aba à vista
               <div inert={!isActive} className="h-full overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+108px)]">
-                <ScrollEdge />
                 <Tab />
               </div>
             )}
@@ -81,12 +79,12 @@ function AfterOnboarding() {
   return <Navigate to={next === '/adicionar' ? next : '/'} replace />
 }
 
-// tela aberta por toque sobe de baixo, por cima; a de trás recua um pouco (como um sheet do iPhone).
-// Ao voltar, a de cima desce e a de trás volta ao tamanho
+// tela aberta por toque sobe de baixo, por cima; ao voltar, desce. A de trás fica parada: encolher ela
+// obrigava o iPhone a refazer a cada quadro os desfoques e o vidro dela (a subida engasgava)
 const push = {
-  enter: (dir: number) => (dir > 0 ? { y: '100%', scale: 1, zIndex: 1 } : { y: 0, scale: 0.94, zIndex: 1 }),
-  center: { y: 0, scale: 1, zIndex: 1 },
-  exit: (dir: number) => (dir > 0 ? { y: 0, scale: 0.94, zIndex: 0 } : { y: '100%', scale: 1, zIndex: 2 }),
+  enter: (dir: number) => (dir > 0 ? { y: '100%', zIndex: 1 } : { y: 0, zIndex: 1 }),
+  center: { y: 0, zIndex: 1 },
+  exit: (dir: number) => (dir > 0 ? { y: 0, zIndex: 0 } : { y: '100%', zIndex: 2 }),
 }
 
 type StackProps = { session: Session | null; onboarding: boolean; profile: ProfileRow | null | undefined }
@@ -118,10 +116,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
         transition={{ type: 'spring', bounce: 0, visualDuration: 0.4 }}
         // focar durante a subida chama o teclado e a rolagem do iPhone no meio dela: espera terminar
         onAnimationComplete={(variant) => variant === 'center' && document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })}
-        className="fixed inset-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
+        className="fixed inset-0 will-change-transform overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
       >
-        {/* nas abas quem rola é cada slide do Swiper, e cada um tem a sua */}
-        {screen !== 'abas' && <ScrollEdge />}
         <Routes location={location}>
           <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
           <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
