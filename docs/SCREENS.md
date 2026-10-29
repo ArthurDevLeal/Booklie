@@ -144,21 +144,23 @@ Layout da tela "Boku no Hero" da referência 01:
 
 ## 10. Lojinha (`/loja`)
 
-Referência visual: app de banco (número grande no meio, cartão, extrato), com as cores do BookLie. Só com internet: sem rede, mostra o erro com **Tentar de novo**.
+Referências: apps de banco (saldo enorme no topo escuro com ações de vidro; card de meta em degradê pastel com barra segmentada; tela de "enviar dinheiro" com o valor gigante no meio), com as cores do BookLie. Só com internet: sem rede, mostra o erro com **Tentar de novo**.
+
+Estrutura das duas visões, como no Hoje:
+- **Topo vinho** (`--rose-ink-strong`) com dois brilhos desfocados (rosa e âmbar). Em cima, voltar e um chip com a Amelie e o nome dela, os dois em `.glass-dark`. Embaixo, "Seu saldo" e o número enorme em Quicksand com "biscoitinhos" pequeno ao lado (devendo, o número fica positivo e o rótulo diz "devendo"), e a linha do cartão ("1.142 disponíveis no cartão, limite 800"). Por fim, a fileira de ações em pílulas de vidro com o nome embaixo.
+- **Gaveta rosinha** subindo por cima, com o **card de meta** em degradê pastel (rosa → creme → âmbar): ícone, "Rumo aos 500", porcentagem grande, "342 de 500" e uma barra de 24 segmentos. Devendo, vira "Pagando a dívida", com a parte do limite usada em âmbar.
 
 ### 10.1 Vitrine (conta dela)
-- Título "Lojinha da Amelie" + "Contando desde {dia}".
-- **Cartão Amelie** (vinho, `--rose-ink-strong`): saldo grande no meio ("biscoitinhos de cachorro"; devendo, o número fica positivo e a legenda vira "biscoitinhos devendo"), embaixo "Limite" e "Disponível" com a barra âmbar de quanto do limite a dívida usou.
-- Linha de apoio: a dívida ("Cada página lida paga 1 biscoitinho da dívida") ou quanto falta para o próximo marco.
-- **Ver extrato** → painel `extrato`: um lançamento por dia de leitura, por bônus e por resgate; cancelados e recusados riscados.
-- **Seções** Livros, Marca-textos, Doces e Presentes (só as que têm item), em grade de 2: foto (ou ícone da seção), nome e preço com ossinho. Esgotado fica esmaecido e não abre.
-- Item → painel `item&item={id}`: foto, quantidade (− / +, de 1 a 99), total e "depois do resgate" (sobra, fica devendo ou passa do limite). **Resgatar por N** → comemoração com mensagem da Amelie (`MESSAGES.md`, "Resgate feito").
-- **Meus pedidos:** nome ×quantidade, dia, total e status (Pendente, Entregue, Cancelado, Recusado). Pendente tem **Cancelar pedido** (com confirmação).
+- Ações: **Extrato** (painel `extrato`), **Vitrine** e **Pedidos** (rolam até a seção; Pedidos mostra quantos estão pendentes).
+- **Vitrine:** chips para filtrar (Tudo, Livros, Marca-textos, Doces, Presentes; só as seções com item; o ativo é a pílula escura) e grade de 2 cards brancos: foto (ou ícone da seção em degradê), nome e preço com ossinho. Esgotado fica esmaecido e não abre.
+- Item → painel `item&item={id}`: foto pequena no cabeçalho, o total enorme no meio, "depois do resgate" (sobra, fica devendo ou passa do limite) e a quantidade com − / + (de 1 a 99). **Resgatar por N** → comemoração com mensagem da Amelie (`MESSAGES.md`, "Resgate feito").
+- **Meus pedidos:** card branco com ícone, nome ×quantidade, dia, status (Pendente, Entregue, Cancelado, Recusado) e total. Pendente tem **Cancelar pedido** (com confirmação).
+- **Extrato:** um lançamento por dia de leitura, por bônus e por resgate, com ícone; cancelados e recusados riscados.
 
 ### 10.2 Gestão (conta do Arthur)
 - Sem loja ainda: "Abrir a lojinha" com o e-mail do Google dela.
-- O mesmo cartão, com o saldo e a dívida dela. Atalhos **Dar bônus** (painel `bonus`: biscoitinhos + motivo), **Novo item** (painel `vitrine`) e **Limite** (painel `limite`). **Ver extrato**.
-- **Pedidos para entregar:** **Entreguei** / **Recusar** (com confirmação).
+- O mesmo topo com o saldo dela. Ações: **Bônus** (painel `bonus`: biscoitinhos + motivo), **Novo item** (painel `vitrine`), **Limite** (painel `limite`) e **Extrato**.
+- **Para entregar:** **Entreguei** / **Recusar** (com confirmação).
 - **Vitrine:** lista dos itens; tocar abre o painel `vitrine&item={id}`: foto (galeria ou câmera), nome, seção, preço, esgotado e **Tirar da vitrine**.
 - **Pedidos fechados** embaixo.
 

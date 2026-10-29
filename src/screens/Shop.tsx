@@ -1,17 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Minus, Plus, ReceiptText } from 'lucide-react'
+import { LayoutGrid, Minus, Plus, ReceiptText, ShoppingBag } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { EmptyState } from '../components/Amelie'
 import { Button } from '../components/Button'
 import { Celebration } from '../components/Celebration'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { ItemPhoto, OrderRow, Price, RemoteError, ShopCard, StatementSheet } from '../components/ShopParts'
+import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatDay } from '../lib/day'
 import { db } from '../lib/db'
 import { pickMessage } from '../lib/messages'
-import { canAfford, card, formatPoints as points, nextMilestone } from '../lib/points'
-import { CATEGORIES, cancelOrder, loadShop, redeem, type Shop as ShopRow, type ShopItem, type ShopOrder } from '../lib/shop'
+import { canAfford, formatPoints as points } from '../lib/points'
+import { CATEGORIES, cancelOrder, loadShop, redeem, type Category, type Shop as ShopRow, type ShopItem, type ShopOrder } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
 import { useRemote } from '../lib/useShop'
 import { ShopActivate, ShopAdmin } from './ShopAdmin'
@@ -38,15 +38,20 @@ export default function Shop() {
 
 type Props = { shop: ShopRow; items: ShopItem[]; orders: ShopOrder[]; reload: () => void; error?: string }
 
+/** Rola até uma seção da gaveta (as ações do topo levam à vitrine e aos pedidos). */
+const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
 function Storefront({ shop, items, orders, reload, error }: Props) {
   // painéis `extrato` e `item` com `item={id}`
   const panel = usePanel()
   const nickname = useLiveQuery(() => db.profiles.toCollection().first(), [])?.nickname ?? 'Poquela'
   const [cheer, setCheer] = useState<string | null>(null)
   const endCheer = useCallback(() => setCheer(null), [])
+  const [filter, setFilter] = useState<Category | 'all'>('all')
   const item = panel.panel === 'item' ? items.find((i) => i.id === panel.param('item')) : undefined
-  const { debt } = card(shop.balance, shop.credit_limit)
-  const next = nextMilestone(shop.balance)
+  const sections = CATEGORIES.filter((c) => items.some((i) => i.category === c.value))
+  const shown = filter === 'all' ? items : items.filter((i) => i.category === filter)
+  const pending = orders.filter((o) => o.status === 'pending').length
 
   async function cancel(order: ShopOrder) {
     if (!confirm(`Cancelar o pedido de ${order.item_name}? Os ${points(order.total)} biscoitinhos voltam pro cartão.`)) return
@@ -59,73 +64,87 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
   }
 
   return (
-    <Screen title="Lojinha da Amelie" back>
-      <div className="flex flex-col pb-[calc(env(safe-area-inset-bottom)+32px)]">
-        <p className="text-[15px] text-ink-2">Contando desde {formatDay(shop.started_on)}</p>
-        {error && <p role="alert" className="mt-2 text-sm text-amber-ink">{error}</p>}
+    <main>
+      <ShopHero
+        balance={shop.balance}
+        limit={shop.credit_limit}
+        owner={shop.customer_name}
+        label="Seu saldo"
+        actions={[
+          { label: 'Extrato', icon: ReceiptText, onClick: () => panel.open('extrato') },
+          { label: 'Vitrine', icon: LayoutGrid, onClick: () => scrollTo('vitrine') },
+          { label: 'Pedidos', icon: ShoppingBag, onClick: () => scrollTo('pedidos'), badge: pending },
+        ]}
+      />
 
-        <div className="mt-5 flex flex-col gap-3">
-          <ShopCard balance={shop.balance} limit={shop.credit_limit} owner={shop.customer_name} />
-          <p className={`px-1 text-sm ${debt ? 'font-semibold text-amber-ink' : 'text-ink-2'}`}>
-            {debt
-              ? `Você está devendo ${points(debt)}. Cada página lida paga 1 biscoitinho da dívida.`
-              : next
-                ? `Faltam ${points(next - shop.balance)} biscoitinhos para chegar a ${points(next)}.`
-                : 'Você passou de todos os marcos. A Amelie tá de queixo caído.'}
+      <ShopDrawer>
+        {error && (
+          <p role="alert" className="text-sm text-amber-ink">
+            {error}
           </p>
-          <Button variant="secondary" onClick={() => panel.open('extrato')}>
-            <ReceiptText size={20} aria-hidden />
-            Ver extrato
-          </Button>
-        </div>
-
-        {items.length ? (
-          CATEGORIES.map(({ value, label }) => {
-            const list = items.filter((i) => i.category === value)
-            if (!list.length) return null
-            return (
-              <section key={value} aria-label={label} className="mt-8">
-                <h2 className="font-display text-[21px] font-bold">{label}</h2>
-                <ul className="mt-3 grid grid-cols-2 gap-3">
-                  {list.map((i) => (
-                    <li key={i.id}>
-                      <ProductCard item={i} onOpen={() => panel.open('item', { params: { item: i.id } })} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )
-          })
-        ) : (
-          <EmptyState message="A vitrine ainda está vazia. Logo aparecem os primeiros mimos." className="pt-8" />
         )}
+        <GoalCard balance={shop.balance} limit={shop.credit_limit} who="ela" />
 
-        <section aria-label="Meus pedidos" className="mt-8">
-          <h2 className="font-display text-[21px] font-bold">Meus pedidos</h2>
-          {orders.length ? (
-            <ul className="divide-y divide-separator">
-              {orders.map((o) => (
-                <OrderRow
-                  key={o.id}
-                  order={o}
-                  action={
-                    o.status === 'pending' && (
-                      <button type="button" onClick={() => void cancel(o)} className="h-9 self-start text-[15px] font-semibold text-accent">
-                        Cancelar pedido
-                      </button>
-                    )
-                  }
-                />
-              ))}
-            </ul>
+        <section id="vitrine" aria-label="Vitrine" className="scroll-mt-4">
+          <SectionTitle title="Vitrine" aside={items.length ? `${items.length} ${items.length === 1 ? 'mimo' : 'mimos'}` : undefined} />
+          {items.length ? (
+            <>
+              {sections.length > 1 && (
+                <div role="group" aria-label="Filtrar a vitrine" className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5">
+                  {[{ value: 'all' as const, label: 'Tudo' }, ...sections].map((c) => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      aria-pressed={filter === c.value}
+                      onClick={() => setFilter(c.value)}
+                      className={`h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === c.value ? 'bg-ink text-surface' : 'bg-surface text-ink-2 shadow-[0_1px_0_var(--separator)]'}`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <ul className="grid grid-cols-2 gap-3">
+                {shown.map((i) => (
+                  <li key={i.id}>
+                    <ProductCard item={i} onOpen={() => panel.open('item', { params: { item: i.id } })} />
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
-            <p className="mt-2 text-[15px] text-ink-2">Nenhum pedido ainda. Escolha um mimo na vitrine.</p>
+            <EmptyState message="A vitrine ainda está vazia. Logo aparecem os primeiros mimos." className="pt-2" />
           )}
         </section>
-      </div>
+
+        <section id="pedidos" aria-label="Meus pedidos" className="scroll-mt-4">
+          <SectionTitle title="Meus pedidos" aside={`desde ${formatDay(shop.started_on)}`} />
+          <ListCard empty="Nenhum pedido ainda. Escolha um mimo na vitrine.">
+            {orders.map((o) => (
+              <OrderRow
+                key={o.id}
+                order={o}
+                action={
+                  o.status === 'pending' && (
+                    <button type="button" onClick={() => void cancel(o)} className="-mt-1 h-9 self-start pl-[52px] text-[15px] font-semibold text-accent">
+                      Cancelar pedido
+                    </button>
+                  )
+                }
+              />
+            ))}
+          </ListCard>
+        </section>
+      </ShopDrawer>
 
       <StatementSheet shopId={shop.id} open={panel.panel === 'extrato'} onClose={panel.close} />
-      <Sheet open={!!item} onClose={panel.close} title={item?.name ?? ''} subtitle={item && `${points(item.price)} biscoitinhos cada`}>
+      <Sheet
+        open={!!item}
+        onClose={panel.close}
+        title={item?.name ?? ''}
+        subtitle={item && `${points(item.price)} biscoitinhos cada`}
+        cover={item && <ItemPhoto item={item} className="w-14 shrink-0 rounded-[14px]" />}
+      >
         {item && (
           <RedeemForm
             item={item}
@@ -139,7 +158,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
         )}
       </Sheet>
       {cheer && <Celebration message={cheer} onDone={endCheer} />}
-    </Screen>
+    </main>
   )
 }
 
@@ -150,18 +169,19 @@ function ProductCard({ item, onOpen }: { item: ShopItem; onOpen: () => void }) {
       onClick={onOpen}
       disabled={item.sold_out}
       aria-label={item.sold_out ? `${item.name}, esgotado` : `${item.name}, ${points(item.price)} biscoitinhos`}
-      className="flex w-full flex-col gap-2 rounded-[20px] bg-surface p-2.5 text-left shadow-[0_1px_0_var(--separator)] disabled:opacity-60"
+      className="flex w-full flex-col gap-2.5 rounded-[22px] bg-surface p-2 pb-3 text-left shadow-[0_1px_0_var(--separator),0_8px_24px_var(--shadow-tint)] transition-transform duration-150 active:scale-[0.97] disabled:opacity-55 motion-reduce:transition-none"
     >
       <div className="relative w-full">
         <ItemPhoto item={item} className="w-full" />
-        {item.sold_out && <span className="absolute top-2 left-2 rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-ink-2">Esgotado</span>}
+        {item.sold_out && <span className="absolute top-2 left-2 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-ink-2">Esgotado</span>}
       </div>
-      <span className="line-clamp-2 min-h-10 px-1 text-[15px] leading-tight font-semibold">{item.name}</span>
-      <Price value={item.price} className="px-1 pb-0.5 text-base" />
+      <span className="line-clamp-2 min-h-10 px-1.5 text-[15px] leading-tight font-semibold">{item.name}</span>
+      <Price value={item.price} className="mx-1.5 self-start rounded-full bg-bg px-2.5 py-1 text-[15px]" />
     </button>
   )
 }
 
+/** Resgate (painel `item`), no jeito de "enviar dinheiro": o total enorme no meio e a quantidade embaixo. */
 function RedeemForm({ item, shop, onDone }: { item: ShopItem; shop: ShopRow; onDone: () => void }) {
   const [quantity, setQuantity] = useState(1)
   const [busy, setBusy] = useState(false)
@@ -187,38 +207,36 @@ function RedeemForm({ item, shop, onDone }: { item: ShopItem; shop: ShopRow; onD
   }
 
   return (
-    <div className="flex flex-col gap-[18px]">
-      <ItemPhoto item={item} className="mx-auto w-44" />
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-2 pt-3 text-center">
+        <p className="flex items-baseline gap-2">
+          <span className="font-display text-[60px] leading-none font-bold tracking-[-1.5px] tabular-nums">{points(total)}</span>
+          <span className="font-display text-lg font-semibold text-ink-2">biscoitinhos</span>
+        </p>
+        <p aria-live="polite" className={`text-sm font-semibold ${ok && after >= 0 ? 'text-ink-2' : 'text-amber-ink'}`}>
+          {!ok
+            ? `Passa do limite do cartão em ${points(-(after + shop.credit_limit))}.`
+            : after < 0
+              ? `Depois do resgate você fica devendo ${points(-after)}.`
+              : `Depois do resgate sobram ${points(after)}.`}
+        </p>
+      </div>
 
-      <div className="flex items-center justify-between rounded-[20px] bg-bg p-2">
-        <button type="button" aria-label="Menos um" disabled={quantity <= 1} onClick={() => setQuantity((q) => q - 1)} className="flex size-11 items-center justify-center rounded-full bg-surface disabled:opacity-40">
+      <div className="flex items-center justify-center gap-6">
+        <button type="button" aria-label="Menos um" disabled={quantity <= 1} onClick={() => setQuantity((q) => q - 1)} className="flex size-12 items-center justify-center rounded-full bg-bg disabled:opacity-40">
           <Minus size={20} aria-hidden />
         </button>
-        <p aria-live="polite" className="font-display text-[28px] font-bold tabular-nums">
-          {quantity}
-          <span className="sr-only">{quantity === 1 ? ' unidade' : ' unidades'}</span>
+        <p aria-live="polite" className="min-w-24 text-center text-[15px] text-ink-2">
+          <span className="block font-display text-[28px] leading-tight font-bold text-ink tabular-nums">{quantity}</span>
+          {quantity === 1 ? 'unidade' : 'unidades'}
         </p>
-        <button type="button" aria-label="Mais um" disabled={quantity >= 99} onClick={() => setQuantity((q) => q + 1)} className="flex size-11 items-center justify-center rounded-full bg-surface disabled:opacity-40">
+        <button type="button" aria-label="Mais um" disabled={quantity >= 99} onClick={() => setQuantity((q) => q + 1)} className="flex size-12 items-center justify-center rounded-full bg-bg disabled:opacity-40">
           <Plus size={20} aria-hidden />
         </button>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-[20px] bg-bg p-4">
-        <div className="flex items-baseline justify-between">
-          <span className="text-[15px] text-ink-body">Total</span>
-          <Price value={total} className="font-display text-[26px]" />
-        </div>
-        <p aria-live="polite" className={`text-sm font-semibold ${!ok ? 'text-amber-ink' : after < 0 ? 'text-amber-ink' : 'text-ink-2'}`}>
-          {!ok
-            ? `Passa do limite do cartão em ${points(-(after + shop.credit_limit))} biscoitinhos.`
-            : after < 0
-              ? `Depois do resgate você fica devendo ${points(-after)}.`
-              : `Depois do resgate sobram ${points(after)} biscoitinhos.`}
-        </p>
-      </div>
-
       {error && (
-        <p role="alert" className="text-[15px] text-rose-ink">
+        <p role="alert" className="text-center text-[15px] text-rose-ink">
           {error}
         </p>
       )}

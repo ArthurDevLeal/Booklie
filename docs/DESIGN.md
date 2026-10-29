@@ -96,6 +96,8 @@ O vidro real do iOS só existe em app nativo. Esta é a receita do PWA:
 **Não usar em:** listas longas (pesa no iPhone), atrás de blocos de texto corrido, nem vidro sobre vidro.
 **Fallback:** `@supports not (backdrop-filter: blur(1px))` → `background: var(--surface)`.
 
+**Vidro escuro (`.glass-dark`):** branco a 13% com borda branca a 26% (`--glass-dark-bg`, `--glass-dark-border`). Só no topo vinho da lojinha: botão voltar, chip com a Amelie e a fileira de ações (SCREENS §10).
+
 ## 4. Tipografia (fonte do sistema)
 
 | Estilo | Tamanho/peso | Uso |

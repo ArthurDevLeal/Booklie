@@ -1,10 +1,10 @@
 import { Camera, ChevronRight, Gift, Plus, ReceiptText, SlidersHorizontal } from 'lucide-react'
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { ItemPhoto, OrderRow, Price, ShopCard, StatementSheet } from '../components/ShopParts'
+import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatPoints as points } from '../lib/points'
 import { formatDay } from '../lib/day'
 import { shrink } from '../lib/photos'
@@ -34,89 +34,83 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
   }
 
   return (
-    <Screen title="Lojinha" back>
-      <div className="flex flex-col pb-[calc(env(safe-area-inset-bottom)+32px)]">
-        <p className="text-[15px] text-ink-2">
-          Cartão de {shop.customer_name}, contando desde {formatDay(shop.started_on)}
-        </p>
-        {error && <p role="alert" className="mt-2 text-sm text-amber-ink">{error}</p>}
+    <main>
+      <ShopHero
+        balance={shop.balance}
+        limit={shop.credit_limit}
+        owner={shop.customer_name}
+        label={`Saldo de ${shop.customer_name}`}
+        actions={[
+          { label: 'Bônus', icon: Gift, onClick: () => panel.open('bonus') },
+          { label: 'Novo item', icon: Plus, onClick: () => panel.open('vitrine') },
+          { label: 'Limite', icon: SlidersHorizontal, onClick: () => panel.open('limite') },
+          { label: 'Extrato', icon: ReceiptText, onClick: () => panel.open('extrato') },
+        ]}
+      />
 
-        <div className="mt-5 flex flex-col gap-3">
-          <ShopCard balance={shop.balance} limit={shop.credit_limit} owner={shop.customer_name} />
-          <div className="grid grid-cols-3 gap-2">
-            <Action icon={<Gift size={20} aria-hidden />} label="Dar bônus" onClick={() => panel.open('bonus')} />
-            <Action icon={<Plus size={20} aria-hidden />} label="Novo item" onClick={() => panel.open('vitrine')} />
-            <Action icon={<SlidersHorizontal size={20} aria-hidden />} label="Limite" onClick={() => panel.open('limite')} />
-          </div>
-          <Button variant="text" onClick={() => panel.open('extrato')}>
-            <ReceiptText size={18} aria-hidden />
-            Ver extrato
-          </Button>
-        </div>
+      <ShopDrawer>
+        {error && (
+          <p role="alert" className="text-sm text-amber-ink">
+            {error}
+          </p>
+        )}
+        <GoalCard balance={shop.balance} limit={shop.credit_limit} who="você" />
 
-        <section aria-label="Pedidos para entregar" className="mt-6">
-          <h2 className="font-display text-[21px] font-bold">Pedidos para entregar</h2>
-          {pending.length ? (
-            <ul className="divide-y divide-separator">
-              {pending.map((o) => (
-                <OrderRow
-                  key={o.id}
-                  order={o}
-                  action={
-                    <div className="flex gap-2">
-                      <Button variant="compact" className="flex-1" onClick={() => void close(o, 'delivered')}>
-                        Entreguei
-                      </Button>
-                      <Button variant="text" className="h-11 flex-1" onClick={() => void close(o, 'refused')}>
-                        Recusar
-                      </Button>
-                    </div>
-                  }
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-[15px] text-ink-2">Nenhum pedido esperando. Tudo entregue!</p>
-          )}
+        <section aria-label="Pedidos para entregar">
+          <SectionTitle title="Para entregar" aside={pending.length ? `${pending.length} ${pending.length === 1 ? 'pedido' : 'pedidos'}` : undefined} />
+          <ListCard empty="Nenhum pedido esperando. Tudo entregue!">
+            {pending.map((o) => (
+              <OrderRow
+                key={o.id}
+                order={o}
+                action={
+                  <div className="flex gap-2 pl-[52px]">
+                    <Button variant="compact" className="flex-1" onClick={() => void close(o, 'delivered')}>
+                      Entreguei
+                    </Button>
+                    <Button variant="text" className="h-11 flex-1" onClick={() => void close(o, 'refused')}>
+                      Recusar
+                    </Button>
+                  </div>
+                }
+              />
+            ))}
+          </ListCard>
         </section>
 
-        <section aria-label="Vitrine" className="mt-8">
-          <h2 className="font-display text-[21px] font-bold">Vitrine</h2>
-          {items.length ? (
-            <ul className="mt-2 divide-y divide-separator rounded-[20px] bg-surface px-3 shadow-[0_1px_0_var(--separator)]">
-              {items.map((i) => (
-                <li key={i.id}>
-                  <button type="button" onClick={() => panel.open('vitrine', { params: { item: i.id } })} className="flex w-full items-center gap-3 py-2.5 text-left">
-                    <ItemPhoto item={i} className="w-14 shrink-0 rounded-[12px]" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-base font-semibold">{i.name}</span>
-                      <span className="text-[13px] text-ink-2">
-                        {CATEGORIES.find((c) => c.value === i.category)?.label}
-                        {i.sold_out && ', esgotado'}
-                      </span>
+        <section aria-label="Vitrine">
+          <SectionTitle title="Vitrine" aside={`desde ${formatDay(shop.started_on)}`} />
+          <ListCard empty='A vitrine está vazia. Toque em "Novo item" para colocar o primeiro mimo.'>
+            {items.map((i) => (
+              <li key={i.id}>
+                <button type="button" onClick={() => panel.open('vitrine', { params: { item: i.id } })} className="flex w-full items-center gap-3 py-3 text-left">
+                  <ItemPhoto item={i} className="w-14 shrink-0 rounded-[14px]" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate text-base font-semibold">{i.name}</span>
+                    <span className="text-[13px] text-ink-2">
+                      {CATEGORIES.find((c) => c.value === i.category)?.label}
+                      {i.sold_out && ', esgotado'}
                     </span>
-                    <Price value={i.price} />
-                    <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-2" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-[15px] text-ink-2">A vitrine está vazia. Toque em "Novo item" para colocar o primeiro mimo.</p>
-          )}
+                  </span>
+                  <Price value={i.price} />
+                  <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-2" />
+                </button>
+              </li>
+            ))}
+          </ListCard>
         </section>
 
         {closed.length > 0 && (
-          <section aria-label="Pedidos fechados" className="mt-8">
-            <h2 className="font-display text-[21px] font-bold">Pedidos fechados</h2>
-            <ul className="divide-y divide-separator">
+          <section aria-label="Pedidos fechados">
+            <SectionTitle title="Pedidos fechados" />
+            <ListCard empty="">
               {closed.map((o) => (
                 <OrderRow key={o.id} order={o} />
               ))}
-            </ul>
+            </ListCard>
           </section>
         )}
-      </div>
+      </ShopDrawer>
 
       <StatementSheet shopId={shop.id} open={panel.panel === 'extrato'} onClose={panel.close} />
       <Sheet open={panel.panel === 'bonus'} onClose={panel.close} title="Dar bônus" subtitle={`Biscoitinhos extras para ${shop.customer_name}`}>
@@ -128,16 +122,7 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
       <Sheet open={editing !== undefined} onClose={panel.close} title={editing ? 'Editar item' : 'Novo item'}>
         <ItemForm key={editing?.id ?? 'novo'} shopId={shop.id} item={editing ?? null} onDone={done} />
       </Sheet>
-    </Screen>
-  )
-}
-
-function Action({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="flex h-[68px] flex-col items-center justify-center gap-1 rounded-[20px] bg-surface text-sm font-semibold shadow-[0_1px_0_var(--separator)]">
-      <span className="text-accent">{icon}</span>
-      {label}
-    </button>
+    </main>
   )
 }
 
