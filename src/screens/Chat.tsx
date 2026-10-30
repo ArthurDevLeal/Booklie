@@ -230,9 +230,9 @@ function Bubble({ from, children }: { from: 'me' | 'amelie'; children: ReactNode
   )
 }
 
-/** Só o **negrito** do markdown vira negrito; o resto sai como texto. */
+/** Só o **negrito** do markdown vira negrito; o *itálico* perde os asteriscos (a Quicksand não tem itálico). */
 function Rich({ text }: { text: string }) {
-  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part.replace(/\*([^*\n]+)\*/g, '$1')))
 }
 
 function Typing() {

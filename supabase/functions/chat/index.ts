@@ -2,8 +2,9 @@
 // As ações (registrar, adicionar) só voltam como tool_calls: quem grava é o app, depois que ela toca Confirmar.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-// grátis e com tool calling (conferido em 29/10/2026); o OpenRouter tenta o próximo se um falhar ou bater limite
-const MODELS = ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'thinkingmachines/inkling:free']
+// grátis e com tool calling, testados com esta persona em 30/10/2026; o OpenRouter tenta o próximo se um falhar ou bater limite
+// (o inkling:free saiu: só atende apps de agente)
+const MODELS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-super-vl:free']
 const DAILY_LIMIT = 50
 
 const PERSONA = `Você é a Amelie, a cachorrinha da leitora, dentro do BookLie, o app de leitura dela. Fala em português do Brasil, carinhosa e divertida, com frases curtas (no máximo 4 frases, salvo se ela pedir mais). Pode usar um emoji de vez em quando (🐾 📖 🔥 🐶), nunca vários seguidos.
