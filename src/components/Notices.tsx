@@ -1,8 +1,7 @@
 import { Award, Ban, Bell, Bone, ChevronRight, Gift, PackageCheck, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { noticeText } from '../lib/messages'
-import { formatPoints as points } from '../lib/points'
-import { loadMe, loadNotices, markNoticesRead, type NoticeKind, type ShopMe } from '../lib/shop'
+import { loadMe, loadNotices, markNoticesRead, shopDetail, type NoticeKind, type ShopMe } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
 import { useDayOf, useRemote } from '../lib/useShop'
 import { IconButton } from './IconButton'
@@ -68,22 +67,14 @@ function NoticeList() {
   )
 }
 
-/** Entrada da lojinha no Hoje, logo abaixo da Amelie e do foguinho. Some para quem não tem loja. */
+/** Entrada da lojinha no Hoje vazio. Some para quem não tem loja. */
 export function ShopEntry({ me }: { me?: ShopMe }) {
-  if (!me || (!me.shop && !me.is_manager)) return null
-  const shop = me.shop
-  const detail = !shop
-    ? 'Abrir a lojinha'
-    : shop.role === 'manager'
-      ? shop.balance < 0
-        ? `${shop.customer_name} está devendo ${points(-shop.balance)}`
-        : `${shop.customer_name} tem ${points(shop.balance)} biscoitinhos`
-      : shop.balance < 0
-        ? `Devendo ${points(-shop.balance)} biscoitinhos`
-        : `${points(shop.balance)} biscoitinhos`
+  const detail = shopDetail(me)
+  if (!detail) return null
+  const shop = me!.shop
   return (
     <Link to="/loja" className="flex items-center gap-3 rounded-[22px] bg-surface px-3.5 py-3 shadow-[0_8px_24px_var(--shadow-tint)]">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rose text-rose-ink-strong">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rose text-accent">
         <Bone size={22} aria-hidden />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

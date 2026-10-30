@@ -171,7 +171,7 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
           autoComplete="off"
           aria-invalid={!!value && !result}
           aria-describedby="log-hint"
-          className="h-24 w-full rounded-lg border border-separator bg-surface text-center font-display text-[56px] font-bold tabular-nums caret-accent outline-none"
+          className="h-24 w-full rounded-[24px] bg-bg text-center font-display text-[64px] font-extrabold tracking-[-2px] tabular-nums caret-accent ring-2 ring-transparent outline-none transition-shadow focus:ring-accent"
         />
         {/* sem foco automático: os atalhos resolvem sem abrir o teclado ("estou na página" parte da página atual) */}
         <QuickAdd
@@ -186,7 +186,7 @@ function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
           <span className="text-[15px] text-ink-body tabular-nums">
             {result ? `Página ${page} para ${result.page}, ${result.pages > 0 ? '+' : ''}${result.pages}` : `Página ${page}`}
           </span>
-          <span className="font-display text-[30px] font-bold text-accent tabular-nums">{newPct}%</span>
+          <span className="font-display text-[34px] leading-none font-extrabold tracking-[-1px] text-accent tabular-nums">{newPct}%</span>
         </div>
         {/* o que já estava lido em rosa antigo, o que esse registro soma em pastel por baixo */}
         <div aria-hidden className="relative h-2 overflow-hidden rounded-full bg-surface-2">

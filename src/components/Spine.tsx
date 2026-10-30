@@ -35,7 +35,7 @@ export function Spine({ item: { book, reading } }: { item: ShelfItem }) {
         {book.title}
       </span>
       {reading.reading_number >= 2 && (
-        <span aria-hidden className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-rose px-1 text-[9px] font-bold text-rose-ink-strong">
+        <span aria-hidden className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-md bg-wine px-1 text-[9px] font-bold text-on-wine">
           {reading.reading_number}x
         </span>
       )}

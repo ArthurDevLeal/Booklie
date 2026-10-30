@@ -57,7 +57,7 @@ export default function Stats() {
       </div>
 
       {(totals.books > 0 || totals.pages > 0) && (
-        <Link to={`/retrospectiva/${year}`} className="press flex items-center gap-3.5 rounded-3xl bg-rose-ink-strong p-3.5 pr-4 text-on-dark shadow-[0_10px_24px_var(--shadow-tint)]">
+        <Link to={`/retrospectiva/${year}`} className="press flex items-center gap-3.5 overflow-hidden rounded-3xl bg-wine bg-[radial-gradient(90%_140%_at_100%_0%,color-mix(in_srgb,var(--bow)_35%,transparent),transparent_70%)] p-3.5 pr-4 text-on-wine shadow-[0_10px_24px_var(--shadow-wine)]">
           <Amelie className="size-12 shrink-0" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-display text-lg leading-tight font-bold">Seu {year} em livros</span>
@@ -108,7 +108,7 @@ function Tile({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="px-4 py-3.5">
       <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="mt-0.5 flex items-center gap-1.5 font-display text-4xl font-bold tracking-[-0.5px] tabular-nums">{children}</dd>
+      <dd className="mt-1 flex items-center gap-1.5 font-display text-[40px] leading-none font-extrabold tracking-[-1px] tabular-nums">{children}</dd>
     </div>
   )
 }

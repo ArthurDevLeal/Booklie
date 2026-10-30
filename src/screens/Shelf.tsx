@@ -83,7 +83,7 @@ export default function Shelf() {
             aria-label="Buscar na estante"
             aria-pressed={searching}
             onClick={() => setSearching(!searching)}
-            className={searching ? 'glass-tint text-rose-ink-strong!' : ''}
+            className={searching ? 'glass-tint text-on-wine!' : ''}
           >
             <Search size={20} aria-hidden />
           </IconButton>
@@ -91,7 +91,7 @@ export default function Shelf() {
           <IconButton
             aria-label={view === 'list' ? 'Ver como prateleira' : 'Ver como lista'}
             onClick={() => setView(view === 'list' ? 'shelf' : 'list')}
-            className={view === 'shelf' ? 'glass-tint text-rose-ink-strong!' : ''} // ! vence o text-ink do IconButton
+            className={view === 'shelf' ? 'glass-tint text-on-wine!' : ''} // ! vence o text-ink do IconButton
           >
             {view === 'list' ? <Library size={20} aria-hidden /> : <List size={20} aria-hidden />}
           </IconButton>
@@ -119,9 +119,10 @@ export default function Shelf() {
               type="button"
               aria-pressed={active}
               onClick={() => setTab(status)}
-              className={`h-9 shrink-0 rounded-full px-3.5 text-sm ${active ? 'bg-rose font-bold text-rose-ink-strong' : 'border border-separator bg-surface font-medium text-ink-body'}`}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors duration-200 motion-reduce:transition-none ${active ? 'bg-wine font-semibold text-on-wine' : 'bg-surface-2 font-medium text-ink-body'}`}
             >
-              {label} {shelf.filter((i) => i.reading.status === status).length}
+              {label}
+              <span className={`tabular-nums ${active ? 'text-on-wine/75' : 'text-ink-2'}`}>{shelf.filter((i) => i.reading.status === status).length}</span>
             </button>
           )
         })}
@@ -151,7 +152,7 @@ export default function Shelf() {
                   <span className="relative">
                     <BookCover title={i.book.title} url={coverOf(i.book)} color={i.book.spine_color} className="w-full" />
                     {i.reading.reading_number >= 2 && (
-                      <span className="absolute right-1.5 bottom-1.5 rounded-lg bg-rose px-1.5 text-[11px] font-bold text-rose-ink-strong">{i.reading.reading_number}x</span>
+                      <span className="absolute right-1.5 bottom-1.5 rounded-lg bg-wine px-1.5 text-[11px] font-bold text-on-wine">{i.reading.reading_number}x</span>
                     )}
                   </span>
                   <span className="line-clamp-2 text-[13px] leading-snug font-semibold">{i.book.title}</span>
@@ -201,7 +202,7 @@ function MoreMenu() {
 
   return (
     <div ref={ref} className="relative">
-      <IconButton aria-label="Mais da estante" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={open ? 'glass-tint text-rose-ink-strong!' : ''}>
+      <IconButton aria-label="Mais da estante" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={open ? 'glass-tint text-on-wine!' : ''}>
         <LayoutGrid size={20} aria-hidden />
       </IconButton>
       <AnimatePresence>

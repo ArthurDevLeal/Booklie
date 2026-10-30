@@ -2,17 +2,38 @@
 
 Referências em `docs/design/references/` (leia o README de lá). **Layout: referência 01 (app de mangá).** Estilo: padrão Apple (iOS 26), limpo, informação no lugar certo, sem cara de IA. Ícone: `docs/design/app-icon.png`.
 
+> **Redesign de 30/10/2026 (branch `redesign`):** o rosa pastel com Quicksand saiu. O app agora é "encadernado no pano vinho da Amelie": vinho `#9E1F52` saturado como campo (topo do Hoje, botão principal, + da barra), pílula branca como ação sobre o vinho, números grandes em Bricolage Grotesque, e tema claro + escuro seguindo o iPhone. Referências do redesign: dashboard escuro com vidro e brilho de cor, app de meditação com campo de cor e pílula branca, banco escuro com mascote, fintech com topo colorido e folha clara subindo.
+
 ## 1. Princípios
-1. **Parece nativo do iPhone:** fonte do sistema, títulos grandes, tab bar de vidro, sheets em cor lisa, safe areas, toque mínimo de 44×44 pt.
-2. **Biblioteca aconchegante:** fundo rosinha, tons quentes, títulos em Quicksand (arredondada). A capa é o único elemento saturado da tela; o resto é calmo.
-3. **Rosa pastel, nunca neon:** o pastel é fundo de destaque (botões, chips, anel); o rosa antigo é texto, ícone e barra de progresso.
-4. **Um destaque por tela:** um botão pastel principal por tela.
+1. **Parece nativo do iPhone:** fonte do sistema no texto, títulos grandes, tab bar de vidro, sheets em cor lisa, safe areas, toque mínimo de 44×44 pt.
+2. **Pano vinho:** o vinho do ícone é campo inteiro (topo do Hoje, card da retrospectiva, cabeçalho da lojinha), não um detalhe espalhado. O resto da tela fica num chão neutro puxado pro vinho, e a capa do livro é a outra cor forte.
+3. **O número grande:** % lida, páginas que faltam e totais em Bricolage Grotesque extra-negrito, grandes. É a assinatura do app (o "Duolingo" dela).
+4. **Um destaque por tela:** um botão vinho principal por tela (no topo vinho do Hoje, a pílula branca).
 5. **Movimento com propósito:** sheets subindo, confete, anel da % preenchendo ao abrir. Nada de animação decorativa.
 6. **Sem cara de template:** nada de rótulos em CAIXA ALTA, sem metadados colados com "·", sem cards idênticos para tudo (separadores finos também valem).
 
 ## 2. Tokens (`src/styles/tokens.css`)
 
-Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar o rosa ou o tema é mudar um valor só. **O app só tem o tema claro do canvas**, mesmo com o celular em modo escuro (decidido em 28/10/2026). O tema escuro só entra no código depois de desenhado e aprovado no canvas.
+Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar a cor ou o tema é mudar um valor só. **Claro e escuro seguem o ajuste do iPhone** (`prefers-color-scheme`, redesign de 30/10/2026): o escuro redefine as mesmas variáveis num `@media`, nenhum componente usa `dark:`. A fonte da verdade dos valores é `src/styles/tokens.css`; o bloco abaixo é o resumo.
+
+Os nomes `rose`, `rose-ink` e `rose-ink-strong` ficaram do tema antigo para não mexer em todas as telas: hoje são os papéis da cor da marca (vinho suave, vinho como tinta, texto sobre o vinho suave).
+
+| Papel | Claro | Escuro |
+|---|---|---|
+| `--bg` chão | `#F4F0F1` | `#110A0D` |
+| `--surface` cards, sheets | `#FFFFFF` | `#1D1418` |
+| `--surface-2` trilhos, campos | `#EBE4E7` | `#2B2026` |
+| `--text` / `--text-2` / `--text-body` | `#1C1317` / `#6E6167` / `#43363C` | `#F7EEF2` / `#A8979E` / `#D9CAD0` |
+| `--rose` vinho suave (chip, fundo de ícone) | `#F6DCE6` | `#3D1A2A` |
+| `--rose-ink` = `accent` (texto, ícone, barra) | `#9E1F52` | `#FF8FB8` |
+| `--rose-ink-strong` (texto sobre `--rose`) | `#7A1440` | `#FFC4D9` |
+| `--wine` campo e botão principal, texto `--on-wine` branco | `#9E1F52` | `#A8225A` |
+| `--wine-deep` fim do degradê do campo | `#5E0D2E` | `#3E0820` |
+| `--bow` rosa do laço, destaque só sobre o vinho | `#FFA6C6` | igual |
+| `--ink-dark` tinta escura fixa (título em capa clara, adesivo "Escuro", tela do timer) | `#1C1317` | igual |
+| `--amber` / `--amber-soft` / `--amber-ink` foguinho | `#F5A524` / `#FDEBCC` / `#8A5600` | igual / `#3A2810` / `#FFC56B` |
+
+Bloco original (histórico, tema rosa até 29/10/2026):
 
 ```css
 :root {                       /* claro: biblioteca aconchegante */
@@ -72,7 +93,7 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
 - `--font-display` e os raios ficam só no `@theme`: repetir o mesmo nome em `:root` com `var()` para ele mesmo cria um ciclo e o CSS descarta a variável.
 - `.glass` é um `@utility` do Tailwind (funciona com variantes, ex.: `md:glass`).
 
-- **Quicksand** (Google Fonts, pesos 600/700; títulos em 700): títulos de tela, nome do livro, % grande, números de estatística. Todo o resto usa a fonte do sistema. Sem itálico (a Quicksand não tem). Substituiu a Fraunces em 28/10/2026.
+- **Bricolage Grotesque** (`@fontsource-variable/bricolage-grotesque/opsz.css`, peso 200–800 e tamanho óptico automático): títulos de tela, nome do livro, % grande, números de estatística. Números grandes em 800 (`font-extrabold`) com tracking negativo; títulos em 700. Todo o resto usa a fonte do sistema. Substituiu a Quicksand em 30/10/2026 (que tinha substituído a Fraunces em 28/10). O adesivo e a retrospectiva desenham com ela no canvas (`sticker.ts`).
 - **Poucas divisórias:** listas (estante, fila, busca, timeline) separam itens só com espaçamento, sem linhas finas. Cards sem a linha de 1 px embaixo, só sombra suave. Linhas separadoras ficam apenas dentro de grupos de formulário (Confirmar, Perfil).
 - O ícone (fundo vinho) **não** dita a paleta: o fundo dele pode mudar ou sair.
 - Escala do calendário (5 tons): `--surface-2`, depois `--rose-ink` com 25%, 50%, 75% e 100% de opacidade.
@@ -82,7 +103,7 @@ Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então troc
 O vidro real do iOS só existe em app nativo. A receita do PWA está em `tokens.css` (`@utility glass`), revista em 29/10/2026 seguindo a regra da Apple: **vidro é a camada de controles que flutua sobre o conteúdo**, nunca o conteúdo.
 
 - **`.glass`:** fundo `--glass-bg` (50%) com um degradê de luz em cima e reflexo fraco embaixo, `blur(16px) saturate(190%)`, borda de 0,5 px, brilhos internos (borda de cima, borda de baixo, espessura) e um contorno fino `--glass-edge` por fora para separar do fundo rosinha.
-- **Modificadores** (sempre junto do `.glass`): `glass-clear` (vidro claro sobre capa, foto ou o topo vinho da lojinha, com ícone branco; substituiu o `.glass-dark`) e `glass-tint` (rosa, só a ação principal da barra: o + da tab bar e a visão ativa da estante).
+- **Modificadores** (sempre junto do `.glass`): `glass-clear` (vidro claro sobre o vinho, a capa ou a foto, com ícone branco; substituiu o `.glass-dark`) e `glass-tint` (vinho com ícone branco: botão de topo ligado, como a busca e a visão da estante). O + da tab bar deixou de ser vidro: é vinho cheio.
 - **`press`:** controle de vidro que se toca cresce 8% e volta numa mola (`--ease-spring`), como o vidro interativo do iOS. Botões comuns afundam para 97%.
 
 **Usar em:** tab bar e o botão de adicionar, botões de ícone (voltar, menu, buscar, avisos), campos de busca no topo, seletor de ano, banner da comemoração, aviso "Leitura salva", rodapé flutuante do Adicionar, botões do topo da lojinha.
@@ -109,15 +130,15 @@ O vidro real do iOS só existe em app nativo. A receita do PWA está em `tokens.
 
 | Componente | Especificação |
 |---|---|
-| **Botão primário** | Fundo `--rose`, texto `--rose-ink-strong` **18/700** (4,5:1), altura 54, pílula. Nunca texto branco sobre o pastel. Sobre a capa (hero da tela Hoje), usar o botão de vidro claro com texto `--text` |
+| **Botão primário** | Fundo `--wine`, texto branco 17/600 (7,5:1), altura 54, pílula, sombra puxada pro vinho. Sobre o campo vinho (topo do Hoje): a variante `onWine`, pílula branca com texto vinho |
 | **Botão secundário** | `.glass` ou `--surface-2`, texto `--text` |
 | **Botão de ícone** | 44×44, `.glass press`, redondo; `clear` sobre a capa do Hoje |
-| **Tab bar** | Formato do iOS 26 (29/10/2026): cápsula `.glass` de 62 px com as 4 abas e, separado à direita, o círculo `glass glass-tint` de 62 px com o (+). 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (10/700) sobre uma pílula `ink/7%` que desliza entre as abas; inativo `--text` (10/500) |
+| **Tab bar** | Formato do iOS 26: cápsula `.glass` de 62 px com as 4 abas (ícone 22 + rótulo 10 visível) e, separado à direita, o círculo vinho cheio de 62 px com o (+) branco. 16 px das bordas, acima da safe area. Ativo: ícone e rótulo em `--accent` (10/700) sobre uma pílula `--rose` que desliza entre as abas; inativo `--text-2` (10/500) |
 | **Sheet** | `bg-surface` (cor lisa, sem vidro), `--radius-xl` no topo, alça 36×5, fecha arrastando para baixo ou tocando fora. Fundo da tela escurece para `rgb(0 0 0 / .4)` |
 | **Card** | `--surface`, `--radius-lg`, padding 16 |
 | **Capa** | `--radius-sm`, sombra `0 6px 20px rgb(0 0 0/.35)`, proporção 2:3, `object-fit: cover`. Sem imagem: fundo com a cor de hash + título |
 | **Barra de progresso** | 6 px, trilho `--surface-2`, preenchimento `--accent`, pontas arredondadas |
-| **Chip** | 28 px de altura, `.glass` ou `--accent-soft` com texto `--accent` |
+| **Chip** | 28 px de altura, `--accent-soft` com texto `--accent`. Filtro ligado (abas da Estante): vinho cheio com texto branco; desligado `--surface-2` |
 | **Segmentado** | `.glass` com uma pílula `--surface-2` deslizando para a opção ativa (transição 250 ms) |
 | **Estrelas** | ★ cheia/meia/vazia em `--warning` (dourado), 32 px no Avaliar, 14 px em listas |
 | **Lombada** | ver SCREENS §5. Título em `writing-mode: vertical-rl`, 12/600, cor automática (branca ou preta, pela luminância da `spine_color`) |
@@ -140,16 +161,16 @@ Espaçamento: grade de 4 px. Margem lateral das telas: 20 px.
 
 ## 8. Acessibilidade
 
-- Contraste: texto `--text`/`--text-2` sobre `--bg` passa AA. O rosa sobre `--bg` dá ~5,5:1 (ok para texto).
+- Contraste: texto `--text`/`--text-2` sobre `--bg` passa AA nos dois temas (`--text-2` ≈ 5:1 no claro, 7:1 no escuro). Vinho sobre `--bg` ≈ 6,6:1; branco sobre `--wine` ≈ 7,5:1; `--accent` do escuro sobre `--bg` ≈ 9:1.
 - Respeitar o tamanho de texto do iOS: usar `rem` com `html { font: -apple-system-body }` como base (opcional; testar).
 - Todo ícone sem texto tem `aria-label` em PT-BR.
 - Estrelas: `role="slider"` com `aria-valuenow`.
 
 ## 9. Para o Claude Design
 
-**Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. as telas estão no tema claro aconchegante (v2, aprovado em 28/10/2026), que é a fonte da verdade das cores. Não há tema escuro. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
+**Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. As telas de lá estão no tema rosa antigo (v2, 28/10/2026). Desde o redesign de 30/10/2026 a fonte da verdade das cores é `src/styles/tokens.css`; o canvas vale só para layout. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
 
-**Tela Hoje v2:** carrossel de "livro do momento" (capa desfocada de fundo + anel de % que preenche ao abrir), semana em foguinhos (seg–dom), card da Amelie com a meta do dia, "Próximos da fila".
+**Tela Hoje (redesign):** topo em campo vinho com a capa do livro à vista em duotone vinho por trás (filtro, sem mix-blend), carrossel com a capa, título e a % gigante, e uma pílula branca "Registrar leitura" para o livro à vista. A gaveta sobe por cima: balão da Amelie, card com as páginas que faltam (número grande), foguinho, barra da meta e a semana; atalhos em pílulas (conversa, hora da leitura, lojinha) e a fila em capas lado a lado.
 
 
 Ordem em que as telas foram desenhadas (todas já existem no canvas, no tema claro):

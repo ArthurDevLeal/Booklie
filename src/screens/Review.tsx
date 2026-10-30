@@ -25,7 +25,7 @@ const number = new Intl.NumberFormat('pt-BR')
 type Tone = 'rose' | 'wine' | 'paper' | 'amber'
 const TONE: Record<Tone, string> = {
   rose: 'bg-rose text-ink',
-  wine: 'bg-rose-ink-strong text-on-dark',
+  wine: 'bg-wine text-on-wine',
   paper: 'bg-bg text-ink',
   amber: 'bg-amber-soft text-ink',
 }

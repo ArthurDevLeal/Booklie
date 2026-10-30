@@ -39,8 +39,8 @@ export default defineConfig({
         // tela cheia: no Android esconde a barra de status e a de navegação (o app vira uma coisa só); o iPhone trata como standalone
         display: 'fullscreen',
         orientation: 'portrait',
-        background_color: '#FDF1F4',
-        theme_color: '#FDF1F4',
+        background_color: '#F4F0F1', // --bg do tema claro (tokens.css)
+        theme_color: '#F4F0F1',
       },
     }),
   ],

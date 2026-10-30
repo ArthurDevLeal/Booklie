@@ -65,7 +65,7 @@ const ICONS: Record<Exclude<StatKey, 'progress'>, string[]> = {
 }
 
 export const W = 1080
-const DISPLAY = 'Quicksand, -apple-system, sans-serif'
+const DISPLAY = "'Bricolage Grotesque Variable', -apple-system, sans-serif"
 export const font = (weight: 600 | 700, size: number) => `${weight} ${size}px ${DISPLAY}`
 
 /** Cor de um token do tokens.css (o canvas não entende var()). */
@@ -74,7 +74,7 @@ export const token = (name: string) => getComputedStyle(document.documentElement
 /** Texto + sombra. Branco leva sombra escura (lê sobre céu claro); tinta e vinho levam um halo claro (lê sobre foto escura). */
 export function inkStyle(ink: Ink) {
   if (ink === 'light') return { color: token('--on-dark'), shadow: token('--sticker-shadow-dark') }
-  return { color: token(ink === 'dark' ? '--text' : '--rose-ink-strong'), shadow: token('--sticker-shadow-light') }
+  return { color: token(ink === 'dark' ? '--ink-dark' : '--wine'), shadow: token('--sticker-shadow-light') }
 }
 
 export type StickerOptions = { template: Template; ink: Ink; stats: Stat[]; brand: Brand; book: Book; cover: HTMLImageElement | null }
@@ -303,7 +303,7 @@ export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement>
       // capa gerada do app (BookCover sem imagem): cor do livro e título
       const bg = o.book.spine_color ?? colorFor(o.book.title)
       const ink = inkOn(bg)
-      ctx.fillStyle = ink === 'white' ? token('--on-dark') : token('--text')
+      ctx.fillStyle = ink === 'white' ? token('--on-dark') : token('--ink-dark')
       ctx.textAlign = 'left'
       let ty = y + h * 0.06 + w * 0.14
       for (const line of wrap(o.book.title, w * 0.84, font(700, Math.round(w * 0.14)), 4)) {

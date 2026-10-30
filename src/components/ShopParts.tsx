@@ -22,7 +22,7 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
   const goBack = useBack()
   const { debt, available } = card(balance, limit)
   return (
-    <header className="relative overflow-hidden bg-rose-ink-strong px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-16 text-on-dark">
+    <header className="relative overflow-hidden bg-wine px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-16 text-on-dark">
       <div aria-hidden className="absolute -top-60 -left-52 size-[560px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--rose)_30%,transparent),transparent)]" />
       <div aria-hidden className="absolute top-10 -right-56 size-[540px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--amber)_20%,transparent),transparent)]" />
 

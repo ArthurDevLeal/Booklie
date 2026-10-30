@@ -54,5 +54,5 @@ export function spineColor(coverUrl: string | null | undefined, title: string): 
 /** Texto branco ou tinta escura sobre uma cor de capa/lombada, pela luminância. */
 export function inkOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? 'var(--text)' : 'white'
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? 'var(--ink-dark)' : 'white'
 }

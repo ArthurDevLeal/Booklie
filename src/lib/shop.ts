@@ -1,5 +1,6 @@
 import { db } from './db'
 import { BUCKET } from './photos'
+import { formatPoints } from './points'
 import { supabase } from './supabase'
 
 /*
@@ -163,4 +164,19 @@ export async function saveItem(item: ShopItem, photo?: Blob) {
   const { error } = await supabase.from('shop_items').upsert({ ...row, photo_path })
   if (error) fail(error)
   if (photo && item.photo_path) void supabase.storage.from(BUCKET).remove([item.photo_path]) // a antiga sobra se falhar; inofensivo
+}
+
+/** Saldo da lojinha em uma frase; undefined = sem loja (a entrada some). */
+export function shopDetail(me?: ShopMe) {
+  if (!me || (!me.shop && !me.is_manager)) return undefined
+  const shop = me.shop
+  return !shop
+    ? 'Abrir a lojinha'
+    : shop.role === 'manager'
+      ? shop.balance < 0
+        ? `${shop.customer_name} está devendo ${formatPoints(-shop.balance)}`
+        : `${shop.customer_name} tem ${formatPoints(shop.balance)} biscoitinhos`
+      : shop.balance < 0
+        ? `Devendo ${formatPoints(-shop.balance)} biscoitinhos`
+        : `${formatPoints(shop.balance)} biscoitinhos`
 }

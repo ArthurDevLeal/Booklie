@@ -26,6 +26,6 @@ describe('covers', () => {
 
   it('texto claro em capa escura e escuro em capa clara', () => {
     expect(inkOn('#1F3A5F')).toBe('white')
-    expect(inkOn('#E8E2D0')).toBe('var(--text)')
+    expect(inkOn('#E8E2D0')).toBe('var(--ink-dark)')
   })
 })

@@ -67,7 +67,7 @@ export async function drawReviewImage(r: Review): Promise<HTMLCanvasElement> {
       ctx.drawImage(img, x + (cw - img.naturalWidth * s) / 2, y + (ch - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s)
     } else {
       let ty = y + 70
-      const titleInk = inkOn(f.book.spine_color ?? colorFor(f.book.title)) === 'white' ? token('--on-dark') : ink
+      const titleInk = inkOn(f.book.spine_color ?? colorFor(f.book.title)) === 'white' ? token('--on-dark') : token('--ink-dark')
       for (const line of wrapLines(ctx, f.book.title, cw - 40, font(700, 36), 4)) {
         text(line, x + 20, ty, font(700, 36), titleInk)
         ty += 44

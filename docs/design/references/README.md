@@ -25,3 +25,14 @@
 | `07-home-livros-drawer.jpg` | **Referência da tela Hoje (v3).** Em cima, um carrossel dos livros "Lendo" (capa, % + páginas restantes, botão de continuar). Embaixo, uma "gaveta" clara com cantos arredondados: Amelie, streak e Próximos da fila. |
 | `08-historico-timeline.jpg` | **Histórico de leitura em timeline**: linha vertical com marcos, data à esquerda e o conteúdo do marco num card. |
 | `09-colecoes-futuro.jpg` | **Coleções (feature futura)**: cards coloridos por coleção (ex.: terror, romance), com mosaico de 4 capas, gêneros e a contagem de livros. |
+
+## Redesign de 30/10/2026 (branch `redesign`)
+
+Referências que o Arthur mandou para tirar a "cara de IA". Valem pelo que têm em comum, não pelo layout de cada uma: campo de cor saturada (aqui, o vinho da Amelie), número grande, pílula branca como ação sobre a cor, tema escuro de verdade e mascote com presença.
+
+| Arquivo | Usar para |
+|---|---|
+| `10-redesign-painel-escuro-vidro.webp` | Painéis de vidro escuro sobre um brilho de cor; números grandes com rótulo pequeno; pílula branca. |
+| `11-redesign-meditacao-campo-de-cor.png` | Tela inundada de uma cor com a foto por trás, pílula branca "começar", chips em fileira, versão clara com cards de foto. |
+| `12-redesign-banco-escuro-mascote.png` | Escuro com uma cor forte só, mascote grande no onboarding, + no centro da barra. |
+| `13-redesign-fintech-topo-colorido.png` | Topo colorido com o número grande e uma folha clara que sobe por cima; + flutuante na barra. |

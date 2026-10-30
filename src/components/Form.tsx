@@ -51,7 +51,7 @@ export function Switch({ onChange, className = '', ...props }: SwitchProps) {
       role="switch"
       id={useContext(RowId)}
       onChange={(e) => onChange(e.target.checked)}
-      className={`relative ml-auto h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full bg-surface-2 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-[27px] before:rounded-full before:bg-surface before:shadow-[0_2px_6px_var(--shadow-tint)] before:transition-transform checked:bg-accent checked:before:translate-x-5 motion-reduce:transition-none motion-reduce:before:transition-none ${className}`}
+      className={`relative ml-auto h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full bg-surface-2 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-[27px] before:rounded-full before:bg-on-dark before:shadow-[0_2px_6px_var(--shadow-dark)] before:transition-transform checked:bg-wine checked:before:translate-x-5 motion-reduce:transition-none motion-reduce:before:transition-none ${className}`}
       {...props}
     />
   )

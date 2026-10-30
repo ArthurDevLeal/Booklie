@@ -53,7 +53,7 @@ export default function ReadingTimer() {
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const before = meta?.content
-    meta?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--text').trim())
+    meta?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--ink-dark').trim())
     return () => {
       if (before) meta?.setAttribute('content', before)
     }
@@ -104,7 +104,7 @@ export default function ReadingTimer() {
 
   // clip e não hidden: a tela inteira é fixa, nada pode rolar ela (nem o foco num botão)
   return (
-    <main className="relative flex h-dvh flex-col overflow-clip bg-ink text-on-dark">
+    <main className="relative flex h-dvh flex-col overflow-clip bg-ink-dark text-on-dark">
       <header className="relative flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
         <Round aria-label="Voltar" onClick={back}>
           <ChevronLeft size={22} aria-hidden />

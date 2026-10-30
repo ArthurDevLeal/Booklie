@@ -135,7 +135,7 @@ export default function BookDetail() {
               {shareButton}
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="font-display text-[30px] font-bold tracking-[-0.5px] tabular-nums"><CountUp value={pct} />%</span>
+              <span className="font-display text-[44px] leading-none font-extrabold tracking-[-1.5px] tabular-nums"><CountUp value={pct} /><span className="text-2xl font-bold">%</span></span>
               <span className="text-sm text-ink-2">
                 página {page} de {book.page_count}
               </span>

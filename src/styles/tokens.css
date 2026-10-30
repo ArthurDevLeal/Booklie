@@ -1,42 +1,83 @@
 @import "tailwindcss";
 
-:root {                       /* claro: biblioteca aconchegante */
-  --bg:          #FDF1F4;
-  --surface:     #FFFDFA;
-  --surface-2:   #F1E7E1;
-  --text:        #2B2024;
-  --text-2:      #75656B;
-  --text-body:   #4E3F44;
-  --separator:   #EADFD8;
-  --rose:        #F7C6D3;
-  --rose-ink:    #B94A6C;
-  --rose-ink-strong: #9A3A58;
-  --amber:       #E8A33D;
-  --amber-soft:  #FCEBD3;
-  --amber-ink:   #8A5A00;     /* aviso em texto (Registrar, Avaliar) */
+/* Os nomes rose, rose-ink e rose-ink-strong ficaram do tema antigo: hoje são os papéis da cor da marca (vinho da Amelie).
+   rose = vinho suave (fundo de chip e ícone), rose-ink = vinho como texto/ícone/barra, rose-ink-strong = texto sobre o rose.
+   wine = o campo e o botão principal, sempre com texto branco (on-wine) por cima, nos dois temas. */
+:root {                       /* claro */
+  --bg:          #F4F0F1;     /* chão neutro puxado pro vinho */
+  --surface:     #FFFFFF;
+  --surface-2:   #EBE4E7;     /* trilhos, segmentado, campos */
+  --text:        #1C1317;
+  --text-2:      #6E6167;     /* secundário (5:1 sobre --bg) */
+  --text-body:   #43363C;
+  --separator:   #E3D9DE;
+  --rose:        #F6DCE6;
+  --rose-ink:    #9E1F52;
+  --rose-ink-strong: #7A1440;
+  --wine:        #9E1F52;     /* o vinho do ícone da Amelie */
+  --wine-deep:   #5E0D2E;     /* fim do degradê do campo vinho */
+  --on-wine:     #FFFFFF;
+  --bow:         #FFA6C6;     /* rosa do laço: destaque só sobre o vinho */
+  --ink-dark:    #1C1317;     /* tinta escura fixa nos dois temas: título em capa clara, adesivo Escuro, tela do timer */
+  --amber:       #F5A524;     /* foguinho e estrelas */
+  --amber-soft:  #FDEBCC;
+  --amber-ink:   #8A5600;     /* aviso em texto (Registrar, Avaliar) */
   --green-ink:   #2E7048;     /* "bate a meta" no Registrar */
-  --on-dark:     #FFFFFF;     /* texto sobre a capa escurecida (topo do Hoje) */
-  --wood:        #E9D9CF;     /* prateleira (canvas: Estante · prateleira) */
-  --wood-2:      #DCC8BC;
-  --glass-bg:    rgb(255 253 250 / 0.5);
+  --on-dark:     #FFFFFF;     /* texto sobre o vinho, a capa ou a foto */
+  --wood:        #E6D8D0;     /* prateleira */
+  --wood-2:      #D5C2B7;
+  --glass-bg:    rgb(255 255 255 / 0.55);
   --glass-border:rgb(255 255 255 / 0.75);
   --glass-shine: #FFFFFF;
-  --glass-edge:  rgb(90 50 60 / 0.1);                  /* contorno fino por fora: separa o vidro de fundos claros */
-  --glass-clear-bg:     rgb(255 255 255 / 0.15);       /* vidro claro sobre capa ou topo vinho */
+  --glass-sheen: rgb(255 255 255 / 0.4);               /* luz de cima da lente */
+  --glass-edge:  rgb(60 15 35 / 0.1);                  /* contorno fino por fora: separa o vidro de fundos claros */
+  --glass-clear-bg:     rgb(255 255 255 / 0.15);       /* vidro claro sobre o vinho, a capa ou a foto */
   --glass-clear-border: rgb(255 255 255 / 0.32);
-  --glass-clear-solid:  rgb(43 32 36 / 0.6);           /* sem backdrop-filter: escurece em vez de sumir */
-  --glass-tint-bg: color-mix(in srgb, var(--rose) 80%, transparent);
-  --shadow-tint: rgb(90 50 60 / 0.12);
+  --glass-clear-solid:  rgb(28 19 23 / 0.6);           /* sem backdrop-filter: escurece em vez de sumir */
+  --glass-tint-bg: color-mix(in srgb, var(--wine) 88%, transparent);
+  --shadow-tint: rgb(60 15 35 / 0.12);
+  --shadow-wine: rgb(158 31 82 / 0.32);                /* sombra do botão vinho */
   --shadow-dark: rgb(0 0 0 / 0.18);
   /* adesivo de compartilhar (sticker.ts): sombra que segura o texto sobre qualquer foto */
   --sticker-shadow-dark:  rgb(0 0 0 / 0.38);
   --sticker-shadow-light: rgb(255 255 255 / 0.55);
   /* fundos só da prévia do adesivo: nunca entram no PNG */
-  --preview-check: #E4DCD8;
+  --preview-check: #E7E0E3;
   --preview-light: linear-gradient(160deg, #F6E7D8, #E9C9B9 55%, #CFA79A);
   --preview-dark:  linear-gradient(160deg, #2E3448, #1C1F2B 60%, #3B2A33);
-  /* só o tema claro do canvas; o escuro entra quando for desenhado lá */
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+/* escuro: segue o ajuste do iPhone. Mesmos papéis; o vinho continua campo, o rosa do laço vira a tinta */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:          #110A0D;
+    --surface:     #1D1418;
+    --surface-2:   #2B2026;
+    --text:        #F7EEF2;
+    --text-2:      #A8979E;
+    --text-body:   #D9CAD0;
+    --separator:   #34282E;
+    --rose:        #3D1A2A;
+    --rose-ink:    #FF8FB8;
+    --rose-ink-strong: #FFC4D9;
+    --wine:        #A8225A;
+    --wine-deep:   #3E0820;
+    --amber-soft:  #3A2810;
+    --amber-ink:   #FFC56B;
+    --green-ink:   #74D49C;
+    --wood:        #3A2B26;
+    --wood-2:      #2A1F1B;
+    --glass-bg:    rgb(52 38 45 / 0.55);
+    --glass-border:rgb(255 255 255 / 0.14);
+    --glass-shine: rgb(255 255 255 / 0.22);
+    --glass-sheen: rgb(255 255 255 / 0.08);
+    --glass-edge:  rgb(0 0 0 / 0.5);
+    --shadow-tint: rgb(0 0 0 / 0.45);
+    --shadow-wine: rgb(0 0 0 / 0.5);
+    --shadow-dark: rgb(0 0 0 / 0.5);
+    --preview-check: #2B2026;
+  }
 }
 
 @theme {
@@ -59,6 +100,11 @@
   --color-on-dark: var(--on-dark);
   --color-wood: var(--wood);
   --color-wood-2: var(--wood-2);
+  --color-wine: var(--wine);
+  --color-wine-deep: var(--wine-deep);
+  --color-on-wine: var(--on-wine);
+  --color-bow: var(--bow);
+  --color-ink-dark: var(--ink-dark);
   --color-accent: var(--rose-ink);
   --color-accent-soft: var(--rose);
   --color-warning: var(--amber);
@@ -67,7 +113,7 @@
   --radius-lg: 26px;
   --radius-xl: 32px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-display: "Quicksand", -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", -apple-system, sans-serif;
   /* mola com um quique leve, como o vidro do iOS ao soltar o dedo */
   --ease-spring: linear(0, 0.035 2%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067 21.8%, 1.099 24.3%, 1.108 26%, 1.103 28%, 1.085 30.6%, 1.035 36.4%, 1.008 41.7%, 0.993 47.2%, 0.991 54%, 1 72%, 1);
 }
@@ -76,14 +122,14 @@
 @utility glass {
   background-color: var(--glass-fill, var(--glass-bg));
   /* luz entrando por cima e um reflexo fraco embaixo: dá volume de lente */
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.12));
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 50%, color-mix(in srgb, var(--glass-sheen) 30%, transparent));
   -webkit-backdrop-filter: var(--glass-filter, blur(16px) saturate(190%));
   backdrop-filter: var(--glass-filter, blur(16px) saturate(190%));
   border: 0.5px solid var(--glass-rim, var(--glass-border));
   box-shadow:
     inset 0 1px 1px var(--glass-shine),
-    inset 0 -1px 1px rgb(255 255 255 / 0.3),
-    inset 0 0 16px rgb(255 255 255 / 0.18),
+    inset 0 -1px 1px color-mix(in srgb, var(--glass-shine) 30%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--glass-shine) 18%, transparent),
     0 0 0 0.5px var(--glass-outline, var(--glass-edge)),
     0 10px 30px var(--glass-shadow, var(--shadow-tint));
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -101,10 +147,11 @@
   --glass-solid: var(--glass-clear-solid);
   --glass-filter: blur(14px) saturate(115%); /* sem puxar a cor da capa: neutro como o vidro claro do iOS */
 }
-/* tingido: a ação principal da barra (o + da tab bar, a visão ativa da estante) */
+/* tingido de vinho, com ícone branco: o botão de topo ligado (busca e visão da estante) */
 @utility glass-tint {
   --glass-fill: var(--glass-tint-bg);
-  --glass-solid: var(--rose);
+  --glass-rim: rgb(255 255 255 / 0.22);
+  --glass-solid: var(--wine);
 }
 
 /* toque em controle de vidro: cresce um pouco e volta na mola, como o vidro interativo do iOS */

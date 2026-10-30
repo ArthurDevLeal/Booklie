@@ -16,8 +16,8 @@ const TEMPLATES: { value: Template; label: string }[] = [
 ]
 const INKS: { value: Ink; label: string; swatch: string }[] = [
   { value: 'light', label: 'Branco', swatch: 'bg-on-dark' },
-  { value: 'dark', label: 'Escuro', swatch: 'bg-ink' },
-  { value: 'wine', label: 'Vinho', swatch: 'bg-rose-ink-strong' },
+  { value: 'dark', label: 'Escuro', swatch: 'bg-ink-dark' },
+  { value: 'wine', label: 'Vinho', swatch: 'bg-wine' },
 ]
 const BRANDS: { value: Brand; label: string }[] = [
   { value: 'none', label: 'Nenhuma' },

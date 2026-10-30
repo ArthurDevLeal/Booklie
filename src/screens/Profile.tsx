@@ -68,7 +68,7 @@ function Summary() {
       {tiles.map(([value, label]) => (
         <div key={label} className="flex flex-col-reverse items-center gap-0.5">
           <dt className="text-[13px] text-ink-2">{label}</dt>
-          <dd className="font-display text-[26px] leading-none font-bold tabular-nums">{value}</dd>
+          <dd className="font-display text-[30px] leading-none font-extrabold tracking-[-1px] tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
