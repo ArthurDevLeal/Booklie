@@ -13,27 +13,11 @@ import { useBack } from '../lib/useBack'
 import { usePanel } from '../lib/usePanel'
 import { useToday } from '../lib/useToday'
 import { LogReading } from './LogReading'
+import { PREF, store, stored } from '../lib/prefs'
 import { ShareSticker } from './ShareSticker'
 
 const ICON: Record<SoundKind, LucideIcon> = { rain: CloudRain, waves: Waves, fire: Flame, birds: Bird, brown: Wind, music: Music, none: VolumeX }
 const SPOTIFY_SEARCH = 'https://open.spotify.com/search/lofi%20para%20ler'
-
-// preferências deste aparelho (duração, som, playlist): conveniência, não dado da conta
-function stored<T>(key: string, fallback: T): T {
-  try {
-    const value = localStorage.getItem(key)
-    return value ? (JSON.parse(value) as T) : fallback
-  } catch {
-    return fallback
-  }
-}
-function store(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // sem armazenamento (aba privada): só não lembra na próxima vez
-  }
-}
 
 type Phase = { kind: 'setup' } | { kind: 'running'; endAt: number } | { kind: 'paused'; left: number } | { kind: 'done' }
 
@@ -58,8 +42,8 @@ export default function ReadingTimer() {
   const live = data?.book ?? null
   const canLog = data?.reading?.status === 'reading'
 
-  const [minutes, setMinutes] = useState(() => clampMinutes(stored('leitura:minutos', 20)))
-  const [sound, setSound] = useState<SoundKind>(() => stored('leitura:som', 'rain'))
+  const [minutes, setMinutes] = useState(() => clampMinutes(stored(PREF.timerMinutes, 20)))
+  const [sound, setSound] = useState<SoundKind>(() => stored(PREF.timerSound, 'rain'))
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const [now, setNow] = useState(Date.now)
   // abriu o Spotify por aqui: sem som do BookLie, as barrinhas dançam numa batida (não dá para ouvir outro app)
@@ -112,7 +96,7 @@ export default function ReadingTimer() {
   function setDuration(m: number) {
     const value = clampMinutes(m)
     setMinutes(value)
-    store('leitura:minutos', value)
+    store(PREF.timerMinutes, value)
   }
 
   const caption =
@@ -229,7 +213,7 @@ export default function ReadingTimer() {
 
       <SoundSheet open={panel.panel === 'som'} onClose={panel.close} sound={sound} onSpotify={() => setSpotify(true)} onPick={(s) => {
         setSound(s)
-        store('leitura:som', s)
+        store(PREF.timerSound, s)
         panel.close()
       }} />
     </main>

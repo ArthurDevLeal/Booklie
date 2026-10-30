@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { PREF, stored } from '../lib/prefs'
 import { Amelie } from './Amelie'
 
 /**
@@ -21,7 +22,7 @@ export function Celebration({ message, onDone }: { message: string; onDone: () =
       popover="manual"
       className="pointer-events-none fixed inset-0 z-50 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0"
     >
-      {Array.from({ length: 24 }, (_, i) => (
+      {stored(PREF.confetti, true) && Array.from({ length: 24 }, (_, i) => (
         <span
           key={i}
           aria-hidden

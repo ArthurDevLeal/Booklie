@@ -12,6 +12,7 @@ import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
 import { sync } from './lib/sync'
 import { useRewardWatcher } from './lib/useAchievements'
+import { PREF, usePref } from './lib/prefs'
 import AddBook from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
 import Collections, { CollectionDetail } from './screens/Collections'
@@ -178,11 +179,14 @@ export default function App() {
   const profile = useLiveQuery(async () => (session ? ((await db.profiles.toCollection().first()) ?? null) : null), [session])
   const onboarding = profile?.onboarded === false // conta nova: passos do nome e do primeiro livro
 
+  // "Menos animação" do Perfil vale mesmo com o iPhone sem o ajuste de reduzir movimento
+  const [motionPref] = usePref<'user' | 'always'>(PREF.motion, 'user')
+
   if (session === undefined || (session && profile === undefined)) return null
 
   return (
     // quem pediu menos movimento no iPhone: some o deslizar, fica só o esmaecer
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={motionPref}>
       <BrowserRouter>
         <Stack session={session} onboarding={onboarding} profile={profile} />
         {session && !onboarding && <RewardCheer />}

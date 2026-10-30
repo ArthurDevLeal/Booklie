@@ -1,5 +1,6 @@
 // Sons da hora da leitura, gerados na hora com Web Audio: sem arquivo para baixar, funciona offline e sem direito autoral.
 // Cada som é um grafo pequeno ligado a um ganho mestre que entra e sai em fade.
+import { PREF, stored } from './prefs'
 
 export type SoundKind = 'none' | 'rain' | 'waves' | 'fire' | 'birds' | 'brown' | 'music'
 
@@ -68,6 +69,7 @@ export function playSound(kind: SoundKind): () => void {
 
 /** Sininho do fim: duas notas que somem devagar. */
 export function chime() {
+  if (!stored(PREF.chime, true)) return // desligado no Perfil
   const c = unlockAudio()
   for (const [freq, delay] of [[880, 0], [1318.5, 0.18]]) {
     const t = c.currentTime + delay

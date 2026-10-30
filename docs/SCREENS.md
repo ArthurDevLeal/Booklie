@@ -176,11 +176,16 @@ Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para col
 
 ## 9. Perfil (`/perfil`)
 
-- Avatar da Amelie + "Como a Amelie te chama" (editável).
-- **Lembrete diário** (v1.1): toggle + horário. Se a permissão foi negada: "Ative as notificações em Ajustes > Notificações > BookLie".
-- **Fuso horário** (select, padrão São Paulo).
-- **Sair da conta** (com o aviso de mudanças não enviadas, ARCHITECTURE §4).
-- Rodapé: "Feito com 💗 para a Poquela · v1.0".
+- Avatar da Amelie, apelido, "Conectada com Google" e um resumo: livros lidos, dias seguidos (🔥) e livros na estante.
+- Grupos estilo Ajustes do iOS, com o nome em cima:
+  - **Você:** "Como a Amelie te chama" (salva ao sair do campo) e **Meta do ano** (Sem meta ou 3 a 100 livros; a mesma do desafio anual).
+  - **Leitura** (deste aparelho): Registrar por (página em que estou / páginas que li: o modo que o painel abre), duração e som padrão da Hora da leitura.
+  - **Lembrete** (v1.1): toggle, horário e **Só se ainda não li** (não manda se o dia já tem leitura). Permissão negada: "Ative as notificações em Ajustes > Notificações > BookLie".
+  - **Movimento e som** (deste aparelho): Menos animação (vale mesmo sem o ajuste do iPhone), confete nas comemorações, sininho no fim do timer.
+  - **Atalhos:** Conquistas, Coleções, Citações, Minha jornada, Retrospectiva do ano e Lojinha (se tiver).
+  - **Dados:** o que ainda não subiu ("Tudo salvo", "N mudanças na fila", "Sem internet") com **Sincronizar**; fora do app instalado, como instalar na Tela de Início.
+  - **Conta:** Fuso horário e **Sair da conta** (com o aviso de mudanças não enviadas, ARCHITECTURE §4).
+- Rodapé: "Feito com 💗 para a Poquela · v1.2".
 
 ## 10. Lojinha (`/loja`)
 

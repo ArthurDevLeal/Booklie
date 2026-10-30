@@ -11,6 +11,7 @@ import { coverOf } from '../lib/photos'
 import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { currentPage, dailyGoal, pagesFromInput, percent } from '../lib/reading'
+import { PREF, stored } from '../lib/prefs'
 import { usePanel } from '../lib/usePanel'
 
 type Mode = 'at' | 'read'
@@ -123,7 +124,7 @@ function SavedToast({ onDone, onShare }: { onDone: () => void; onShare: () => vo
 type FormProps = { page: number; pageCount: number; goalLeft: number; onSave: (pages: number) => Promise<void> }
 
 function LogForm({ page, pageCount, goalLeft, onSave }: FormProps) {
-  const [mode, setMode] = useState<Mode>('at')
+  const [mode, setMode] = useState<Mode>(() => stored<Mode>(PREF.logMode, 'at'))
   const [value, setValue] = useState('')
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
