@@ -4,7 +4,7 @@ Referência visual principal: `docs/design/references/01-principal-manga-app.web
 
 ## Navegação
 
-Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Perfil**. O (+) é um botão rosa redondo no centro.
+Tab bar de vidro, fixa embaixo: **Hoje · Estante · (+) · Estatísticas · Perfil**, só com os ícones (o nome fica para o VoiceOver). O (+) é um botão rosa redondo no centro.
 
 | Rota | Tela | Tab bar |
 |---|---|---|

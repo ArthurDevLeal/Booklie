@@ -16,15 +16,16 @@ function Tab({ to, label, Icon }: { to: string; label: string; Icon: LucideIcon 
       to={to}
       end
       className={({ isActive }) =>
-        `relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] ${isActive ? 'font-bold text-accent' : 'font-medium text-ink'}`
+        `relative flex min-w-0 flex-1 items-center justify-center rounded-full ${isActive ? 'text-accent' : 'text-ink'}`
       }
     >
       {({ isActive }) => (
         <>
           {/* pílula da aba ativa: desliza de uma aba para a outra, como no iOS 26 */}
           {isActive && <motion.span layoutId="tab-pill" aria-hidden className="absolute inset-0 rounded-full bg-ink/7" transition={{ type: 'spring', bounce: 0.2, visualDuration: 0.35 }} />}
-          <Icon size={24} aria-hidden className="relative" />
-          <span className="relative max-w-full truncate">{label}</span>
+          <Icon size={26} aria-hidden className="relative" />
+          {/* só o ícone na tela; o nome fica para o VoiceOver */}
+          <span className="sr-only">{label}</span>
         </>
       )}
     </NavLink>
