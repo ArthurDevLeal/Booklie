@@ -53,3 +53,12 @@ describe('proxy de capa', () => {
     expect(allowedHost('localhost')).toBe(false)
   })
 })
+
+describe('adesivo da citação', async () => {
+  const { attribution } = await import('./quoteSticker')
+  it('autor e página sem ponto do meio', () => {
+    expect(attribution({ authors: ['Matt Haig'] }, 142)).toBe('Matt Haig, página 142')
+    expect(attribution({ authors: [] }, 7)).toBe('Página 7')
+    expect(attribution({ authors: ['A', 'B'] }, null)).toBe('A, B')
+  })
+})

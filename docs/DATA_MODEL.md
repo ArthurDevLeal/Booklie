@@ -264,3 +264,6 @@ Regras no PRD §4.8, casos L1 a L7 no PRD §6 (teste: `supabase/tests/shop.sql`,
 
 ## Coleções (`0007_collections.sql`)
 `collections(id, user_id, name ≤ 60, book_ids uuid[], created_at, updated_at, synced_at, deleted_at)`, RLS `own`, sincronizada como as outras (Dexie v3, depois de `reading_logs` no push). Livro excluído some da coleção na leitura (`alive`), sem reescrever a linha. Array em vez de tabela de ligação: edição da mesma coleção em dois aparelhos offline perde uma das mudanças (last-write-wins).
+
+## Citações (`0008_quotes.sql`)
+`quotes(id, user_id, book_id, text ≤ 2000, page ≥ 1, photo_path, created_at, updated_at, synced_at, deleted_at)`, RLS `own` com o livro da mesma conta, Dexie v4 (`id, book_id`). A foto vai para `book-images/{user}/{book}/quote-{id}-{horário}.jpg` pela fila `pending_uploads` (`kind: 'quote'`, id `{quote_id}:quote`); até subir, a tela mostra o blob da fila.

@@ -64,15 +64,15 @@ const ICONS: Record<Exclude<StatKey, 'progress'>, string[]> = {
   year: ['m16 6 4 14', 'M12 6v14', 'M8 8v12', 'M4 4v16'],
 }
 
-const W = 1080
+export const W = 1080
 const DISPLAY = 'Quicksand, -apple-system, sans-serif'
-const font = (weight: 600 | 700, size: number) => `${weight} ${size}px ${DISPLAY}`
+export const font = (weight: 600 | 700, size: number) => `${weight} ${size}px ${DISPLAY}`
 
 /** Cor de um token do tokens.css (o canvas não entende var()). */
-const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+export const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 /** Texto + sombra. Branco leva sombra escura (lê sobre céu claro); tinta e vinho levam um halo claro (lê sobre foto escura). */
-function inkStyle(ink: Ink) {
+export function inkStyle(ink: Ink) {
   if (ink === 'light') return { color: token('--on-dark'), shadow: token('--sticker-shadow-dark') }
   return { color: token(ink === 'dark' ? '--text' : '--rose-ink-strong'), shadow: token('--sticker-shadow-light') }
 }
@@ -316,12 +316,18 @@ export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement>
     ctx.fillStyle = color
   }
 
-  /** Quebra em linhas que cabem em `width`; a última leva "…" se sobrar texto. */
   function wrap(t: string, width: number, f: string, max: number) {
-    ctx.font = f
-    const lines: string[] = []
+    return wrapLines(ctx, t, width, f, max)
+  }
+}
+
+/** Quebra em linhas que cabem em `width`; a última leva "…" se sobrar texto. Respeita as quebras de linha do texto. */
+export function wrapLines(ctx: CanvasRenderingContext2D, t: string, width: number, f: string, max: number) {
+  ctx.font = f
+  const lines: string[] = []
+  for (const paragraph of t.split(/\n+/)) {
     let line = ''
-    for (const word of t.split(/\s+/)) {
+    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
       const next = line ? `${line} ${word}` : word
       if (ctx.measureText(next).width <= width || !line) line = next
       else {
@@ -330,11 +336,11 @@ export async function drawSticker(o: StickerOptions): Promise<HTMLCanvasElement>
       }
     }
     if (line) lines.push(line)
-    if (lines.length <= max) return lines
-    let last = lines[max - 1]
-    while (last && ctx.measureText(`${last}…`).width > width) last = last.slice(0, -1)
-    return [...lines.slice(0, max - 1), `${last.trimEnd()}…`]
   }
+  if (lines.length <= max) return lines
+  let last = lines[max - 1]
+  while (last && ctx.measureText(`${last}…`).width > width) last = last.slice(0, -1)
+  return [...lines.slice(0, max - 1), `${last.trimEnd()}…`]
 }
 
 /**
@@ -361,7 +367,7 @@ export async function loadCover(url: string | undefined): Promise<HTMLImageEleme
 
 let logoImage: Promise<HTMLImageElement | null> | undefined
 /** A Amelie do app (mesma origem, então o canvas não fica "tainted"). null se não carregar. */
-const loadLogo = () =>
+export const loadLogo = () =>
   (logoImage ??= (async () => {
     const img = new Image()
     img.src = '/amelie.png'

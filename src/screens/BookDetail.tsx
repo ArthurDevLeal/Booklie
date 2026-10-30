@@ -25,13 +25,15 @@ import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
 import { ShareSticker } from './ShareSticker'
 import { SimilarBooks } from './SimilarBooks'
+import { BookQuotes } from './Quotes'
 import { EmptyState } from '../components/Amelie'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
-type Tab = 'details' | 'history' | 'similar'
+type Tab = 'details' | 'history' | 'quotes' | 'similar'
 const TABS: { value: Tab; label: string }[] = [
   { value: 'details', label: 'Detalhes' },
   { value: 'history', label: 'Histórico' },
+  { value: 'quotes', label: 'Citações' },
   { value: 'similar', label: 'Parecidos' },
 ]
 
@@ -44,7 +46,7 @@ export default function BookDetail() {
   const today = useToday()
   const panel = usePanel()
   // aberto pelo link de um painel de dentro de uma aba: começa nessa aba
-  const [tab, setTab] = useState<Tab>(panel.panel === 'registro' ? 'history' : panel.panel === 'parecido' ? 'similar' : 'details')
+  const [tab, setTab] = useState<Tab>(panel.panel === 'registro' ? 'history' : panel.panel === 'parecido' ? 'similar' : panel.panel?.includes('citac') ? 'quotes' : 'details')
   // painel `avaliar`: cheer = comemoração "Livro terminado" quando vem do "Terminei"
   const cheer = (panel.data as { cheer?: string } | undefined)?.cheer
 
@@ -161,6 +163,7 @@ export default function BookDetail() {
         <Swap index={TABS.findIndex((t) => t.value === tab)}>
           {tab === 'details' && <Details book={book} reading={reading} />}
           {tab === 'history' && <BookHistory data={data} today={today} />}
+          {tab === 'quotes' && <BookQuotes book={book} />}
           {tab === 'similar' && <SimilarBooks book={book} />}
         </Swap>
       </div>

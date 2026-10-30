@@ -63,13 +63,25 @@ export type Collection = Synced & {
   created_at: string
 }
 
-/** Foto tirada esperando envio. id = `${book_id}:${kind}`: uma foto nova da mesma capa substitui a anterior. */
-export type PendingUpload = { id: string; book_id: string; kind: 'cover' | 'spine'; blob: Blob; taken_at: number }
+/** Trecho guardado: digitado, foto recortada da página, ou os dois. */
+export type Quote = Synced & {
+  book_id: string
+  text: string | null
+  page: number | null
+  photo_path: string | null
+  created_at: string
+}
 
-export type Rows = { profiles: Profile; books: Book; readings: Reading; reading_logs: ReadingLog; collections: Collection }
+/**
+ * Foto tirada esperando envio. id = `${book_id}:${kind}` (capa/lombada: uma foto nova substitui a anterior)
+ * ou `${quote_id}:quote` (a foto da citação, com quote_id).
+ */
+export type PendingUpload = { id: string; book_id: string; kind: 'cover' | 'spine' | 'quote'; quote_id?: string; blob: Blob; taken_at: number }
+
+export type Rows = { profiles: Profile; books: Book; readings: Reading; reading_logs: ReadingLog; collections: Collection; quotes: Quote }
 export type SyncedTable = keyof Rows
 // ordem das foreign keys: o push respeita essa sequência
-export const SYNCED_TABLES: SyncedTable[] = ['profiles', 'books', 'readings', 'reading_logs', 'collections']
+export const SYNCED_TABLES: SyncedTable[] = ['profiles', 'books', 'readings', 'reading_logs', 'collections', 'quotes']
 
 export const db = new Dexie('booklie') as Dexie & {
   profiles: EntityTable<Profile, 'id'>
@@ -77,6 +89,7 @@ export const db = new Dexie('booklie') as Dexie & {
   readings: EntityTable<Reading, 'id'>
   reading_logs: EntityTable<ReadingLog, 'id'>
   collections: EntityTable<Collection, 'id'>
+  quotes: EntityTable<Quote, 'id'>
   outbox: EntityTable<{ seq: number; table: SyncedTable; id: string }, 'seq'>
   pending_uploads: EntityTable<PendingUpload, 'id'>
   meta: EntityTable<{ key: string; value: string }, 'key'>
@@ -94,6 +107,8 @@ db.version(1).stores({
 db.version(2).stores({ pending_uploads: 'id' })
 // coleções
 db.version(3).stores({ collections: 'id' })
+// citações
+db.version(4).stores({ quotes: 'id, book_id' })
 
 /** Única porta de escrita da UI: grava a linha e o outbox juntos, e dispara o sync. */
 export async function save<T extends SyncedTable>(table: T, row: Omit<Rows[T], 'updated_at'>): Promise<Rows[T]> {

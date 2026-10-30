@@ -110,10 +110,15 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 - Vazio: Amelie + "Quando você terminar o primeiro livro, a sua jornada começa aqui."
 
 ### 5.2 Coleções (`/colecoes` e `/colecao/:id`)
-- Entrada: botão de pasta com coração no topo da Estante e o item **Coleções** do menu ⋯ do livro (painel `colecoes`: marcar em quais está ou criar uma nova já com ele).
+- Entrada: chip **Coleções** na Estante (linha de atalhos abaixo das abas, junto de **Citações** e, nos Lidos, **Ver minha jornada**) e o item **Coleções** do menu ⋯ do livro (painel `colecoes`: marcar em quais está ou criar uma nova já com ele).
 - Lista: um card por coleção, fundo no tom da primeira capa (20% sobre `surface`), mosaico 2×2 das 4 primeiras capas, nome, "N autores" e a contagem grande "21 livros". Botão + abre o painel `nova-colecao`; ao criar, abre a coleção com o painel `livros`.
 - Coleção: título, "N livros", chip "Adicionar livros" (painel `livros`: busca e lista da estante com marcador; cada toque grava na hora) e grade 3 colunas de capas. Lápis abre `editar-colecao` (renomear, apagar; os livros continuam na estante).
 - Vazio: Amelie + "Junte seus livros do seu jeito…" com "Criar coleção".
+
+### 5.3 Citações (aba do livro e `/citacoes`)
+- Aba **Citações** no detalhe do livro (entre Histórico e Parecidos): chip "Nova citação" e cartões (foto da página e/ou trecho entre aspas, "Página N"). `/citacoes` mostra todas, com o título do livro.
+- **Nova/Editar citação** (painéis `nova-citacao`, `editar-citacao&citacao=…`): "Tirar foto da página" abre a câmera e passa pelo Recortar (com realce para a letra), trecho digitado (opcional com foto), página. Precisa de foto ou texto. A foto entra na fila do sync, então funciona offline.
+- **Compartilhar citação** (painel `citacao&citacao=…`): prévia do PNG; Mostrar Foto/Texto (quando tem os dois), Fundo Transparente (story) ou Cartão rosinha (WhatsApp, que pinta o transparente de preto), cor do texto (só no transparente) e marca BookLie. "Enviar ou salvar" abre o compartilhar do iPhone; "Copiar para o story" copia a imagem.
 
 ## 6. Detalhe do livro (`/livro/:bookId`)
 

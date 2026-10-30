@@ -50,6 +50,10 @@ export async function uploadPhotos() {
       await db.pending_uploads.delete(photo.id)
       continue
     }
+    if (photo.kind === 'quote') {
+      await uploadQuotePhoto(photo, book)
+      continue
+    }
     const path = `${book.user_id}/${book.id}/${photo.kind}-${photo.taken_at}.jpg`
     const { error } = await supabase.storage.from(BUCKET).upload(path, photo.blob, { contentType: 'image/jpeg', upsert: true })
     if (error) throw error
@@ -64,6 +68,21 @@ export async function uploadPhotos() {
     })
     if (old && old !== path) void supabase.storage.from(BUCKET).remove([old]) // a antiga sobra no bucket se falhar; inofensivo
   }
+}
+
+/** Foto da citação: mesma pasta do livro, grava o caminho na citação (que sobe no push logo depois). */
+async function uploadQuotePhoto(photo: PendingUpload, book: Book) {
+  const quote = photo.quote_id ? await db.quotes.get(photo.quote_id) : undefined
+  if (!quote || quote.deleted_at) {
+    await db.pending_uploads.delete(photo.id)
+    return
+  }
+  const path = `${book.user_id}/${book.id}/quote-${quote.id}-${photo.taken_at}.jpg`
+  const { error } = await supabase.storage.from(BUCKET).upload(path, photo.blob, { contentType: 'image/jpeg', upsert: true })
+  if (error) throw error
+  const current = (await db.quotes.get(quote.id))!
+  await save('quotes', { ...current, photo_path: path })
+  await db.pending_uploads.delete(photo.id)
 }
 
 /** Capa a mostrar: a foto dela tem prioridade sobre a capa da busca. */
