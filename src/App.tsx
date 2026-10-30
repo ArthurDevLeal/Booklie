@@ -7,11 +7,13 @@ import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import { Celebration } from './components/Celebration'
+import { PullToDismiss } from './components/PullToDismiss'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
 import { sync } from './lib/sync'
 import { useRewardWatcher } from './lib/useAchievements'
+import { useBack } from './lib/useBack'
 import { PREF, usePref } from './lib/prefs'
 import AddBook from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
@@ -107,9 +109,34 @@ function Stack({ session, onboarding, profile }: StackProps) {
   const screen = TAB_PATHS.includes(location.pathname) ? 'abas' : location.pathname
   // idx do histórico do React Router: menor que o anterior = voltou
   const idx: number = window.history.state?.idx ?? 0
+  const back = useBack()
   const [nav, setNav] = useState({ screen, idx, dir: 1 })
   if (nav.screen !== screen) setNav({ screen, idx, dir: idx < nav.idx ? -1 : 1 })
   else if (nav.idx !== idx) setNav({ ...nav, idx })
+
+  const routes = (
+    <Routes location={location}>
+      <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
+      <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
+        <Route element={<WithTabBar />}>
+          {/* a tela de cada aba vem do Swiper do WithTabBar; aqui só os endereços */}
+          {TAB_PATHS.map((path) => <Route key={path} path={path} />)}
+        </Route>
+        <Route path="adicionar" element={<AddBook />} />
+        <Route path="adicionar/confirmar" element={<ConfirmBook />} />
+        <Route path="livro/:bookId" element={<BookDetail />} />
+        <Route path="jornada" element={<Journey />} />
+        <Route path="colecoes" element={<Collections />} />
+        <Route path="citacoes" element={<AllQuotes />} />
+        <Route path="conquistas" element={<Achievements />} />
+        <Route path="retrospectiva/:year?" element={<Review />} />
+        <Route path="colecao/:collectionId" element={<CollectionDetail />} />
+        <Route path="loja" element={<Shop />} />
+        <Route path="leitura/:bookId?" element={<ReadingTimer />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
 
   return (
     <AnimatePresence initial={false} custom={nav.dir}>
@@ -126,27 +153,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
         onAnimationComplete={(variant) => variant === 'center' && document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })}
         className="fixed inset-0 will-change-transform overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
       >
-        <Routes location={location}>
-          <Route path="/bem-vinda" element={session && !onboarding ? <AfterOnboarding /> : <Onboarding session={session} profile={profile} />} />
-          <Route element={session && !onboarding ? <Outlet /> : <Navigate to="/bem-vinda" replace />}>
-            <Route element={<WithTabBar />}>
-              {/* a tela de cada aba vem do Swiper do WithTabBar; aqui só os endereços */}
-              {TAB_PATHS.map((path) => <Route key={path} path={path} />)}
-            </Route>
-            <Route path="adicionar" element={<AddBook />} />
-            <Route path="adicionar/confirmar" element={<ConfirmBook />} />
-            <Route path="livro/:bookId" element={<BookDetail />} />
-            <Route path="jornada" element={<Journey />} />
-            <Route path="colecoes" element={<Collections />} />
-            <Route path="citacoes" element={<AllQuotes />} />
-            <Route path="conquistas" element={<Achievements />} />
-            <Route path="retrospectiva/:year?" element={<Review />} />
-            <Route path="colecao/:collectionId" element={<CollectionDetail />} />
-            <Route path="loja" element={<Shop />} />
-            <Route path="leitura/:bookId?" element={<ReadingTimer />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
+        {/* telas que sobem de baixo descem puxando no topo; as abas e as boas-vindas não */}
+        {screen === 'abas' || screen === '/bem-vinda' ? routes : <PullToDismiss enabled onDismiss={back}>{routes}</PullToDismiss>}
       </motion.div>
     </AnimatePresence>
   )

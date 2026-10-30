@@ -27,6 +27,8 @@ Regra de entrada: sem sessão → `/bem-vinda`. Com sessão e `profiles.onboarde
 
 ---
 
+**Voltar puxando:** toda tela que sobe de baixo (livro, jornada, coleções, citações, conquistas, retrospectiva, lojinha…) desce com o dedo quando a rolagem está no topo; soltar depois de 120 px (ou num puxão rápido) volta para a anterior, senão ela volta para o lugar. Gesto de lado fica com o carrossel. Abas e boas-vindas não têm.
+
 ## 1. Onboarding (`/bem-vinda`)
 
 Passos em tela cheia, com a ilustração do ícone da Amelie e um indicador de passo.
@@ -126,6 +128,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 - **Compartilhar citação** (painel `citacao&citacao=…`): prévia do PNG; Mostrar Foto/Texto (quando tem os dois), Fundo Transparente (story) ou Cartão rosinha (WhatsApp, que pinta o transparente de preto), cor do texto (só no transparente) e marca BookLie. "Enviar ou salvar" abre o compartilhar do iPhone; "Copiar para o story" copia a imagem.
 
 ## 6. Detalhe do livro (`/livro/:bookId`)
+- Voltar e ⋯ ficam presos no topo ao rolar (sticky), por cima do conteúdo.
 
 Layout da tela "Boku no Hero" da referência 01:
 

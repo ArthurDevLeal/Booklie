@@ -103,7 +103,8 @@ export default function BookDetail() {
       </div>
 
       <div className="relative flex flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
-        <div className="flex justify-between">
+        {/* presos no topo ao rolar: voltar e ⋯ sem precisar subir a tela toda; o meio deixa o toque passar */}
+        <div className="pointer-events-none sticky top-[calc(env(safe-area-inset-top)+12px)] z-20 flex justify-between [&>*]:pointer-events-auto">
           <IconButton aria-label="Voltar" onClick={back}>
             <ChevronLeft size={22} aria-hidden />
           </IconButton>
