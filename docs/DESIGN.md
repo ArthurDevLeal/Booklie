@@ -147,7 +147,7 @@ Espaçamento: grade de 4 px. Margem lateral das telas: 20 px.
 
 ## 6. Movimento
 
-- **% subindo:** contador de 600 ms com `ease-out` + barra com `transition: width 600ms`.
+- **% subindo:** `CountUp` usa o NumberFlow (`@number-flow/react`): os dígitos rolam como odômetro, do zero ao abrir e do antigo ao novo depois de registrar; barra com `transition: width 600ms`.
 - **Sheet:** sobe em 350 ms com `cubic-bezier(0.32, 0.72, 0, 1)` (curva parecida com a do iOS).
 - **Comemoração:** confete leve em CSS (≈ 24 pedaços rosa/dourado, 1,2 s) + banner de vidro com a mensagem.
 - **Transição de telas:** detalhe entra deslizando da direita (View Transitions API quando houver; senão, nada).
@@ -170,7 +170,7 @@ Espaçamento: grade de 4 px. Margem lateral das telas: 20 px.
 
 **Canvas:** https://claude.ai/artifact/DDUPwr1GvjkZpuSw4AYQvq. As telas de lá estão no tema rosa antigo (v2, 28/10/2026). Desde o redesign de 30/10/2026 a fonte da verdade das cores é `src/styles/tokens.css`; o canvas vale só para layout. As capas são placeholders desenhados (blocos de cor + título); no app vêm as capas reais.
 
-**Tela Hoje (redesign):** topo em campo vinho com a capa do livro à vista em duotone vinho por trás (filtro, sem mix-blend), carrossel com a capa, título e a % gigante, e uma pílula branca "Registrar leitura" para o livro à vista. A gaveta sobe por cima: balão da Amelie, card com as páginas que faltam (número grande), foguinho, barra da meta e a semana; atalhos em pílulas (conversa, hora da leitura, lojinha) e a fila em capas lado a lado.
+**Tela Hoje (redesign):** topo em campo vinho vivo (`WineField`: gradiente de malha em WebGL do Paper Shaders, com grão, puxando um pouco a cor do livro à vista; para quando a tela está coberta ou com menos movimento), o livro à vista em 3D (`Book3D`: capa virada com o corte das páginas, grossura pelo número de páginas), carrossel com a capa, título e a % gigante, e uma pílula branca "Registrar leitura" para o livro à vista. A gaveta sobe por cima: balão da Amelie, card com as páginas que faltam (número grande), foguinho, barra da meta e a semana; atalhos em pílulas (conversa, hora da leitura, lojinha) e a fila em capas lado a lado.
 
 
 Ordem em que as telas foram desenhadas (todas já existem no canvas, no tema claro):

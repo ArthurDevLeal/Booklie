@@ -22,7 +22,7 @@ React + TypeScript + Vite, Tailwind v4 (tokens em variáveis CSS), Motion, Dexie
 - Cores só pelos tokens (`bg-surface`, `text-accent`...). Nada de hex solto em componente.
 - Vidro só nos lugares listados em DESIGN §3.
 - Textos visíveis em PT-BR; mensagens da Amelie só vindas de `MESSAGES.md`/`messages.ts`. Única exceção: as respostas do chat, geradas por IA com a persona da Amelie (`supabase/functions/chat`). Ações propostas pelo chat só gravam depois que ela confirma no cartão.
-- Sem gerenciador de estado global, sem biblioteca de componentes. Animação com Motion (`motion/react`, nunca `framer-motion`); o `MotionConfig reducedMotion="user"` fica no App.
+- Sem gerenciador de estado global. Componentes e pacotes externos de UI (shadcn, 21st.dev, Magic UI, NumberFlow, shaders...) são permitidos quando deixam o design melhor: copie ou instale, depois adapte aos tokens (nada de cor solta) e ao `prefers-reduced-motion`. Animação com Motion (`motion/react`, nunca `framer-motion`); o `MotionConfig reducedMotion="user"` fica no App.
 - Painel (sheet) abre pelo endereço com `usePanel` (`?painel=…`): o voltar fecha e o link abre direto.
 
 ## Comandos (depois do scaffold)

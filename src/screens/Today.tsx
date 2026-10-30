@@ -1,14 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bone, Flame, MessageCircleHeart, Search, Snowflake, Timer, type LucideIcon } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Amelie, EmptyState } from '../components/Amelie'
+import { Book3D } from '../components/Book3D'
 import { BookCover } from '../components/BookCover'
 import { Button } from '../components/Button'
 import { CountUp } from '../components/CountUp'
 import { IconButton } from '../components/IconButton'
 import { Notices, ShopEntry } from '../components/Notices'
+import { WineField } from '../components/WineField'
 import { Sheet } from '../components/Sheet'
 import { coverOf } from '../lib/photos'
 import { formatLongDay, hourIn } from '../lib/day'
@@ -88,27 +90,10 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
     <main className="relative overflow-x-clip">
       {/* topo em campo vinho (o pano da Amelie), com a capa do livro ativo em duotone vinho por trás */}
       <div className="relative isolate pb-14 text-on-dark">
-        {/* camada própria: sem ela o desfoque da capa saía em faixas por baixo do carrossel (que rola e vira camada) */}
-        <div aria-hidden className="absolute inset-x-0 top-0 -bottom-10 -z-10 overflow-hidden bg-wine will-change-transform">
-          {/* troca de livro: a capa nova surge por cima enquanto a antiga some (cruzado, sem piscar) */}
-          <AnimatePresence initial={false}>
-            {current && coverOf(current.book) && (
-              <motion.img
-                key={current.book.id}
-                src={coverOf(current.book)}
-                alt=""
-                decoding="async"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.24 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
-                // duotone por filtro (cinza → sépia → girado até o vinho): mix-blend-mode quebrava em faixas sob o carrossel
-                className="absolute inset-0 size-full scale-125 object-cover blur-[30px] grayscale sepia hue-rotate-[300deg] saturate-200"
-              />
-            )}
-          </AnimatePresence>
-          {/* luz rosada no canto de cima e o vinho escurecendo embaixo: o pano ganha volume */}
-          <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_85%_0%,color-mix(in_srgb,var(--bow)_22%,transparent),transparent_65%),linear-gradient(180deg,transparent_30%,var(--wine-deep))]" />
+        {/* o pano vinho vivo, puxando um pouco a cor do livro à vista; escurece embaixo para a gaveta */}
+        <div aria-hidden className="absolute inset-x-0 top-0 -bottom-10 -z-10 overflow-hidden">
+          <WineField tint={current?.book.spine_color} className="absolute inset-0" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent from-40% to-wine-deep/90" />
         </div>
 
         <header className="flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
@@ -264,7 +249,7 @@ function ReadingCard({ item: { book, logs } }: { item: ShelfItem }) {
   return (
     <article className="flex w-[calc(100%-36px)] shrink-0 snap-start gap-4">
       <Link to={`/livro/${book.id}`} aria-label={`Abrir ${book.title}`} className="shrink-0">
-        <BookCover title={book.title} url={coverOf(book)} color={book.spine_color} className="w-[112px] shadow-[0_18px_36px_rgb(0_0_0/0.35)]" />
+        <Book3D title={book.title} url={coverOf(book)} color={book.spine_color} pages={book.page_count} width={108} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <div>

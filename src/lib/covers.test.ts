@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorFor, inkOn, photoSpineSize, spineSize } from './covers'
+import { colorFor, inkOn, mixHex, photoSpineSize, spineSize } from './covers'
 
 describe('covers', () => {
   it('a mesma capa sempre ganha a mesma cor', () => {
@@ -27,5 +27,11 @@ describe('covers', () => {
   it('texto claro em capa escura e escuro em capa clara', () => {
     expect(inkOn('#1F3A5F')).toBe('white')
     expect(inkOn('#E8E2D0')).toBe('var(--ink-dark)')
+  })
+
+  it('mistura duas cores na proporção pedida', () => {
+    expect(mixHex('#ffffff', '#000000', 1)).toBe('#ffffff')
+    expect(mixHex('#ffffff', '#000000', 0)).toBe('#000000')
+    expect(mixHex('#9E1F52', '#FFA6C6', 0.5)).toBe('#cf638c')
   })
 })

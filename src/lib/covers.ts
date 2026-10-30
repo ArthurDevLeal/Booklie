@@ -56,3 +56,9 @@ export function inkOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? 'var(--ink-dark)' : 'white'
 }
+
+/** Mistura duas cores #rrggbb, `k` da primeira (o shader do Hoje precisa de cor pronta, não de var()). */
+export function mixHex(a: string, b: string, k: number) {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
+  return `#${[0, 1, 2].map((i) => Math.round(ch(a, i) * k + ch(b, i) * (1 - k)).toString(16).padStart(2, '0')).join('')}`
+}

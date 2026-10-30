@@ -144,7 +144,7 @@ function buildSlides(r: ReviewData): Slide[] {
         <div className="flex flex-col gap-3">
           <p className="text-xl font-semibold text-ink-body">Foram</p>
           <p className="font-display text-[88px] leading-none font-bold tracking-[-2px] text-rose-ink-strong tabular-nums">
-            <CountUp value={r.pages} format={number.format} />
+            <CountUp value={r.pages} />
           </p>
           <p className="font-display text-[30px] font-bold">páginas</p>
           <p className="mt-2 text-[19px] text-ink-body">
