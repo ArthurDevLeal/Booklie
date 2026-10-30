@@ -124,7 +124,8 @@ export function ConfirmBook() {
       }],
     ])
     for (const [kind, blob] of Object.entries(photos)) await addPhoto(bookId, kind as PendingUpload['kind'], blob)
-    navigate(`/livro/${bookId}`, { replace: true })
+    // sem foto da lombada ainda: o livro abre perguntando se ela quer tirar agora (a prateleira fica com a lombada de verdade)
+    navigate(photos.spine ? `/livro/${bookId}` : `/livro/${bookId}?painel=lombada`, { replace: true })
   }
 
   return (

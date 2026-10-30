@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Ellipsis, Pencil, Share } from 'lucide-react'
+import { ChevronLeft, Ellipsis, Library, Pencil, Share } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -10,7 +10,7 @@ import { ProgressBar } from '../components/ProgressBar'
 import { Segmented } from '../components/Segmented'
 import { Stars } from '../components/Stars'
 import { Swap } from '../components/Swap'
-import { coverOf, largeCover } from '../lib/photos'
+import { addPhoto, coverOf, largeCover } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatDay } from '../lib/day'
 import { db, rereadBook, resumeReading, startReading, type Book, type Reading, type ReadingLog } from '../lib/db'
@@ -29,6 +29,7 @@ import { BookQuotes } from './Quotes'
 import { EmptyState } from '../components/Amelie'
 import * as Form from '../components/Form'
 import { Sheet } from '../components/Sheet'
+import { ScanCrop } from './ScanCrop'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
 type Tab = 'details' | 'history' | 'quotes' | 'similar'
@@ -178,6 +179,9 @@ export default function BookDetail() {
       </div>
 
       <BookMenu book={book} reading={reading} today={today} />
+      <Sheet open={panel.panel === 'lombada'} onClose={panel.close} title="Tirar foto da lombada?" subtitle={book.title}>
+        <SpinePrompt bookId={book.id} onClose={panel.close} />
+      </Sheet>
       <Sheet open={panel.panel === 'comecar'} onClose={panel.close} title="Começar a ler" subtitle={book.title}>
         <StartForm onStart={async (target) => {
           await startReading(reading, today, target)
@@ -196,6 +200,45 @@ export default function BookDetail() {
       <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} />}</AnimatePresence>
       <ShareSticker bookId={book.id} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
     </main>
+  )
+}
+
+/** Logo depois de adicionar: oferece a foto da lombada, que já vira a lombada da prateleira com a cor certa. */
+function SpinePrompt({ bookId, onClose }: { bookId: string; onClose: () => void }) {
+  const [file, setFile] = useState<File | null>(null)
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[15px] leading-snug text-ink-body">Com a foto da lombada, o livro aparece na prateleira do jeito que está na sua estante de verdade. Dá para tirar depois no lápis.</p>
+      <label className="mt-2 flex h-[54px] cursor-pointer items-center justify-center gap-2 rounded-full bg-wine text-[17px] font-semibold text-on-wine shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_10px_24px_var(--shadow-wine)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rose-ink">
+        <Library size={20} aria-hidden />
+        Tirar foto da lombada
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          onChange={(e) => {
+            const picked = e.target.files?.[0]
+            e.target.value = '' // a mesma foto de novo dispara o change
+            if (picked) setFile(picked)
+          }}
+        />
+      </label>
+      <Button variant="text" onClick={onClose}>
+        Agora não
+      </Button>
+      <ScanCrop
+        file={file}
+        spine
+        title="Recortar a lombada"
+        onClose={() => setFile(null)}
+        onDone={(blob) => {
+          void addPhoto(bookId, 'spine', blob)
+          setFile(null)
+          onClose()
+        }}
+      />
+    </div>
   )
 }
 
