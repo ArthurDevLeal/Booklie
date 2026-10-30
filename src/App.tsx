@@ -1,8 +1,8 @@
 import type { Session } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AnimatePresence, MotionConfig, motion, useIsPresent, usePresenceData, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, NavigationType, UNSAFE_LocationContext, type Location } from 'react-router'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
@@ -130,6 +130,21 @@ function ScreenLayer({ children }: { children: ReactNode }) {
   )
 }
 
+/**
+ * As abas com o endereço congelado: dentro delas, useLocation devolve o último endereço de aba.
+ * Pelo contexto direto, não por <Routes location>: o Routes escuta o endereço de verdade e entregava um objeto novo
+ * a cada navegação, re-renderizando as 4 abas (as Estatísticas recalculavam o ano inteiro a cada volta).
+ * memo: o inert de fora muda sem re-renderizar nada aqui dentro.
+ */
+const TabLayer = memo(function TabLayer({ location }: { location: Location }) {
+  const value = useMemo(() => ({ location, navigationType: NavigationType.Pop }), [location])
+  return (
+    <UNSAFE_LocationContext.Provider value={value}>
+      <WithTabBar />
+    </UNSAFE_LocationContext.Provider>
+  )
+})
+
 type StackProps = { session: Session | null; onboarding: boolean; profile: ProfileRow | null | undefined }
 
 /**
@@ -144,7 +159,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
   const idx: number = window.history.state?.idx ?? 0
   const back = useBack()
   const [nav, setNav] = useState({ screen, idx, dir: 1 })
-  if (nav.screen !== screen) setNav({ screen, idx, dir: idx < nav.idx ? -1 : 1 })
+  // voltar para as abas sempre desce a tela de cima (mesmo num replace, que não muda o idx)
+  if (nav.screen !== screen) setNav({ screen, idx, dir: screen === 'abas' || idx < nav.idx ? -1 : 1 })
   else if (nav.idx !== idx) setNav({ ...nav, idx })
 
   const routes = (
@@ -171,13 +187,32 @@ function Stack({ session, onboarding, profile }: StackProps) {
     </Routes>
   )
 
+  const signedIn = !!session && !onboarding
+  const covered = screen !== 'abas'
+  // endereço que as abas enxergam: o último delas. Coberta, a aba não re-renderiza a cada tela aberta por cima
+  // voltar para a mesma aba devolve a mesma entrada do histórico (mesma key): nada muda, nada re-renderiza
+  const [tabLocation, setTabLocation] = useState(location)
+  if (!covered && location.key !== tabLocation.key) setTabLocation(location)
+
   return (
-    <AnimatePresence initial={false} custom={nav.dir}>
-      <ScreenLayer key={screen}>
-        {/* telas que sobem de baixo descem puxando no topo; as abas e as boas-vindas não */}
-        {screen === 'abas' || screen === '/bem-vinda' ? routes : <PullToDismiss enabled onDismiss={back}>{routes}</PullToDismiss>}
-      </ScreenLayer>
-    </AnimatePresence>
+    <>
+      {/* as abas ficam sempre montadas por baixo, paradas: voltar só desce a tela de cima. Desmontar e montar
+          as 4 abas (carrossel, calendário, estante) a cada volta travava o começo da descida no iPhone.
+          De quebra, cada aba guarda a rolagem. Coberta, fica inert (sem foco nem leitor de tela). */}
+      {signedIn && (
+        <div data-screen inert={covered} aria-hidden={covered || undefined} className="fixed inset-0 isolate overflow-hidden bg-bg">
+          <TabLayer location={tabLocation} />
+        </div>
+      )}
+      <AnimatePresence initial={false} custom={nav.dir}>
+        {!(signedIn && screen === 'abas') && (
+          <ScreenLayer key={screen}>
+            {/* telas que sobem de baixo descem puxando no topo; as boas-vindas não */}
+            {screen === 'abas' || screen === '/bem-vinda' ? routes : <PullToDismiss enabled onDismiss={back}>{routes}</PullToDismiss>}
+          </ScreenLayer>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 
