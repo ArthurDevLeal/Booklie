@@ -61,6 +61,8 @@ function WithTabBar() {
         className="h-full"
         initialSlide={Math.max(index, 0)}
         speed={reduced ? 0 : 350}
+        // sem puxar além das pontas: o Hoje não arrasta para a esquerda nem o Perfil para a direita
+        resistanceRatio={0}
         // carrossel que rola de lado dentro da aba fica com o arrasto
         noSwipingSelector=".overflow-x-auto"
         onSwiper={setSwiper}
