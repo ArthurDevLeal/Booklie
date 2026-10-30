@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowUp, Check, Square } from 'lucide-react'
+import { ArrowUp, Check, Square, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Amelie } from '../components/Amelie'
 import { BookCover } from '../components/BookCover'
 import { Button } from '../components/Button'
+import { IconButton } from '../components/IconButton'
 import { ProgressBar } from '../components/ProgressBar'
 import { Sheet } from '../components/Sheet'
 import { searchGoogleBooks, searchOpenLibrary, type BookCandidate } from '../lib/books-api'
@@ -25,7 +26,19 @@ type Stream = { text: string; state: 'thinking' | 'streaming' | 'limit' | 'faile
 /** Chat com a Amelie (IA), painel `chat` do Hoje. Ações viram cartões: só gravam quando ela confirma. */
 export function ChatSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Amelie" subtitle="A conversa passa por um serviço externo" cover={<Amelie className="size-11 shrink-0" />}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Amelie"
+      subtitle="A conversa passa por um serviço externo"
+      cover={<Amelie className="size-11 shrink-0" />}
+      // com a conversa longa sobra pouco fundo para tocar fora: fechar à vista
+      action={
+        <IconButton aria-label="Fechar conversa" onClick={onClose} className="self-start">
+          <X size={20} aria-hidden />
+        </IconButton>
+      }
+    >
       <Chat />
     </Sheet>
   )
@@ -275,6 +288,8 @@ function Problem({ text, onRetry }: { text: string; onRetry?: () => void }) {
 
 // ===== cartões de ação =====
 
+const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+
 const answer = (call: ToolCall, content: string) => addChatMessages([{ role: 'tool', content, tool_call_id: call.id }])
 
 function ActionCard({ call, answer: done }: { call: ToolCall; answer?: string }) {
@@ -388,6 +403,7 @@ function LogCard({ call }: { call: ToolCall }) {
 function AddCard({ call }: { call: ToolCall }) {
   const navigate = useNavigate()
   const args = argsOf<AddArgs>(call)
+  const title = args.titulo ?? ''
   const term = [args.titulo, args.autor].filter(Boolean).join(' ')
   // undefined = buscando; null = nada encontrado
   const [found, setFound] = useState<BookCandidate | null>()
@@ -398,10 +414,12 @@ function AddCard({ call }: { call: ToolCall }) {
     Promise.allSettled([searchOpenLibrary(term, ctrl.signal), searchGoogleBooks(term, ctrl.signal)]).then(([ol, gb]) => {
       if (ctrl.signal.aborted) return
       const all = [...(ol.status === 'fulfilled' ? ol.value : []), ...(gb.status === 'fulfilled' ? gb.value : [])]
-      setFound(all[0] ?? null)
+      // a edição com o título que a Amelie disse (em português) antes do primeiro resultado, que costuma ser o original
+      const want = plain(title)
+      setFound(all.find((c) => plain(c.title) === want) ?? all.find((c) => plain(c.title).includes(want)) ?? all[0] ?? null)
     })
     return () => ctrl.abort()
-  }, [term])
+  }, [term, title])
 
   const searchMyself = async () => {
     await answer(call, 'Ela foi procurar o livro na busca.')
@@ -453,9 +471,8 @@ function AddCard({ call }: { call: ToolCall }) {
             await answer(call, `Ela abriu a tela para adicionar ${found.title} em Quero ler.`)
             return navigate('/adicionar/confirmar', { state: { ...found, status: 'want' } })
           }
+          // já salvo: fica na conversa (abrir o livro por trás embaralhava o voltar e o fechar do chat)
           await answer(call, `Adicionado em Quero ler: ${found.title}.`)
-          // já salvo: abre o livro com o menu ⋯ para ela ajustar (editar, coleções…)
-          navigate(`/livro/${bookId}?painel=menu`)
         }}
       >
         {saving ? 'Adicionando…' : 'Adicionar em Quero ler'}

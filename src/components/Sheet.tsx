@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-type Props = { open: boolean; onClose: () => void; title: string; subtitle?: string; cover?: ReactNode; children: ReactNode }
+type Props = { open: boolean; onClose: () => void; title: string; subtitle?: string; cover?: ReactNode; action?: ReactNode; children: ReactNode }
 
 const SPRING = { type: 'spring', bounce: 0, visualDuration: 0.35 } as const
 const rise = { down: { y: '100%' }, up: { y: 0 } }
@@ -19,7 +19,7 @@ export function Sheet({ open, ...props }: Props) {
   return <AnimatePresence propagate>{open && <Panel key="sheet" {...props} />}</AnimatePresence>
 }
 
-function Panel({ onClose, title, subtitle, cover, children }: Omit<Props, 'open'>) {
+function Panel({ onClose, title, subtitle, cover, action, children }: Omit<Props, 'open'>) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   // o pai recria o onClose a cada render; o efeito de abrir/fechar roda uma vez só
@@ -105,12 +105,13 @@ function Panel({ onClose, title, subtitle, cover, children }: Omit<Props, 'open'
           </div>
           <div className="mb-4 flex items-center gap-3">
             {cover}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 id={titleId} className="font-display text-xl font-bold">
                 {title}
               </h2>
               {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
             </div>
+            {action}
           </div>
           {children}
         </div>
