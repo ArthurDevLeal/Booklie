@@ -1,9 +1,13 @@
 // Chat com a Amelie (IA): o resumo que vai junto de cada mensagem, o streaming da Edge Function `chat` e o histórico.
 // Os dados vão como resumo derivado (reading.ts), nunca os registros brutos.
-import type { ChatMessage, ReadingLog } from './db'
+import { findSynopsis, type BookCandidate } from './books-api'
+import { spineColor } from './covers'
+import { db, saveMany, type ChatMessage, type ReadingLog } from './db'
 import { currentPage, dailyGoal, percent, streak, totalLeftToday, yearTotals } from './reading'
 import type { ShelfItem } from './shelf'
 import { supabase } from './supabase'
+import { currentUserId } from './sync'
+import { clip } from './text'
 
 export type ToolCall = NonNullable<ChatMessage['tool_calls']>[number]
 export type Reply = { content: string; tool_calls: ToolCall[] }
@@ -138,4 +142,31 @@ export async function sendChat(messages: ChatMessage[], context: string, onText:
   const tool_calls = sse.reply.tool_calls.filter((c) => c?.function.name).map((c) => ({ ...c, id: c.id || crypto.randomUUID() }))
   if (!sse.reply.content.trim() && !tool_calls.length) throw new ChatError('failed')
   return { content: sse.reply.content, tool_calls }
+}
+
+/**
+ * "Adicionar em Quero ler" do chat: grava livro e leitura juntos, como o Confirmar.
+ * Devolve o id do livro (o que já estava na estante, se for repetido) ou null sem número de páginas (aí vai pelo Confirmar).
+ */
+export async function addWantBook(c: BookCandidate) {
+  const same = (t: string) => t.trim().toLowerCase()
+  const existing = await db.books.filter((b) => !b.deleted_at && ((!!c.isbn13 && b.isbn13 === c.isbn13) || same(b.title) === same(c.title))).first()
+  if (existing) return existing.id
+  if (!c.pageCount || c.pageCount > 20000) return null
+  const [userId, synopsis, color] = await Promise.all([currentUserId(), findSynopsis(c), spineColor(c.coverUrl, c.title)])
+  const now = new Date().toISOString()
+  const bookId = crypto.randomUUID()
+  await saveMany([
+    ['books', {
+      id: bookId, user_id: userId, source: c.source, source_id: c.sourceId, isbn13: c.isbn13 ?? null,
+      title: clip(c.title.trim(), 300), authors: c.authors, publisher: c.publisher ?? null, published_year: c.year ?? null,
+      synopsis: synopsis ? clip(synopsis, 10000) : null, subjects: c.subjects, page_count: c.pageCount,
+      cover_url: c.coverUrl ?? null, cover_path: null, spine_path: null, spine_color: color, created_at: now, deleted_at: null,
+    }],
+    ['readings', {
+      id: crypto.randomUUID(), user_id: userId, book_id: bookId, reading_number: 1, status: 'want',
+      started_on: null, target_end_on: null, finished_on: null, rating: null, review: null, created_at: now, deleted_at: null,
+    }],
+  ])
+  return bookId
 }

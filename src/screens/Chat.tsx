@@ -9,7 +9,7 @@ import { Button } from '../components/Button'
 import { ProgressBar } from '../components/ProgressBar'
 import { Sheet } from '../components/Sheet'
 import { searchGoogleBooks, searchOpenLibrary, type BookCandidate } from '../lib/books-api'
-import { argsOf, ChatError, chatContext, pendingCalls, sendChat, type AddArgs, type LogArgs, type ToolCall } from '../lib/chat'
+import { addWantBook, argsOf, ChatError, chatContext, pendingCalls, sendChat, type AddArgs, type LogArgs, type ToolCall } from '../lib/chat'
 import { today as todayIn } from '../lib/day'
 import { addChatMessages, addLog, clearChat, db, type ChatMessage } from '../lib/db'
 import { CHAT } from '../lib/messages'
@@ -149,6 +149,15 @@ function Chat() {
           </>
         )}
         {unanswered && <Problem text={CHAT.failed} onRetry={run} />}
+        {!stream && online && last?.role === 'assistant' && !last.tool_calls && last.content.trim().endsWith('?') && (
+          <div className="flex gap-2 self-start">
+            {['Sim', 'Não'].map((r) => (
+              <button key={r} type="button" onClick={() => void send(r)} className="h-9 rounded-full bg-accent-soft px-4 text-[15px] font-semibold text-rose-ink-strong active:scale-[0.96]">
+                {r}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {online ? (
@@ -382,6 +391,7 @@ function AddCard({ call }: { call: ToolCall }) {
   const term = [args.titulo, args.autor].filter(Boolean).join(' ')
   // undefined = buscando; null = nada encontrado
   const [found, setFound] = useState<BookCandidate | null>()
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     const ctrl = new AbortController()
@@ -431,13 +441,24 @@ function AddCard({ call }: { call: ToolCall }) {
       </div>
       <Button
         variant="compact"
+        disabled={saving}
         onClick={async () => {
-          await answer(call, `Ela abriu a tela para adicionar ${found.title} em Quero ler.`)
-          // a mesma tela do Confirmar, já como Quero ler: confere páginas, livro repetido e salva
-          navigate('/adicionar/confirmar', { state: { ...found, status: 'want' } })
+          setSaving(true)
+          const bookId = await addWantBook(found).catch((error) => {
+            console.error('não salvou o livro do chat', error)
+            return null
+          })
+          if (!bookId) {
+            // sem número de páginas não dá para salvar direto: o Confirmar pede
+            await answer(call, `Ela abriu a tela para adicionar ${found.title} em Quero ler.`)
+            return navigate('/adicionar/confirmar', { state: { ...found, status: 'want' } })
+          }
+          await answer(call, `Adicionado em Quero ler: ${found.title}.`)
+          // já salvo: abre o livro com o menu ⋯ para ela ajustar (editar, coleções…)
+          navigate(`/livro/${bookId}?painel=menu`)
         }}
       >
-        Adicionar em Quero ler
+        {saving ? 'Adicionando…' : 'Adicionar em Quero ler'}
       </Button>
       <div className="flex justify-between">
         <TextAction onClick={searchMyself}>
