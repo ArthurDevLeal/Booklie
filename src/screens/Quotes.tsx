@@ -1,4 +1,4 @@
-import { Camera, ChevronLeft, Copy, Pencil, Plus, Share } from 'lucide-react'
+import { Camera, ChevronLeft, ClipboardType, Copy, Pencil, Plus, ScanText, Share } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { EmptyState } from '../components/Amelie'
 import { Button } from '../components/Button'
@@ -7,6 +7,7 @@ import { IconButton } from '../components/IconButton'
 import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
 import type { Book } from '../lib/db'
+import { readPhoto } from '../lib/ocr'
 import { drawQuoteSticker, type Backing, type QuoteMode } from '../lib/quoteSticker'
 import { canSave, deleteQuote, MAX_QUOTE, saveQuote, useQuotes, type QuoteItem } from '../lib/quotes'
 import { loadCover, toPng, type Brand, type Ink } from '../lib/sticker'
@@ -121,6 +122,7 @@ function QuoteForm({ book, item, onDone }: { book: Book; item?: QuoteItem; onDon
   const [file, setFile] = useState<File | null>(null)
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const [reading, setReading] = useState<'busy' | 'empty' | 'failed' | null>(null)
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo])
 
   const shown = photo?.url ?? item?.photo
@@ -130,6 +132,19 @@ function QuoteForm({ book, item, onDone }: { book: Book; item?: QuoteItem; onDon
     const f = e.target.files?.[0]
     e.target.value = '' // a mesma foto de novo dispara o change
     if (f) setFile(f)
+  }
+
+  /** Preenche o trecho com o texto da foto; se ela já digitou algo, pergunta antes de trocar. */
+  async function transcribe(image: Blob | string, current: string) {
+    if (current.trim() && !confirm('Trocar o trecho pelo texto da foto?')) return
+    setReading('busy')
+    try {
+      const read = await readPhoto(image)
+      if (read) setText(read.slice(0, MAX_QUOTE))
+      setReading(read ? null : 'empty')
+    } catch {
+      setReading('failed')
+    }
   }
 
   async function onSave() {
@@ -166,6 +181,28 @@ function QuoteForm({ book, item, onDone }: { book: Book; item?: QuoteItem; onDon
           <input type="file" accept="image/*" capture="environment" onChange={pick} className="sr-only" />
         </label>
       )}
+      {shown && (
+        <div className="flex flex-col gap-1.5">
+          <button
+            type="button"
+            disabled={reading === 'busy'}
+            onClick={() => void transcribe(photo?.blob ?? shown, text)}
+            className="press flex h-9 items-center gap-1.5 self-start rounded-full border border-rose bg-surface pr-3.5 pl-2.5 text-sm font-bold text-rose-ink-strong disabled:opacity-60"
+          >
+            <ScanText size={18} aria-hidden />
+            {reading === 'busy' ? 'Lendo a foto…' : 'Transcrever da foto'}
+          </button>
+          <p aria-live="polite" className="text-[13px] text-ink-2">
+            {reading === 'failed'
+              ? 'Não deu para ler a foto. Na primeira vez precisa de internet.'
+              : reading === 'empty'
+                ? 'Não achei texto na foto. Tente recortar mais perto do trecho.'
+                : reading === 'busy'
+                  ? 'Na primeira vez demora um pouquinho mais.'
+                  : 'Confira o texto: a leitura pode trocar uma letra ou outra.'}
+          </p>
+        </div>
+      )}
       <Form.TextArea
         label={shown ? 'Trecho (opcional)' : 'Ou digite o trecho'}
         value={text}
@@ -195,6 +232,7 @@ function QuoteForm({ book, item, onDone }: { book: Book; item?: QuoteItem; onDon
         onDone={(blob) => {
           setPhoto({ blob, url: URL.createObjectURL(blob) })
           setFile(null)
+          if (!text.trim()) void transcribe(blob, text) // foto nova e trecho vazio: já transcreve
         }}
       />
     </div>
@@ -230,7 +268,7 @@ function QuoteShare({ item, onEdit }: { item: QuoteItem; onEdit: () => void }) {
   const [brand, setBrand] = useState<Brand>('both')
   const [img, setImg] = useState<{ src: string | undefined; img: HTMLImageElement | null }>()
   const [png, setPng] = useState<{ blob: Blob; url: string } | null>(null)
-  const [status, setStatus] = useState<'copied' | 'copy-failed' | 'share-failed' | null>(null)
+  const [status, setStatus] = useState<'copied' | 'text-copied' | 'copy-failed' | 'share-failed' | null>(null)
   const drawId = useRef(0)
 
   const both = !!photo && !!quote.text
@@ -264,6 +302,15 @@ function QuoteShare({ item, onEdit }: { item: QuoteItem; onEdit: () => void }) {
     navigator.clipboard
       .write([new ClipboardItem({ 'image/png': png.blob })])
       .then(() => setStatus('copied'))
+      .catch(() => setStatus('copy-failed'))
+  }
+
+  function copyText() {
+    if (!quote.text) return
+    setStatus(null)
+    navigator.clipboard
+      .writeText(quote.text)
+      .then(() => setStatus('text-copied'))
       .catch(() => setStatus('copy-failed'))
   }
 
@@ -321,10 +368,18 @@ function QuoteShare({ item, onEdit }: { item: QuoteItem; onEdit: () => void }) {
           <Copy size={20} aria-hidden />
           Copiar para o story
         </Button>
-        <p aria-live="polite" className={`min-h-10 text-center text-sm ${status === 'copied' ? 'font-semibold text-green-ink' : status ? 'text-amber-ink' : 'text-ink-2'}`}>
+        {quote.text && (
+          <Button variant="secondary" onClick={copyText}>
+            <ClipboardType size={20} aria-hidden />
+            Copiar só o texto
+          </Button>
+        )}
+        <p aria-live="polite" className={`min-h-10 text-center text-sm ${status === 'copied' || status === 'text-copied' ? 'font-semibold text-green-ink' : status ? 'text-amber-ink' : 'text-ink-2'}`}>
           {status === 'copied'
             ? 'Copiado! No story, toque e segure na tela e escolha Colar.'
-            : status === 'copy-failed'
+            : status === 'text-copied'
+              ? 'Texto copiado! Cole na legenda ou numa caixa de texto do story.'
+              : status === 'copy-failed'
               ? 'Não deu para copiar. Use Enviar ou salvar.'
               : status === 'share-failed'
                 ? 'Não deu para compartilhar. Tente de novo.'
