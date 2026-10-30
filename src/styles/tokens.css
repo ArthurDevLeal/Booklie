@@ -47,39 +47,38 @@
   --preview-check: #E7E0E3;
   --preview-light: linear-gradient(160deg, #F6E7D8, #E9C9B9 55%, #CFA79A);
   --preview-dark:  linear-gradient(160deg, #2E3448, #1C1F2B 60%, #3B2A33);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-/* escuro: segue o ajuste do iPhone. Mesmos papéis; o vinho continua campo, o rosa do laço vira a tinta */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg:          #110A0D;
-    --surface:     #1D1418;
-    --surface-2:   #2B2026;
-    --text:        #F7EEF2;
-    --text-2:      #A8979E;
-    --text-body:   #D9CAD0;
-    --separator:   #34282E;
-    --rose:        #3D1A2A;
-    --rose-ink:    #FF8FB8;
-    --rose-ink-strong: #FFC4D9;
-    --wine:        #A8225A;
-    --wine-deep:   #3E0820;
-    --amber-soft:  #3A2810;
-    --amber-ink:   #FFC56B;
-    --green-ink:   #74D49C;
-    --wood:        #3A2B26;
-    --wood-2:      #2A1F1B;
-    --glass-bg:    rgb(52 38 45 / 0.55);
-    --glass-border:rgb(255 255 255 / 0.14);
-    --glass-shine: rgb(255 255 255 / 0.22);
-    --glass-sheen: rgb(255 255 255 / 0.08);
-    --glass-edge:  rgb(0 0 0 / 0.5);
-    --shadow-tint: rgb(0 0 0 / 0.45);
-    --shadow-wine: rgb(0 0 0 / 0.5);
-    --shadow-dark: rgb(0 0 0 / 0.5);
-    --preview-check: #2B2026;
-  }
+/* escuro: data-theme vem de theme.ts (Automático segue o iPhone, ou fixo no Perfil). Mesmos papéis; o vinho continua campo, o rosa do laço vira a tinta */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg:          #110A0D;
+  --surface:     #1D1418;
+  --surface-2:   #2B2026;
+  --text:        #F7EEF2;
+  --text-2:      #A8979E;
+  --text-body:   #D9CAD0;
+  --separator:   #34282E;
+  --rose:        #3D1A2A;
+  --rose-ink:    #FF8FB8;
+  --rose-ink-strong: #FFC4D9;
+  --wine:        #A8225A;
+  --wine-deep:   #3E0820;
+  --amber-soft:  #3A2810;
+  --amber-ink:   #FFC56B;
+  --green-ink:   #74D49C;
+  --wood:        #3A2B26;
+  --wood-2:      #2A1F1B;
+  --glass-bg:    rgb(52 38 45 / 0.55);
+  --glass-border:rgb(255 255 255 / 0.14);
+  --glass-shine: rgb(255 255 255 / 0.22);
+  --glass-sheen: rgb(255 255 255 / 0.08);
+  --glass-edge:  rgb(0 0 0 / 0.5);
+  --shadow-tint: rgb(0 0 0 / 0.45);
+  --shadow-wine: rgb(0 0 0 / 0.5);
+  --shadow-dark: rgb(0 0 0 / 0.5);
+  --preview-check: #2B2026;
 }
 
 @theme {

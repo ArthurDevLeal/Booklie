@@ -5,8 +5,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { startAutoSync } from './lib/sync'
+import { watchTheme } from './lib/theme'
 
 startAutoSync()
+watchTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

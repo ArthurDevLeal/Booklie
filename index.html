@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <!-- cor da barra de status quando ela aparece (Android no navegador), uma por tema; o timer troca para escuro -->
-    <meta name="theme-color" content="#F4F0F1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#110A0D" media="(prefers-color-scheme: dark)" />
+    <!-- cor da barra de status quando ela aparece (Android no navegador); theme.ts acerta pelo tema e o timer troca para escuro -->
+    <meta name="theme-color" content="#F4F0F1" />
+    <!-- tema antes do primeiro quadro, sem piscar claro no escuro (mesma regra de src/lib/theme.ts) -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('tema') || '"auto"')
+        document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

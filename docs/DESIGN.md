@@ -14,7 +14,7 @@ Referências em `docs/design/references/` (leia o README de lá). **Layout: refe
 
 ## 2. Tokens (`src/styles/tokens.css`)
 
-Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar a cor ou o tema é mudar um valor só. **Claro e escuro seguem o ajuste do iPhone** (`prefers-color-scheme`, redesign de 30/10/2026): o escuro redefine as mesmas variáveis num `@media`, nenhum componente usa `dark:`. A fonte da verdade dos valores é `src/styles/tokens.css`; o bloco abaixo é o resumo.
+Todas as cores são variáveis CSS. O Tailwind v4 lê pelo `@theme`, então trocar a cor ou o tema é mudar um valor só. **Claro e escuro** (redesign de 30/10/2026): no Perfil, Aparência escolhe Automático (segue o iPhone), Claro ou Escuro, só neste aparelho (`src/lib/theme.ts`, chave `tema`). O tema vira `data-theme` no `<html>` (um script no `index.html` aplica antes do primeiro quadro, sem piscar) e o escuro redefine as mesmas variáveis em `:root[data-theme='dark']`; nenhum componente usa `dark:`. A fonte da verdade dos valores é `src/styles/tokens.css`; o bloco abaixo é o resumo.
 
 Os nomes `rose`, `rose-ink` e `rose-ink-strong` ficaram do tema antigo para não mexer em todas as telas: hoje são os papéis da cor da marca (vinho suave, vinho como tinta, texto sobre o vinho suave).
 

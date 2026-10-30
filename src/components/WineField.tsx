@@ -1,14 +1,9 @@
 import { MeshGradient } from '@paper-design/shaders-react'
 import { useReducedMotionConfig } from 'motion/react'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { mixHex } from '../lib/covers'
 import { token } from '../lib/sticker'
-
-const dark = matchMedia('(prefers-color-scheme: dark)')
-const onScheme = (cb: () => void) => {
-  dark.addEventListener('change', cb)
-  return () => dark.removeEventListener('change', cb)
-}
+import { useResolvedTheme } from '../lib/theme'
 
 /**
  * O pano vinho vivo (topo do Hoje): gradiente de malha em WebGL (Paper Shaders) que se mexe devagar, com grão de tecido.
@@ -18,7 +13,7 @@ const onScheme = (cb: () => void) => {
 export function WineField({ tint, className = '' }: { tint?: string | null; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotionConfig()
-  useSyncExternalStore(onScheme, () => dark.matches) // re-renderiza na troca de tema
+  useResolvedTheme() // re-renderiza na troca de tema: as cores abaixo mudam
   const [covered, setCovered] = useState(false)
 
   useEffect(() => {

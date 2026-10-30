@@ -41,4 +41,5 @@ export const PREF = {
   chime: 'sininho',
   timerMinutes: 'leitura:minutos',
   timerSound: 'leitura:som',
+  theme: 'tema', // 'auto' (segue o iPhone) | 'light' | 'dark'; o index.html lê esta chave antes do React
 } as const

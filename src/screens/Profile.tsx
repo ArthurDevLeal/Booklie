@@ -4,8 +4,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Amelie } from '../components/Amelie'
 import * as Form from '../components/Form'
+import { Segmented } from '../components/Segmented'
 import { db, save, type Profile as ProfileRow } from '../lib/db'
 import { PREF, usePref } from '../lib/prefs'
+import { setTheme, type Theme } from '../lib/theme'
 import { pushSupported, REMINDER_TIMES, subscribePush } from '../lib/push'
 import { streak } from '../lib/reading'
 import type { ShopMe } from '../lib/shop'
@@ -124,6 +126,7 @@ function Settings({ profile }: { profile: ProfileRow }) {
 
       <ReadingPrefs />
       {pushSupported && <Reminder profile={profile} />}
+      <Appearance />
       <MotionPrefs />
       <Shortcuts />
       <DataSection />
@@ -236,6 +239,22 @@ function Reminder({ profile }: { profile: ProfileRow }) {
           </>
         )}
       </Form.Group>
+    </Section>
+  )
+}
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'auto', label: 'Automático' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+]
+
+/** Claro, escuro ou seguindo o iPhone (só neste aparelho). */
+function Appearance() {
+  const [theme] = usePref<Theme>(PREF.theme, 'auto')
+  return (
+    <Section title="Aparência" note={theme === 'auto' ? 'Segue o modo claro ou escuro do iPhone.' : undefined}>
+      <Segmented label="Aparência" options={THEMES} value={theme} onChange={setTheme} />
     </Section>
   )
 }
