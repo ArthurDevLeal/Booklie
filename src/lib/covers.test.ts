@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { colorFor, inkOn, spineSize } from './covers'
+import { colorFor, inkOn, photoSpineSize, spineSize } from './covers'
 
 describe('covers', () => {
   it('a mesma capa sempre ganha a mesma cor', () => {
@@ -15,6 +15,13 @@ describe('covers', () => {
     expect(height).toBeGreaterThanOrEqual(150)
     expect(height).toBeLessThanOrEqual(180)
     expect(spineSize(100, 'b07f').height).toBe(height)
+  })
+
+  it('lombada com foto: 180 px de altura e a largura da proporção da foto, entre 18 e 56 px', () => {
+    expect(photoSpineSize(0.2)).toEqual({ width: 36, height: 180 })
+    expect(photoSpineSize(0.05).width).toBe(18)
+    expect(photoSpineSize(1).width).toBe(56)
+    expect(photoSpineSize()).toEqual({ width: 30, height: 180 })
   })
 
   it('texto claro em capa escura e escuro em capa clara', () => {

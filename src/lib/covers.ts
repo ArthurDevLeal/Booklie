@@ -18,6 +18,12 @@ export const spineSize = (pageCount: number, id: string) => ({
   height: 150 + (hashOf(id) % 31),
 })
 
+/** Lombada com foto: a mais alta da prateleira e a largura da proporção da foto (de 18 a 56 px); antes de carregar, 30 px. */
+export const photoSpineSize = (ratio?: number) => ({
+  width: ratio ? Math.round(Math.min(56, Math.max(18, 180 * ratio))) : 30,
+  height: 180,
+})
+
 /** Cor média da capa (canvas 1×1). Imagem sem CORS ou que não carrega: cor do título. */
 export function spineColor(coverUrl: string | null | undefined, title: string): Promise<string> {
   const fallback = colorFor(title)
