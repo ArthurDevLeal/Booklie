@@ -8,6 +8,7 @@ import { DEFAULT_QUAD, ENHANCE_CSS, detectCorners, enhance, rotateLeft, upright,
 const CORNERS = ['superior esquerdo', 'superior direito', 'inferior direito', 'inferior esquerdo']
 const DETECT_SIDE = 256 // a detecção roda numa cópia pequena: rápida e ignora textura fina
 const WORK_SIDE = 2400 // o recorte lê daqui; a foto inteira do iPhone (12 MP) pesaria demais
+const SHOW_SIDE = 1600 // a foto na tela e na lupa: a original (12 MP ou mais no Android) pesa em cada quadro do arraste
 const OUT_SIDE = 1200 // o mesmo máximo do shrink (ARCHITECTURE §6)
 const LOUPE = 96
 const ZOOM = 2.5
@@ -58,17 +59,23 @@ function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (bl
     const img = new Image() // <img> respeita a orientação EXIF da foto do iPhone
     img.src = url
     let alive = true
+    let shown = ''
     img
       .decode()
-      .then(() => {
+      .then(async () => {
         if (!alive) return
-        setQuad(detectCorners(pixels(img, DETECT_SIDE)) ?? DEFAULT_QUAD)
-        setImage({ url, img })
+        // a original é lida uma vez só aqui; a detecção e a tela usam a cópia menor
+        const show = draw(img, SHOW_SIDE)
+        setQuad(detectCorners(pixels(show, DETECT_SIDE)) ?? DEFAULT_QUAD)
+        const blob = await new Promise<Blob | null>((resolve) => show.toBlob(resolve, 'image/jpeg', 0.9))
+        if (!alive) return
+        setImage({ url: blob ? (shown = URL.createObjectURL(blob)) : url, img })
       })
       .catch((error) => console.error('foto ilegível', error))
     return () => {
       alive = false
       URL.revokeObjectURL(url)
+      if (shown) URL.revokeObjectURL(shown)
     }
   }, [file])
 
@@ -89,6 +96,8 @@ function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (bl
   const finish = async (crop: boolean) => {
     if (!image) return
     setBusy(true)
+    // deixa o "Recortando…" aparecer antes da conta pesada, que segura a tela
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
     try {
       // "Usar como está" = recorte da foto inteira: passa pelo mesmo giro da lombada
       let out = warp(pixels(image.img, WORK_SIDE), crop ? quad : WHOLE, OUT_SIDE)
@@ -142,7 +151,8 @@ function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (bl
     <div className="flex flex-col gap-4">
       <p className="text-sm text-ink-2">Arraste os cantos até as bordas do livro</p>
       <div ref={box} className="relative mx-auto w-fit touch-none select-none" onPointerMove={onPointerMove} onPointerUp={() => setDrag(undefined)} onPointerCancel={() => setDrag(undefined)}>
-        <img src={image.url} alt="" draggable={false} className="block max-h-[55dvh] max-w-full rounded-sm" style={{ filter }} />
+        {/* camada própria: mexer o canto redesenha só o contorno, não a foto (nem o filtro do Realçar) */}
+        <img src={image.url} alt="" draggable={false} className="block max-h-[55dvh] max-w-full rounded-sm will-change-transform" style={{ filter }} />
         <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden className="pointer-events-none absolute inset-0 size-full">
           {/* escurece o que fica de fora do recorte */}
           <path d={`M0 0H1V1H0Z M${outline.replaceAll(' ', 'L')}Z`} fillRule="evenodd" className="fill-[var(--glass-clear-solid)]" />
@@ -197,7 +207,7 @@ function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (bl
       </button>
       <div className="flex flex-col gap-1">
         <Button disabled={busy} onClick={() => void finish(true)}>
-          Pronto
+          {busy ? 'Recortando…' : 'Pronto'}
         </Button>
         <Button variant="text" disabled={busy} onClick={() => void finish(false)}>
           Usar como está
@@ -216,11 +226,17 @@ function jpeg({ data, width, height }: Pixels) {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 
-/** A foto desenhada com no máximo `side` px no maior lado, em pixels RGBA. */
-function pixels(img: HTMLImageElement, side: number): Pixels {
-  const scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight))
-  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(img.naturalWidth * scale), height: Math.round(img.naturalHeight * scale) })
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-  return ctx.getImageData(0, 0, canvas.width, canvas.height)
+/** A foto (ou uma cópia dela) desenhada num canvas com no máximo `side` px no maior lado. `read`: vai ler os pixels (canvas na CPU). */
+function draw(src: HTMLImageElement | HTMLCanvasElement, side: number, read = false) {
+  const [w, h] = src instanceof HTMLImageElement ? [src.naturalWidth, src.naturalHeight] : [src.width, src.height]
+  const scale = Math.min(1, side / Math.max(w, h))
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(w * scale), height: Math.round(h * scale) })
+  canvas.getContext('2d', { willReadFrequently: read })!.drawImage(src, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
+/** Mesma coisa, em pixels RGBA. */
+function pixels(src: HTMLImageElement | HTMLCanvasElement, side: number): Pixels {
+  const canvas = draw(src, side, true)
+  return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
 }

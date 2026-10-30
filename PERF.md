@@ -70,3 +70,26 @@ puxando deixou de escutar `touchmove` bloqueante fora de um gesto que começa no
 - Carrossel, Hoje e Estante re-renderizam uma vez por navegação mesmo cobertos.
 - GPU no iPhone de verdade (blur do topo do Hoje, máscara da capa no livro) não dá para medir aqui; só no aparelho
   (Safari > Desenvolvedor > Linha do tempo).
+
+## Recortar (foto da citação, capa e lombada) no Android, 29/10/2026
+
+Queixa: arrastar os cantos no Recortar travava no Android. Medidor: `scripts/perf/crop-bench.mjs` (mesmo preparo do nav-bench;
+tela de Android com toque, CPU 4x, foto de 12 MP gerada na página). Mede abrir, arrastar um canto (sem e com Realçar) e o Pronto.
+No PC o arraste não perde quadro nem antes: quem trava no celular é o desenho na GPU, que a CPU 4x não simula. Por isso o
+número que compara o arraste é o tempo dos rasterizadores no trace (`RendererRasterWorker`), pequeno no PC e proporcional no aparelho.
+
+| Medida (CPU 4x, mediana de 5) | Antes | Depois |
+|---|---|---|
+| Arrastar: rasterização | 45 ms | **30 ms** |
+| Arrastar com Realçar: rasterização | 65 ms | **39 ms** |
+| Abrir o Recortar: pior quadro | 187 ms | 173 ms |
+| Pronto | ~1,0–1,2 s, pior quadro 350–490 ms | igual (dentro do ruído), agora com "Recortando…" na tela |
+
+O que mudou (`ScanCrop.tsx`):
+- **A tela e a lupa usam uma cópia de 1600 px**, não a foto original. A original (12 MP = ~48 MB decodificada; mais no Android em
+  50 MP) e a lupa em outra escala estouram o cache de imagens do Chrome no celular, que volta a decodificar a cada quadro.
+  A original é lida uma vez só ao abrir; a detecção dos cantos sai da cópia. A cópia é desenhada em canvas de GPU
+  (sem `willReadFrequently`): com canvas de CPU, abrir ficava ~100 ms mais lento.
+- **Foto em camada própria** (`will-change-transform`): mexer o canto redesenha só o contorno, não a foto nem o filtro do Realçar.
+- **Pronto** mostra "Recortando…" antes da conta pesada. A conta continua no main thread: ler a original em 2400 px (~230 ms
+  na CPU 4x), desentortar (~115 ms) e JPEG. Próximo passo, se ainda incomodar: ler só o retângulo do recorte, ou levar para um Worker.
