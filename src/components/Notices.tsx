@@ -1,4 +1,4 @@
-import { Ban, Bell, Bone, ChevronRight, Gift, PackageCheck, ShoppingBag, type LucideIcon } from 'lucide-react'
+import { Award, Ban, Bell, Bone, ChevronRight, Gift, PackageCheck, ShoppingBag, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { noticeText } from '../lib/messages'
 import { formatPoints as points } from '../lib/points'
@@ -9,7 +9,7 @@ import { IconButton } from './IconButton'
 import { Sheet } from './Sheet'
 import { RemoteError } from './ShopParts'
 
-const ICON: Record<NoticeKind, LucideIcon> = { milestone: Bone, redeemed: ShoppingBag, canceled: Ban, delivered: PackageCheck, refused: Ban, bonus: Gift }
+const ICON: Record<NoticeKind, LucideIcon> = { milestone: Bone, redeemed: ShoppingBag, canceled: Ban, delivered: PackageCheck, refused: Ban, bonus: Gift, reward: Award }
 
 /** Sino do Hoje (SCREENS §2): avisos da lojinha no painel `avisos`, com bolinha quando há não lidos. */
 export function Notices({ me, clear }: { me?: ShopMe; clear?: boolean }) {

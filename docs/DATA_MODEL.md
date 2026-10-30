@@ -267,3 +267,6 @@ Regras no PRD §4.8, casos L1 a L7 no PRD §6 (teste: `supabase/tests/shop.sql`,
 
 ## Citações (`0008_quotes.sql`)
 `quotes(id, user_id, book_id, text ≤ 2000, page ≥ 1, photo_path, created_at, updated_at, synced_at, deleted_at)`, RLS `own` com o livro da mesma conta, Dexie v4 (`id, book_id`). A foto vai para `book-images/{user}/{book}/quote-{id}-{horário}.jpg` pela fila `pending_uploads` (`kind: 'quote'`, id `{quote_id}:quote`); até subir, a tela mostra o blob da fila.
+
+## Recompensas (`0009_rewards.sql`)
+`profiles.year_goal int (1–365)`. `shop_rewards(shop_id, key, points, reason, created_at)`, PK `(shop_id, key)`: cada conquista paga uma vez. `shop_claim_reward(key, reason)` (só a cliente) define o valor pela chave, recusa período futuro, avisa o Arthur (`reward`) e confere marcos. Saldo e extrato somam as recompensas (como bônus). No app, `meta` guarda `visto:{chave}` e `pago:{chave}`.

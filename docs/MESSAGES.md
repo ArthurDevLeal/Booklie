@@ -87,3 +87,10 @@ Aqui `{nome}` é o apelido dela, sem sorteio de apelido. `{item}` ganha " ×N" q
 - **Entregue (para ela):** {item} entregue! A Amelie conferiu o pacote 🐾
 - **Recusado (para ela):** O pedido de {item} foi recusado e os {total} biscoitinhos voltaram pro seu cartão.
 - **Bônus (para ela):** Bônus de {pontos} biscoitinhos: {motivo} 🎁
+- **Recompensa (para o Arthur):** {nome} ganhou {pontos} biscoitinhos: {motivo} 🏅
+
+## Conquistas (comemoração ao ganhar selo ou fechar desafio)
+- **Uma, com lojinha:** {titulo}! +{pontos} biscoitinhos 🦴
+- **Uma, sem lojinha:** {titulo}! A Amelie tá orgulhosa 🏅
+- **Várias de uma vez:** {n} conquistas novas! Vem ver 🏅
+- **Primeira vez no aparelho (o que já tinha, pago junto):** Suas conquistas renderam +{pontos} biscoitinhos 🦴

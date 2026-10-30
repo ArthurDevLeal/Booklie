@@ -1,4 +1,4 @@
-import { FolderHeart, Library, List, Quote, Route, Search, type LucideIcon } from 'lucide-react'
+import { Award, FolderHeart, Library, List, Quote, Route, Search, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useLocation } from 'react-router'
 import { BookCover } from '../components/BookCover'
@@ -127,6 +127,7 @@ export default function Shelf() {
 
       {/* atalhos para o que vive fora das abas; a jornada só faz sentido nos Lidos */}
       <nav aria-label="Mais da estante" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+        <Shortcut to="/conquistas" icon={Award} label="Conquistas" />
         <Shortcut to="/colecoes" icon={FolderHeart} label="Coleções" />
         <Shortcut to="/citacoes" icon={Quote} label="Citações" />
         {tab === 'finished' && items.length > 0 && <Shortcut to="/jornada" icon={Route} label="Ver minha jornada" />}

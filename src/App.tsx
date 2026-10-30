@@ -6,14 +6,17 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigat
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
+import { Celebration } from './components/Celebration'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
 import { supabase } from './lib/supabase'
 import { sync } from './lib/sync'
+import { useRewardWatcher } from './lib/useAchievements'
 import AddBook from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
 import Collections, { CollectionDetail } from './screens/Collections'
 import AllQuotes from './screens/Quotes'
+import Achievements from './screens/Achievements'
 import { ConfirmBook } from './screens/ConfirmBook'
 import Journey from './screens/Journey'
 import Onboarding from './screens/Onboarding'
@@ -134,6 +137,7 @@ function Stack({ session, onboarding, profile }: StackProps) {
             <Route path="jornada" element={<Journey />} />
             <Route path="colecoes" element={<Collections />} />
             <Route path="citacoes" element={<AllQuotes />} />
+            <Route path="conquistas" element={<Achievements />} />
             <Route path="colecao/:collectionId" element={<CollectionDetail />} />
             <Route path="loja" element={<Shop />} />
             <Route path="leitura/:bookId?" element={<ReadingTimer />} />
@@ -143,6 +147,12 @@ function Stack({ session, onboarding, profile }: StackProps) {
       </motion.div>
     </AnimatePresence>
   )
+}
+
+/** Selo ganho ou desafio fechado: confete por cima de qualquer tela, e os biscoitinhos pedidos ao servidor. */
+function RewardCheer() {
+  const { cheer, clear } = useRewardWatcher()
+  return cheer ? <Celebration message={cheer} onDone={clear} /> : null
 }
 
 export default function App() {
@@ -173,6 +183,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Stack session={session} onboarding={onboarding} profile={profile} />
+        {session && !onboarding && <RewardCheer />}
       </BrowserRouter>
     </MotionConfig>
   )

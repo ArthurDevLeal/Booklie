@@ -59,7 +59,7 @@ export type ShopOrder = {
 /** Lançamento do extrato: um dia de leitura, um bônus ou um resgate (negativo; cancelado e recusado não contam). */
 export type StatementEntry = { day: string; kind: 'reading' | 'bonus' | 'order'; points: number; label: string | null; status: OrderStatus | null; at: string }
 
-export type NoticeKind = 'milestone' | 'redeemed' | 'canceled' | 'delivered' | 'refused' | 'bonus'
+export type NoticeKind = 'milestone' | 'redeemed' | 'canceled' | 'delivered' | 'refused' | 'bonus' | 'reward'
 export type ShopNotice = { id: string; kind: NoticeKind; data: Record<string, string | number>; created_at: string; read_at: string | null }
 
 // códigos das exceções da migration 0006
@@ -145,6 +145,8 @@ export const cancelOrder = (orderId: string) => call<void>('shop_cancel_order', 
 export const activateShop = (customerEmail: string) => call<string>('shop_activate', { p_customer_email: customerEmail })
 export const setLimit = (shopId: string, limit: number) => call<void>('shop_set_limit', { p_shop: shopId, p_limit: limit })
 export const giveBonus = (shopId: string, points: number, reason: string) => call<void>('shop_give_bonus', { p_shop: shopId, p_points: points, p_reason: reason })
+/** Recompensa de selo/desafio: o servidor dá o valor e paga uma vez só. Devolve o que ganhou agora (0 = já tinha ou sem loja). */
+export const claimReward = (key: string, reason: string) => call<number>('shop_claim_reward', { p_key: key, p_reason: reason })
 export const closeOrder = (orderId: string, status: 'delivered' | 'refused') => call<void>('shop_close_order', { p_order: orderId, p_status: status })
 
 /** Cria ou edita um item; com `photo` (já reduzida), sobe a foto antes e troca a antiga. Apagar = `deleted_at`. */

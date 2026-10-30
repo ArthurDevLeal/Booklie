@@ -17,6 +17,7 @@ export type Profile = Synced & {
   reminder_time: string
   last_reminder_on?: string | null // só a Edge Function escreve
   onboarded: boolean
+  year_goal?: number | null // meta de livros do ano (desafio anual); linha antiga não tem
 }
 
 export type Book = Synced & {

@@ -118,6 +118,13 @@ Ela ganha **biscoitinhos de cachorro** lendo e gasta em mimos que o Arthur entre
 - **Avisos (sino do Hoje):** para o Arthur, marco, resgate e cancelamento; para ela, entregue, recusado e bônus. Push fica para depois (vai ler da mesma tabela).
 - **Privacidade:** o Arthur vê só o saldo, o limite, o extrato de biscoitinhos e os pedidos. Os livros e o histórico de leitura dela continuam só dela.
 
+### 4.9 Selos e desafios
+- **Selos** (`src/lib/achievements.ts`, BADGES): livros terminados (1, 5, 10, 25), streak mais longa (7, 30, 100), páginas registradas (1.000, 5.000), livro de 500+ páginas, terminar no prazo, releitura terminada, citações (1, 10) e primeira coleção. Selo ganho não se perde.
+- **Desafios automáticos:** semana (seg–dom) = ler em 5 dias; mês = terminar 2 livros; ano = a meta de livros que ela escolhe (`profiles.year_goal`). Sem meta escolhida, o desafio do ano só convida a escolher.
+- **Recompensa:** selo +50, semana +100, mês +300, ano +1000 biscoitinhos, pagos uma vez por chave (`badge:id`, `week:{segunda}`, `month:AAAA-MM`, `year:AAAA`) pelo servidor (`shop_claim_reward`, valor definido lá). Sem lojinha ativa não paga; quando a loja abrir, o que já estava conquistado paga uma vez.
+- **Comemoração:** confete ao conquistar. Na primeira vez no aparelho, o que já existia não comemora um por um.
+- O Arthur recebe um aviso no sino a cada recompensa.
+
 ## 5. Tom e textos
 - Interface toda em PT-BR. Apelido principal: **"Poquela"**. De vez em quando, "Calanguda", "Mocinho", "Pelacunda" e "Beicuda".
 - A Amelie é carinhosa e brincalhona, com uma pitada de drama, sem dar bronca. Os textos ficam em `MESSAGES.md`.

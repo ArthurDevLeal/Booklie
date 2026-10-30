@@ -74,6 +74,7 @@ const NOTICES: Record<NoticeKind, string> = {
   delivered: '{item} entregue! A Amelie conferiu o pacote 🐾',
   refused: 'O pedido de {item} foi recusado e os {total} biscoitinhos voltaram pro seu cartão.',
   bonus: 'Bônus de {pontos} biscoitinhos: {motivo} 🎁',
+  reward: '{nome} ganhou {pontos} biscoitinhos: {motivo} 🏅',
 }
 
 export function noticeText(kind: NoticeKind, data: Record<string, string | number>) {
@@ -87,6 +88,15 @@ export function noticeText(kind: NoticeKind, data: Record<string, string | numbe
   }
   return NOTICES[kind].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''))
 }
+
+/** Comemoração de selo/desafio (MESSAGES.md, "Conquistas"). points = 0 quando não tem lojinha. */
+export function rewardCheer(items: { title: string }[], points: number) {
+  if (items.length > 1) return `${items.length} conquistas novas! Vem ver 🏅`
+  return points > 0 ? `${items[0].title}! +${points} biscoitinhos 🦴` : `${items[0].title}! A Amelie tá orgulhosa 🏅`
+}
+
+/** Primeira vez no aparelho: o que já estava conquistado paga junto, numa comemoração só. */
+export const firstRewardCheer = (points: number) => `Suas conquistas renderam +${points} biscoitinhos 🦴`
 
 const NICKNAMES =['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
 
