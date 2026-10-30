@@ -101,7 +101,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
                       type="button"
                       aria-pressed={filter === c.value}
                       onClick={() => setFilter(c.value)}
-                      className={`h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors motion-reduce:transition-none ${filter === c.value ? 'bg-ink text-surface' : 'bg-surface text-ink-2 shadow-[0_1px_0_var(--separator)]'}`}
+                      className={`h-9 shrink-0 rounded-full px-4 text-sm font-semibold ${filter === c.value ? 'bg-ink text-surface' : 'bg-surface text-ink-2 shadow-[0_1px_0_var(--separator)]'}`}
                     >
                       {c.label}
                     </button>

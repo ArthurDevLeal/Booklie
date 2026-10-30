@@ -7,7 +7,6 @@ import { loadStatement, type Category, type OrderStatus, type ShopItem, type Sho
 import { useBack } from '../lib/useBack'
 import { useDayOf, useRemote } from '../lib/useShop'
 import { Amelie } from './Amelie'
-import { CountUp } from './CountUp'
 import { Sheet } from './Sheet'
 
 // Peças da lojinha usadas pela tela dela (Shop) e pela do Arthur (ShopAdmin).
@@ -39,7 +38,8 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
       <h1 className="relative mt-8 text-[15px] text-on-dark/75">{debt ? `${label}: devendo` : label}</h1>
       <p className="relative mt-1 flex flex-wrap items-baseline gap-x-2">
         <span className="font-display text-[68px] leading-[0.95] font-bold tracking-[-2px] tabular-nums">
-          <CountUp value={Math.abs(balance)} />
+          {/* sem animação: o saldo chega do servidor mais de uma vez (cache, depois o atual) e o número rolando confundia */}
+          {points(Math.abs(balance))}
         </span>
         <span className="font-display text-xl font-semibold text-on-dark/60">biscoitinhos</span>
       </p>

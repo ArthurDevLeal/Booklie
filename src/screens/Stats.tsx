@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Flame, Snowflake } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Amelie } from '../components/Amelie'
+import { CountUp } from '../components/CountUp'
 import { BookCover } from '../components/BookCover'
 import { Stars } from '../components/Stars'
 import { formatDay } from '../lib/day'
@@ -18,17 +19,20 @@ const WEEKDAY_LETTERS = ['S', '', 'Q', '', 'S', '', 'D']
 const pagesLabel = (n: number) => `${n} ${n === 1 ? 'página' : 'páginas'}`
 
 /** Estatísticas (SCREENS §8, canvas "Estatísticas"): totais do ano, calendário de dias lidos e os lidos no ano. */
+const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+
+/** Estatísticas (SCREENS §8): o ano em um número grande, a meta de livros, as páginas por mês, o calendário e os lidos. */
 export default function Stats() {
   const today = useToday()
   const thisYear = Number(today.slice(0, 4))
   const [year, setYear] = useState(thisYear)
   const data = useLiveQuery(async () => {
-    const [books, readings, logs] = await Promise.all([db.books.toArray(), db.readings.toArray(), db.reading_logs.toArray()])
-    return { books: new Map(books.filter((b) => !b.deleted_at).map((b) => [b.id, b])), readings: readings.filter((r) => !r.deleted_at), logs }
+    const [books, readings, logs, profile] = await Promise.all([db.books.toArray(), db.readings.toArray(), db.reading_logs.toArray(), db.profiles.toCollection().first()])
+    return { books: new Map(books.filter((b) => !b.deleted_at).map((b) => [b.id, b])), readings: readings.filter((r) => !r.deleted_at), logs, goal: profile?.year_goal ?? null }
   }, [])
   if (!data) return null
 
-  const { books, readings, logs } = data
+  const { books, readings, logs, goal } = data
   const totals = yearTotals(readings, logs, year)
   const streakNow = streak(logs, today)
   // anos com algum dado, até o atual
@@ -37,11 +41,12 @@ export default function Stats() {
   const finished = readings
     .filter((r) => r.status === 'finished' && r.finished_on?.startsWith(`${year}-`) && books.has(r.book_id))
     .sort((a, b) => b.finished_on!.localeCompare(a.finished_on!))
+  const showGoal = year === thisYear && !!goal
 
   return (
     <main className="flex flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+110px)]">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.4px]">Estatísticas</h1>
+        <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.6px]">Estatísticas</h1>
         <label className="glass press relative flex h-[38px] items-center gap-1 rounded-full pr-3 pl-3.5 text-[15px] font-semibold">
           {year}
           <ChevronDown size={16} aria-hidden />
@@ -56,31 +61,56 @@ export default function Stats() {
         </label>
       </div>
 
-      {(totals.books > 0 || totals.pages > 0) && (
-        <Link to={`/retrospectiva/${year}`} className="press flex items-center gap-3.5 overflow-hidden rounded-3xl bg-wine bg-[radial-gradient(90%_140%_at_100%_0%,color-mix(in_srgb,var(--bow)_35%,transparent),transparent_70%)] p-3.5 pr-4 text-on-wine shadow-[0_10px_24px_var(--shadow-wine)]">
-          <Amelie className="size-12 shrink-0" />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-display text-lg leading-tight font-bold">Seu {year} em livros</span>
-            <span className="text-sm opacity-85">{year === thisYear ? 'A retrospectiva até agora' : 'A retrospectiva do ano'}</span>
+      {/* o ano em um número: páginas lidas, a meta de livros e a porta da retrospectiva, no pano vinho */}
+      <section aria-label={`Resumo de ${year}`} className="relative flex flex-col gap-4 overflow-hidden rounded-[28px] bg-wine bg-[radial-gradient(90%_120%_at_100%_0%,color-mix(in_srgb,var(--bow)_35%,transparent),transparent_70%)] p-5 text-on-wine shadow-[0_12px_30px_var(--shadow-wine)]">
+        <p className="flex flex-col">
+          <span className="font-display text-[64px] leading-none font-extrabold tracking-[-2.5px] tabular-nums">
+            <CountUp value={totals.pages} />
           </span>
-          <ChevronRight size={22} aria-hidden />
-        </Link>
-      )}
+          <span className="mt-1 text-[15px] text-on-wine/80">{totals.pages === 1 ? 'página lida' : 'páginas lidas'} em {year}</span>
+        </p>
+        {showGoal ? (
+          <div className="flex flex-col gap-2">
+            <p className="flex items-baseline justify-between text-[15px]">
+              <span>
+                <strong className="font-display text-xl font-extrabold tabular-nums">{totals.books}</strong> de {goal} livros
+              </span>
+              <span className="text-sm text-on-wine/80 tabular-nums">{Math.min(100, Math.round((totals.books / goal) * 100))}% da meta</span>
+            </p>
+            <div aria-hidden className="h-2 overflow-hidden rounded-full bg-on-wine/20">
+              <div className="h-full rounded-full bg-bow transition-[width] duration-600 ease-out motion-reduce:transition-none" style={{ width: `${Math.min(100, (totals.books / goal) * 100)}%` }} />
+            </div>
+          </div>
+        ) : (
+          <p className="text-[15px]">
+            <strong className="font-display text-xl font-extrabold tabular-nums">{totals.books}</strong> {totals.books === 1 ? 'livro lido' : 'livros lidos'}
+          </p>
+        )}
+        {(totals.books > 0 || totals.pages > 0) && (
+          <Link to={`/retrospectiva/${year}`} className="press glass glass-clear -mx-1 flex h-12 items-center gap-2.5 rounded-full pr-3 pl-1.5 text-[15px] font-semibold">
+            <Amelie className="size-9" />
+            <span className="flex-1">{year === thisYear ? 'Ver a retrospectiva até agora' : `Ver a retrospectiva de ${year}`}</span>
+            <ChevronRight size={20} aria-hidden />
+          </Link>
+        )}
+      </section>
 
-      <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-surface shadow-[0_8px_24px_var(--shadow-tint)]">
-        <Tile label="Livros lidos">{totals.books}</Tile>
-        <Tile label="Páginas lidas">{totals.pages.toLocaleString('pt-BR')}</Tile>
+      <dl className="grid grid-cols-2 gap-2.5">
         <Tile label="Sequência atual">
           {streakNow.current}
           <Flame size={24} aria-hidden className="fill-amber text-amber-ink" />
         </Tile>
         <Tile label="Maior sequência">{streakNow.longest}</Tile>
+        <Tile label="Dias lendo">{totals.days}</Tile>
+        <Tile label="Média por dia lido">{totals.days ? Math.round(totals.pages / totals.days) : 0}</Tile>
       </dl>
 
-      <Calendar key={year} weeks={yearCalendar(logs, today, year)} year={year} />
+      <MonthChart key={year} months={totals.months} upTo={year === thisYear ? Number(today.slice(5, 7)) - 1 : 11} />
+
+      <Calendar key={`cal-${year}`} weeks={yearCalendar(logs, today, year)} year={year} />
 
       <section className="flex flex-col gap-2.5">
-        <h2 className="font-display text-[21px] font-bold">Lidos em {year}</h2>
+        <h2 className="font-display text-[22px] font-bold tracking-[-0.3px]">Lidos em {year}</h2>
         {finished.length === 0 ? (
           <p className="text-[15px] text-ink-2">Nenhum livro terminado em {year} ainda.</p>
         ) : (
@@ -106,10 +136,48 @@ export default function Stats() {
 
 function Tile({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="px-4 py-3.5">
+    <div className="rounded-[22px] bg-surface px-4 py-3.5">
       <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="mt-1 flex items-center gap-1.5 font-display text-[40px] leading-none font-extrabold tracking-[-1px] tabular-nums">{children}</dd>
+      <dd className="mt-1.5 flex items-center gap-1.5 font-display text-[34px] leading-none font-extrabold tracking-[-1px] tabular-nums">{children}</dd>
     </div>
+  )
+}
+
+/** Páginas por mês em barras; o mês tocado mostra o número. Meses que ainda não chegaram ficam tracejados. */
+function MonthChart({ months, upTo }: { months: number[]; upTo: number }) {
+  const best = Math.max(...months)
+  const [picked, setPicked] = useState(() => (best > 0 ? months.indexOf(best) : upTo))
+  return (
+    <section aria-label="Páginas por mês" className="flex flex-col gap-3 rounded-[28px] bg-surface p-4">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-display text-[19px] font-bold">Páginas por mês</h2>
+        <span aria-live="polite" className="text-[13px] text-ink-2 tabular-nums">
+          {MONTHS[picked]}: {pagesLabel(months[picked])}
+        </span>
+      </div>
+      <div className="flex h-32 items-end gap-1.5">
+        {months.map((m, i) => (
+          <button
+            key={i}
+            type="button"
+            disabled={i > upTo}
+            aria-label={`${MONTHS[i]}: ${pagesLabel(m)}`}
+            aria-pressed={picked === i}
+            onClick={() => setPicked(i)}
+            className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+          >
+            <span
+              aria-hidden
+              className={`w-full rounded-full transition-[height] duration-500 ease-out motion-reduce:transition-none ${i > upTo ? 'h-1.5 border border-dashed border-separator' : picked === i ? 'bg-wine' : 'bg-rose'}`}
+              style={i > upTo ? undefined : { height: `max(6px, ${best ? (m / best) * 100 : 0}%)` }}
+            />
+            <span aria-hidden className={`text-[11px] ${picked === i ? 'font-bold text-accent' : 'text-ink-2'}`}>
+              {MONTHS[i][0]}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -125,7 +193,7 @@ function Calendar({ weeks, year }: { weeks: CalendarDay[][]; year: number }) {
   }, [weeks])
 
   return (
-    <section aria-label="Dias de leitura" className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-[0_10px_30px_var(--shadow-tint)]">
+    <section aria-label="Dias de leitura" className="flex flex-col gap-3 rounded-[28px] bg-surface p-4">
       <div className="flex items-baseline justify-between">
         <h2 className="font-display text-[19px] font-bold">Dias de leitura</h2>
         <span aria-live="polite" className="text-[13px] text-ink-2">

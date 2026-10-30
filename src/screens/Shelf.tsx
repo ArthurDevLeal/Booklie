@@ -119,7 +119,7 @@ export default function Shelf() {
               type="button"
               aria-pressed={active}
               onClick={() => setTab(status)}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors duration-200 motion-reduce:transition-none ${active ? 'bg-wine font-semibold text-on-wine' : 'bg-surface-2 font-medium text-ink-body'}`}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm ${active ? 'bg-wine font-semibold text-on-wine' : 'bg-surface-2 font-medium text-ink-body'}`}
             >
               {label}
               <span className={`tabular-nums ${active ? 'text-on-wine/75' : 'text-ink-2'}`}>{shelf.filter((i) => i.reading.status === status).length}</span>

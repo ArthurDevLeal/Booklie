@@ -113,8 +113,8 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           <div className="mt-6 flex flex-col gap-5">
             <section
               aria-label="Livros que você está lendo"
-              // pb/-mb: espaço para a sombra das capas, que o rolar de lado cortaria
-              className="-mb-6 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto px-5 pb-6 [scrollbar-width:none]"
+              // folga em cima e embaixo: o rolar de lado corta o que passa da caixa (a ponta do livro 3D que vem para frente e a sombra)
+              className="-my-6 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto px-5 py-6 [scrollbar-width:none]"
               onScroll={(e) => {
                 const el = e.currentTarget
                 const step = (el.firstElementChild as HTMLElement).offsetWidth + 14
@@ -230,14 +230,33 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
       {/* aberto só pelo aviso "Leitura salva" do Registrar */}
       <ShareSticker bookId={panelBook} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
 
-      <Sheet open={panel.panel === 'sequencia'} onClose={panel.close} title={`🔥 ${streakNow.current} ${streakNow.current === 1 ? 'dia seguido' : 'dias seguidos'}`}>
-        <div className="flex flex-col gap-2 text-[15px] text-ink-body">
-          <p>
-            Maior sequência: <strong className="text-ink">{streakNow.longest} {streakNow.longest === 1 ? 'dia' : 'dias'}</strong>
-          </p>
-          <p>❄️ {streakNow.freezeUsedThisWeek ? 'Congelamento usado esta semana' : 'Congelamento disponível esta semana'}</p>
-          <p className="text-sm text-ink-2">Um dia sem leitura por semana é perdoado e não quebra a sequência.</p>
-        </div>
+      <Sheet
+        open={panel.panel === 'sequencia'}
+        onClose={panel.close}
+        title={`${streakNow.current} ${streakNow.current === 1 ? 'dia seguido' : 'dias seguidos'}`}
+        subtitle="Sua sequência de leitura"
+        cover={
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-amber-soft">
+            <Flame size={26} aria-hidden className="fill-amber text-amber-ink" />
+          </span>
+        }
+      >
+        <dl className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-[20px] bg-bg p-3.5">
+            <dt className="text-[13px] text-ink-2">Maior sequência</dt>
+            <dd className="mt-1 font-display text-[28px] leading-none font-extrabold tracking-[-1px] tabular-nums">
+              {streakNow.longest} <span className="text-base font-bold text-ink-2">{streakNow.longest === 1 ? 'dia' : 'dias'}</span>
+            </dd>
+          </div>
+          <div className="rounded-[20px] bg-bg p-3.5">
+            <dt className="text-[13px] text-ink-2">Congelamento</dt>
+            <dd className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold">
+              <Snowflake size={18} aria-hidden className={streakNow.freezeUsedThisWeek ? 'text-ink-2' : 'text-accent'} />
+              {streakNow.freezeUsedThisWeek ? 'Usado' : 'Disponível'}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-sm leading-snug text-ink-2">Um dia sem leitura por semana é perdoado e não quebra a sequência. Ele volta toda segunda.</p>
       </Sheet>
     </main>
   )

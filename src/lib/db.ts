@@ -160,6 +160,10 @@ const nowIso = () => new Date().toISOString()
 
 export const abandonReading = (r: Reading) => save('readings', { ...r, status: 'abandoned' })
 
+/** Começar um livro do Quero ler: vira Lendo a partir de hoje, com prazo opcional (null = sem meta diária). */
+export const startReading = (r: Reading, today: string, target: string | null) =>
+  save('readings', { ...r, status: 'reading', started_on: today, target_end_on: target, finished_on: null })
+
 /** Retomar: continua da mesma página (os registros são da mesma leitura). */
 export const resumeReading = (r: Reading) => save('readings', { ...r, status: 'reading' })
 

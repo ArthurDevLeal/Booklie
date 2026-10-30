@@ -132,9 +132,17 @@ export function amelieSituation(logs: Log[], today: string, hour: number, goals:
 /** Livros terminados no ano (cada releitura conta) e páginas registradas no ano (correções negativas descontam). */
 export function yearTotals(readings: Pick<Reading, 'status' | 'finished_on' | 'deleted_at'>[], logs: Log[], year: number) {
   const inYear = (day: string | null) => !!day && day.startsWith(`${year}-`)
+  const yearLogs = live(logs).filter((l) => inYear(l.logged_on))
+  // páginas por dia e por mês (correção desconta; dia ou mês que ficou negativo conta 0)
+  const byDay = new Map<string, number>()
+  for (const l of yearLogs) byDay.set(l.logged_on, (byDay.get(l.logged_on) ?? 0) + l.pages)
+  const months = Array.from({ length: 12 }, () => 0)
+  for (const l of yearLogs) months[Number(l.logged_on.slice(5, 7)) - 1] += l.pages
   return {
     books: live(readings).filter((r) => r.status === 'finished' && inYear(r.finished_on)).length,
-    pages: Math.max(sum(live(logs).filter((l) => inYear(l.logged_on))), 0),
+    pages: Math.max(sum(yearLogs), 0),
+    months: months.map((m) => Math.max(m, 0)),
+    days: [...byDay.values()].filter((p) => p > 0).length,
   }
 }
 

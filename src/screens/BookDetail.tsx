@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, Ellipsis, Share } from 'lucide-react'
+import { ChevronLeft, Ellipsis, Pencil, Share } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -13,7 +13,7 @@ import { Swap } from '../components/Swap'
 import { coverOf, largeCover } from '../lib/photos'
 import { colorFor } from '../lib/covers'
 import { formatDay } from '../lib/day'
-import { db, rereadBook, resumeReading, type Book, type Reading, type ReadingLog } from '../lib/db'
+import { db, rereadBook, resumeReading, startReading, type Book, type Reading, type ReadingLog } from '../lib/db'
 import { currentPage, dailyGoal, percent } from '../lib/reading'
 import { byTime } from '../lib/shelf'
 import { useBack } from '../lib/useBack'
@@ -27,6 +27,8 @@ import { ShareSticker } from './ShareSticker'
 import { SimilarBooks } from './SimilarBooks'
 import { BookQuotes } from './Quotes'
 import { EmptyState } from '../components/Amelie'
+import * as Form from '../components/Form'
+import { Sheet } from '../components/Sheet'
 
 const STATUS_LABEL: Record<Reading['status'], string> = { want: 'Quero ler', reading: 'Lendo', finished: 'Lido', abandoned: 'Abandonado' }
 type Tab = 'details' | 'history' | 'quotes' | 'similar'
@@ -108,9 +110,14 @@ export default function BookDetail() {
           <IconButton aria-label="Voltar" onClick={back}>
             <ChevronLeft size={22} aria-hidden />
           </IconButton>
-          <IconButton aria-label="Mais opções" onClick={() => panel.open('menu')}>
-            <Ellipsis size={22} aria-hidden />
-          </IconButton>
+          <div className="flex gap-2">
+            <IconButton aria-label="Editar livro e leitura" onClick={() => panel.open('editar')}>
+              <Pencil size={20} aria-hidden />
+            </IconButton>
+            <IconButton aria-label="Mais opções" onClick={() => panel.open('menu')}>
+              <Ellipsis size={22} aria-hidden />
+            </IconButton>
+          </div>
         </div>
 
         <div className="mt-[196px] flex flex-col gap-1.5">
@@ -152,6 +159,7 @@ export default function BookDetail() {
           </div>
         )}
         {reading.status === 'abandoned' && <Button onClick={() => resumeReading(reading)}>Retomar leitura</Button>}
+        {reading.status === 'want' && <Button onClick={() => panel.open('comecar')}>Começar a ler</Button>}
         {reading.status === 'finished' && (
           <div className="flex gap-3">
             {reading.rating == null ? <Button onClick={() => panel.open('avaliar')}>Avaliar</Button> : <Button onClick={() => rereadBook(reading, today)}>Reler</Button>}
@@ -170,6 +178,12 @@ export default function BookDetail() {
       </div>
 
       <BookMenu book={book} reading={reading} today={today} />
+      <Sheet open={panel.panel === 'comecar'} onClose={panel.close} title="Começar a ler" subtitle={book.title}>
+        <StartForm onStart={async (target) => {
+          await startReading(reading, today, target)
+          panel.close()
+        }} today={today} />
+      </Sheet>
       <LogReading
         book={book}
         reading={reading}
@@ -182,6 +196,22 @@ export default function BookDetail() {
       <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} />}</AnimatePresence>
       <ShareSticker bookId={book.id} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
     </main>
+  )
+}
+
+/** Começar um livro da fila: escolhe o prazo (ou nenhum) e vira Lendo hoje. */
+function StartForm({ today, onStart }: { today: string; onStart: (target: string | null) => Promise<void> }) {
+  const [target, setTarget] = useState('')
+  return (
+    <div className="flex flex-col gap-4">
+      <Form.Group className="bg-bg">
+        <Form.Row label="Quero terminar até">
+          <Form.Date value={target} onChange={setTarget} min={today} placeholder="Sem prazo" highlight clearLabel="Remover prazo" />
+        </Form.Row>
+      </Form.Group>
+      <p className="text-sm leading-snug text-ink-2">Com prazo, a Amelie calcula quantas páginas ler por dia. Dá para mudar depois no lápis.</p>
+      <Button onClick={() => onStart(target || null)}>Começar hoje</Button>
+    </div>
   )
 }
 

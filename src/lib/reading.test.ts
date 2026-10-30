@@ -165,7 +165,9 @@ describe('estatísticas (SCREENS §8)', () => {
       { status: 'reading' as const, finished_on: null, deleted_at: null },
     ]
     const logs = [log('2026-01-02', 30), log('2026-01-03', -5), log('2025-12-31', 100), log('2026-02-01', 50, '2026-02-02')]
-    expect(yearTotals(readings, logs, 2026)).toEqual({ books: 2, pages: 25 })
+    const totals = yearTotals(readings, logs, 2026)
+    expect(totals).toMatchObject({ books: 2, pages: 25, days: 1 }) // 03/01 ficou negativo: não é dia lido
+    expect(totals.months).toEqual([25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
   })
 
   it('tons nos limites 0 / 1–9 / 10–24 / 25–49 / 50+', () => {

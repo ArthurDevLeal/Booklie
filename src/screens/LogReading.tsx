@@ -24,7 +24,7 @@ const MODES: { value: Mode; label: string }[] = [
 type Props = { book: Book; reading: Reading; logs: ReadingLog[]; today: string; open: boolean; onClose: () => void; onFinished: (cheer: string) => void }
 
 /**
- * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou? 🎉" (painel `terminou`) se chegou na
+ * Registrar leitura (SCREENS §3, canvas "Registrar leitura"). Depois de salvar: "Terminou o livro?" (painel `terminou`) se chegou na
  * última página, senão a comemoração se bateu a meta agora. `logs` = registros só desta leitura.
  */
 export function LogReading({ book, reading, logs, today, open, onClose, onFinished }: Props) {
@@ -63,7 +63,7 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
         <LogForm page={page} pageCount={book.page_count} goalLeft={goal?.left ?? 0} onSave={submit} />
       </Sheet>
 
-      <Sheet open={asking} onClose={panel.close} title="Terminou? 🎉">
+      <Sheet open={asking} onClose={panel.close} title="Terminou o livro?">
         <p className="text-[15px] text-ink-body">Você chegou na última página de {book.title}.</p>
         <Button
           className="mt-5"

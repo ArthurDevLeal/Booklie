@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { Button } from '../components/Button'
 import * as Form from '../components/Form'
 import { PhotoButtons } from '../components/PhotoButtons'
+import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
 import { addPhoto } from '../lib/photos'
 import { clip } from '../lib/text'
@@ -34,7 +35,7 @@ export function BookMenu({ book, reading, today }: Props) {
     <>
       <Sheet open={panel.panel === 'menu'} onClose={panel.close} title={book.title}>
         <ul className="flex flex-col">
-          <Item icon={Pencil} label="Editar livro" onClick={() => panel.open('editar')} />
+          <Item icon={Pencil} label="Editar livro e leitura" onClick={() => panel.open('editar')} />
           <Item icon={FolderHeart} label="Coleções" onClick={() => panel.open('colecoes')} />
           {reading.status === 'reading' && <Item icon={CircleSlash} label="Abandonar leitura" onClick={act(() => abandonReading(reading))} />}
           {reading.status === 'abandoned' && <Item icon={Play} label="Retomar leitura" onClick={act(() => resumeReading(reading))} />}
@@ -44,7 +45,7 @@ export function BookMenu({ book, reading, today }: Props) {
         </ul>
       </Sheet>
       <BookCollectionsSheet open={panel.panel === 'colecoes'} onClose={panel.close} book={book} />
-      <AnimatePresence>{panel.panel === 'editar' && <EditBook key="edit" book={book} onClose={panel.close} />}</AnimatePresence>
+      <AnimatePresence>{panel.panel === 'editar' && <EditBook key="edit" book={book} reading={reading} today={today} onClose={panel.close} />}</AnimatePresence>
     </>
   )
 }
@@ -60,8 +61,22 @@ function Item({ icon: Icon, label, onClick, danger }: { icon: LucideIcon; label:
   )
 }
 
-/** Editar os dados do livro. Mudar páginas não mexe nos registros; só a % é recalculada (PRD §4.1). */
-function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
+const STATUS: { value: Reading['status']; label: string }[] = [
+  { value: 'want', label: 'Quero ler' },
+  { value: 'reading', label: 'Lendo' },
+  { value: 'finished', label: 'Lido' },
+  { value: 'abandoned', label: 'Abandonado' },
+]
+
+/**
+ * Editar o livro e a leitura atual: dados do livro e também status e datas (para corrigir um livro posto em Lidos sem querer).
+ * Mudar páginas não mexe nos registros; só a % é recalculada (PRD §4.1).
+ */
+function EditBook({ book, reading, today, onClose }: { book: Book; reading: Reading; today: string; onClose: () => void }) {
+  const [status, setStatus] = useState(reading.status)
+  const [startedOn, setStartedOn] = useState(reading.started_on ?? '')
+  const [targetEndOn, setTargetEndOn] = useState(reading.target_end_on ?? '')
+  const [finishedOn, setFinishedOn] = useState(reading.finished_on ?? today)
   const [title, setTitle] = useState(book.title)
   const [author, setAuthor] = useState(book.authors.join(', '))
   const [pages, setPages] = useState(String(book.page_count))
@@ -72,7 +87,8 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
 
   const pageCount = Number(pages)
   const validPages = Number.isInteger(pageCount) && pageCount >= 1 && pageCount <= 20000
-  const valid = title.trim().length > 0 && validPages
+  const validDates = status !== 'finished' || (!!finishedOn && (!startedOn || finishedOn >= startedOn))
+  const valid = title.trim().length > 0 && validPages && validDates
 
   async function onSave() {
     // relê: uma foto tirada aqui muda a cor da lombada e, depois do envio, o caminho da foto
@@ -86,6 +102,17 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
       published_year: Number(year) || null,
       synopsis: clip(synopsis.trim(), 10000) || null,
     })
+    // a leitura só é gravada se algo dela mudou: datas fora do status somem (Quero ler não tem início nem fim)
+    const next: Reading = {
+      ...reading,
+      status,
+      started_on: status === 'want' ? null : startedOn || (status === 'reading' ? today : null),
+      target_end_on: status === 'reading' ? targetEndOn || null : reading.target_end_on,
+      finished_on: status === 'finished' ? finishedOn : null,
+    }
+    if (next.status !== reading.status || next.started_on !== reading.started_on || next.target_end_on !== reading.target_end_on || next.finished_on !== reading.finished_on) {
+      await save('readings', next)
+    }
     onClose()
   }
 
@@ -117,6 +144,29 @@ function EditBook({ book, onClose }: { book: Book; onClose: () => void }) {
             <Form.Input value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" />
           </Form.Row>
         </Form.Group>
+        <div className="flex flex-col gap-2">
+          <h3 className="px-1 text-[13px] font-semibold text-ink-2">Leitura</h3>
+          <Segmented label="Status da leitura" options={STATUS} value={status} onChange={setStatus} small />
+          {status !== 'want' && (
+            <Form.Group>
+              {status !== 'abandoned' && (
+                <Form.Row label="Comecei em">
+                  <Form.Date value={startedOn} onChange={setStartedOn} max={today} placeholder="Sem data" />
+                </Form.Row>
+              )}
+              {status === 'reading' && (
+                <Form.Row label="Terminar até">
+                  <Form.Date value={targetEndOn} onChange={setTargetEndOn} min={startedOn || undefined} placeholder="Sem prazo" highlight clearLabel="Remover prazo" />
+                </Form.Row>
+              )}
+              {status === 'finished' && (
+                <Form.Row label="Terminei em">
+                  <Form.Date value={finishedOn} onChange={setFinishedOn} max={today} />
+                </Form.Row>
+              )}
+            </Form.Group>
+          )}
+        </div>
         <Form.TextArea label="Sinopse" value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={5} maxLength={10000} />
         <Button disabled={!valid} onClick={onSave}>
           Salvar
