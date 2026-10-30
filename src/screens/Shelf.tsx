@@ -1,6 +1,7 @@
-import { Award, FolderHeart, Library, List, Quote, Route, Search, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Award, FolderHeart, LayoutGrid, Library, List, Quote, Route, Search, type LucideIcon } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { Swap } from '../components/Swap'
 import { IconButton } from '../components/IconButton'
@@ -77,6 +78,7 @@ export default function Shelf() {
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.5px]">Estante</h1>
         <div className="flex gap-2.5">
+          <MoreMenu />
           <IconButton
             aria-label="Buscar na estante"
             aria-pressed={searching}
@@ -125,13 +127,7 @@ export default function Shelf() {
         })}
       </div>
 
-      {/* atalhos para o que vive fora das abas; a jornada só faz sentido nos Lidos */}
-      <nav aria-label="Mais da estante" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
-        <Shortcut to="/conquistas" icon={Award} label="Conquistas" />
-        <Shortcut to="/colecoes" icon={FolderHeart} label="Coleções" />
-        <Shortcut to="/citacoes" icon={Quote} label="Citações" />
-        {tab === 'finished' && items.length > 0 && <Shortcut to="/jornada" icon={Route} label="Ver minha jornada" />}
-      </nav>
+      {tab === 'finished' && items.length > 0 && <Shortcut to="/jornada" icon={Route} label="Ver minha jornada" />}
 
       {/* aba e visão juntas na ordem: a lista entra do lado da aba escolhida */}
       <Swap index={TABS.findIndex(([s]) => s === tab) * 2 + (view === 'shelf' ? 1 : 0)}>
@@ -172,10 +168,73 @@ export default function Shelf() {
 
 function Shortcut({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
   return (
-    <Link to={to} className="press flex h-9 shrink-0 items-center gap-2 rounded-full border border-rose bg-surface pr-3.5 pl-2.5 text-sm font-bold text-rose-ink-strong">
+    <Link to={to} className="press flex h-9 shrink-0 self-start items-center gap-2 rounded-full border border-rose bg-surface pr-3.5 pl-2.5 text-sm font-bold text-rose-ink-strong">
       <Icon size={18} aria-hidden />
       {label}
     </Link>
+  )
+}
+
+const MORE: [string, LucideIcon, string][] = [
+  ['/conquistas', Award, 'Conquistas'],
+  ['/colecoes', FolderHeart, 'Coleções'],
+  ['/citacoes', Quote, 'Citações'],
+]
+
+/** Ação rápida do topo (estilo menu do iOS): um botão abre Conquistas, Coleções e Citações. Fecha tocando fora ou com Esc. */
+function MoreMenu() {
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={ref} className="relative">
+      <IconButton aria-label="Mais da estante" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={open ? 'glass-tint text-rose-ink-strong!' : ''}>
+        <LayoutGrid size={20} aria-hidden />
+      </IconButton>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="menu"
+            aria-label="Mais da estante"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', bounce: 0.15, visualDuration: 0.25 }}
+            className="absolute top-[calc(100%+8px)] right-0 z-30 w-56 origin-top-right divide-y divide-separator overflow-hidden rounded-2xl bg-surface shadow-[0_16px_40px_var(--shadow-tint)]"
+          >
+            {MORE.map(([to, Icon, label]) => (
+              <li key={to} role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false)
+                    navigate(to)
+                  }}
+                  className="flex h-[50px] w-full items-center justify-between px-4 text-left text-[17px] active:bg-surface-2"
+                >
+                  {label}
+                  <Icon size={20} aria-hidden className="text-accent" />
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
   )
 }
 

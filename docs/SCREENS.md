@@ -92,7 +92,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 
 ## 5. Estante (`/estante`)
 
-- Título grande "Estante". À direita: busca (filtra por título/autor) e o alternador **lista ⇄ prateleira**.
+- Título grande "Estante". À direita: botão de grade (menu rápido estilo iOS, cartão `surface` que cresce do botão: Conquistas, Coleções, Citações; fecha tocando fora ou com Esc), busca (filtra por título/autor) e o alternador **lista ⇄ prateleira**.
 - Abas com contador: **Lendo (2) · Quero ler (8) · Lidos (14) · Abandonados (1)**. A aba escolhida fica salva em `localStorage`.
 - **Visão lista** (igual ao "My Library" da referência):
   - **Lendo:** linha com capa 64×96, título, autor, "pág. 142 · 42%" em rosa e "último registro há 2 dias".
@@ -110,12 +110,12 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 - Vazio: Amelie + "Quando você terminar o primeiro livro, a sua jornada começa aqui."
 
 ### 5.1.1 Conquistas (`/conquistas`)
-- Chip **Conquistas** na linha de atalhos da Estante.
+- Pelo botão de grade no topo da Estante (menu rápido: Conquistas, Coleções, Citações).
 - Título, "N de 15 selos". **Desafios**: 3 cartões (semana, mês, ano) com ícone, título, "+100" com osso, barra, "3 de 5 dias" e "Até 1 de nov"; feito = cartão rosa com ✓ e "Feito!". Ano sem meta: "Escolher quantos livros ler este ano" (painel `meta-ano`: atalhos 6/12/24/52 e campo).
 - **Selos**: grade 3 colunas, medalha de 76 px rosa com ícone quando ganho; bloqueado = cinza com cadeado e anel de progresso nos que contam ("5 de 10").
 
 ### 5.2 Coleções (`/colecoes` e `/colecao/:id`)
-- Entrada: chip **Coleções** na Estante (linha de atalhos abaixo das abas, junto de **Conquistas**, **Citações** e, nos Lidos, **Ver minha jornada**) e o item **Coleções** do menu ⋯ do livro (painel `colecoes`: marcar em quais está ou criar uma nova já com ele).
+- Entrada: menu rápido do botão de grade no topo da Estante (Conquistas, Coleções, Citações) e o item **Coleções** do menu ⋯ do livro (painel `colecoes`: marcar em quais está ou criar uma nova já com ele).
 - Lista: um card por coleção, fundo no tom da primeira capa (20% sobre `surface`), mosaico 2×2 das 4 primeiras capas, nome, "N autores" e a contagem grande "21 livros". Botão + abre o painel `nova-colecao`; ao criar, abre a coleção com o painel `livros`.
 - Coleção: título, "N livros", chip "Adicionar livros" (painel `livros`: busca e lista da estante com marcador; cada toque grava na hora) e grade 3 colunas de capas. Lápis abre `editar-colecao` (renomear, apagar; os livros continuam na estante).
 - Vazio: Amelie + "Junte seus livros do seu jeito…" com "Criar coleção".
