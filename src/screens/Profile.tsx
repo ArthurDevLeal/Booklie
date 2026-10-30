@@ -7,7 +7,7 @@ import * as Form from '../components/Form'
 import { Segmented } from '../components/Segmented'
 import { db, save, type Profile as ProfileRow } from '../lib/db'
 import { PREF, usePref } from '../lib/prefs'
-import { setTheme, type Theme } from '../lib/theme'
+import { DEFAULT_THEME, setTheme, type Theme } from '../lib/theme'
 import { pushSupported, REMINDER_TIMES, subscribePush } from '../lib/push'
 import { streak } from '../lib/reading'
 import type { ShopMe } from '../lib/shop'
@@ -251,7 +251,7 @@ const THEMES: { value: Theme; label: string }[] = [
 
 /** Claro, escuro ou seguindo o iPhone (só neste aparelho). */
 function Appearance() {
-  const [theme] = usePref<Theme>(PREF.theme, 'auto')
+  const [theme] = usePref<Theme>(PREF.theme, DEFAULT_THEME)
   return (
     <Section title="Aparência" note={theme === 'auto' ? 'Segue o modo claro ou escuro do iPhone.' : undefined}>
       <Segmented label="Aparência" options={THEMES} value={theme} onChange={setTheme} />

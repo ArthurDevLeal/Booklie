@@ -9,7 +9,7 @@
     <!-- tema antes do primeiro quadro, sem piscar claro no escuro (mesma regra de src/lib/theme.ts) -->
     <script>
       try {
-        var t = JSON.parse(localStorage.getItem('tema') || '"auto"')
+        var t = JSON.parse(localStorage.getItem('tema') || '"light"')
         document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t
       } catch (e) {}
     </script>
