@@ -261,3 +261,6 @@ Regras no PRD §4.8, casos L1 a L7 no PRD §6 (teste: `supabase/tests/shop.sql`,
 - `shop_redeem` trava a linha da loja (`for update`): dois resgates ao mesmo tempo não passam juntos do limite.
 - O gatilho `shop_milestones` em `reading_logs` (after insert/update) confere os marcos; qualquer erro vira `warning` e nunca segura o sync.
 - Fotos dos itens: bucket `book-images`, na pasta do Arthur (`{manager_id}/shop/{item_id}-{horário}.jpg`).
+
+## Coleções (`0007_collections.sql`)
+`collections(id, user_id, name ≤ 60, book_ids uuid[], created_at, updated_at, synced_at, deleted_at)`, RLS `own`, sincronizada como as outras (Dexie v3, depois de `reading_logs` no push). Livro excluído some da coleção na leitura (`alive`), sem reescrever a linha. Array em vez de tabela de ligação: edição da mesma coleção em dois aparelhos offline perde uma das mudanças (last-write-wins).

@@ -1,4 +1,4 @@
-import { CircleSlash, Pencil, Play, RotateCcw, Star, Trash2, type LucideIcon } from 'lucide-react'
+import { CircleSlash, FolderHeart, Pencil, Play, RotateCcw, Star, Trash2, type LucideIcon } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -9,6 +9,7 @@ import { Sheet } from '../components/Sheet'
 import { addPhoto } from '../lib/photos'
 import { clip } from '../lib/text'
 import { usePanel } from '../lib/usePanel'
+import { BookCollectionsSheet } from './Collections'
 import { abandonReading, db, deleteBook, rereadBook, resumeReading, save, type Book, type PendingUpload, type Reading } from '../lib/db'
 
 type Props = { book: Book; reading: Reading; today: string }
@@ -34,6 +35,7 @@ export function BookMenu({ book, reading, today }: Props) {
       <Sheet open={panel.panel === 'menu'} onClose={panel.close} title={book.title}>
         <ul className="flex flex-col">
           <Item icon={Pencil} label="Editar livro" onClick={() => panel.open('editar')} />
+          <Item icon={FolderHeart} label="Coleções" onClick={() => panel.open('colecoes')} />
           {reading.status === 'reading' && <Item icon={CircleSlash} label="Abandonar leitura" onClick={act(() => abandonReading(reading))} />}
           {reading.status === 'abandoned' && <Item icon={Play} label="Retomar leitura" onClick={act(() => resumeReading(reading))} />}
           {reading.status === 'finished' && <Item icon={Star} label={reading.rating == null ? 'Avaliar' : 'Editar avaliação'} onClick={() => panel.open('avaliar')} />}
@@ -41,6 +43,7 @@ export function BookMenu({ book, reading, today }: Props) {
           <Item icon={Trash2} label="Excluir livro" onClick={onDelete} danger />
         </ul>
       </Sheet>
+      <BookCollectionsSheet open={panel.panel === 'colecoes'} onClose={panel.close} book={book} />
       <AnimatePresence>{panel.panel === 'editar' && <EditBook key="edit" book={book} onClose={panel.close} />}</AnimatePresence>
     </>
   )

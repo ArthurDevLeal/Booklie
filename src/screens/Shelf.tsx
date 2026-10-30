@@ -1,6 +1,6 @@
-import { Library, List, Route, Search } from 'lucide-react'
+import { FolderHeart, Library, List, Route, Search } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { Swap } from '../components/Swap'
 import { IconButton } from '../components/IconButton'
@@ -51,6 +51,7 @@ const store = (key: string, value: string) => {
 
 export default function Shelf() {
   const shelf = useShelf()
+  const navigate = useNavigate()
   const today = useToday()
   const opened = useLocation().state?.tab // "Ver todos" do Hoje abre direto no Quero ler
   const [tab, setTab] = useState<Status>(() =>
@@ -77,6 +78,9 @@ export default function Shelf() {
       <div className="flex items-center justify-between">
         <h1 className="font-display text-[34px] leading-tight font-bold tracking-[-0.5px]">Estante</h1>
         <div className="flex gap-2.5">
+          <IconButton aria-label="Coleções" onClick={() => navigate('/colecoes')}>
+            <FolderHeart size={20} aria-hidden />
+          </IconButton>
           <IconButton
             aria-label="Buscar na estante"
             aria-pressed={searching}

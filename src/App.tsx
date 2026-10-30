@@ -12,6 +12,7 @@ import { supabase } from './lib/supabase'
 import { sync } from './lib/sync'
 import AddBook from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
+import Collections, { CollectionDetail } from './screens/Collections'
 import { ConfirmBook } from './screens/ConfirmBook'
 import Journey from './screens/Journey'
 import Onboarding from './screens/Onboarding'
@@ -130,6 +131,8 @@ function Stack({ session, onboarding, profile }: StackProps) {
             <Route path="adicionar/confirmar" element={<ConfirmBook />} />
             <Route path="livro/:bookId" element={<BookDetail />} />
             <Route path="jornada" element={<Journey />} />
+            <Route path="colecoes" element={<Collections />} />
+            <Route path="colecao/:collectionId" element={<CollectionDetail />} />
             <Route path="loja" element={<Shop />} />
             <Route path="leitura/:bookId?" element={<ReadingTimer />} />
             <Route path="*" element={<Navigate to="/" replace />} />

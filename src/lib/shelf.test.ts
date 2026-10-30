@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Book, Reading, ReadingLog } from './db'
 
 vi.mock('./supabase', () => ({ supabase: {} }))
-const { buildShelf, lastReadLabel, matches, shelfRows } = await import('./shelf')
+const { alive, buildShelf, lastReadLabel, matches, shelfRows, toggled } = await import('./shelf')
 
 const book = (id: string, extra: Partial<Book> = {}) => ({ id, title: id, authors: [], deleted_at: null, ...extra }) as Book
 const reading = (id: string, book_id: string, reading_number: number, extra: Partial<Reading> = {}) =>
@@ -59,5 +59,15 @@ describe('shelfRows', () => {
     const items = Array.from({ length: 7 }, (_, i) => ({ book: book(`b${i}`, { page_count: 1000 }) }) as never)
     expect(shelfRows(items, 300).map((r) => r.length)).toEqual([5, 2])
     expect(shelfRows([], 300)).toEqual([])
+  })
+})
+
+describe('coleções', () => {
+  it('põe no fim e tira sem mexer na ordem', () => {
+    expect(toggled(['a', 'b'], 'c')).toEqual(['a', 'b', 'c'])
+    expect(toggled(['a', 'b', 'c'], 'b')).toEqual(['a', 'c'])
+  })
+  it('ignora livros excluídos', () => {
+    expect(alive(['a', 'b', 'c'], new Set(['a', 'c']))).toEqual(['a', 'c'])
   })
 })

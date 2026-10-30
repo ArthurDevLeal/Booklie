@@ -73,3 +73,11 @@ export function shelfRows(items: ShelfItem[], maxWidth: number, gap = 4) {
   }
   return rows
 }
+
+// ===== coleções (funções puras; a escrita fica em collections.ts) =====
+
+/** Tira ou põe o livro; quem entra vai para o fim (a ordem é a de chegada). */
+export const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
+
+/** Só os livros que ainda existem: um livro excluído some da coleção sem precisar reescrevê-la. */
+export const alive = (ids: string[], existing: Set<string>) => ids.filter((id) => existing.has(id))

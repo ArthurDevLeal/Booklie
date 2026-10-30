@@ -109,6 +109,12 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
 - Subtítulo: "N livros lidos desde {mês e ano do primeiro}".
 - Vazio: Amelie + "Quando você terminar o primeiro livro, a sua jornada começa aqui."
 
+### 5.2 Coleções (`/colecoes` e `/colecao/:id`)
+- Entrada: botão de pasta com coração no topo da Estante e o item **Coleções** do menu ⋯ do livro (painel `colecoes`: marcar em quais está ou criar uma nova já com ele).
+- Lista: um card por coleção, fundo no tom da primeira capa (20% sobre `surface`), mosaico 2×2 das 4 primeiras capas, nome, "N autores" e a contagem grande "21 livros". Botão + abre o painel `nova-colecao`; ao criar, abre a coleção com o painel `livros`.
+- Coleção: título, "N livros", chip "Adicionar livros" (painel `livros`: busca e lista da estante com marcador; cada toque grava na hora) e grade 3 colunas de capas. Lápis abre `editar-colecao` (renomear, apagar; os livros continuam na estante).
+- Vazio: Amelie + "Junte seus livros do seu jeito…" com "Criar coleção".
+
 ## 6. Detalhe do livro (`/livro/:bookId`)
 
 Layout da tela "Boku no Hero" da referência 01:
