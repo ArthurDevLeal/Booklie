@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion, useIsPresent, usePresenceData, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -97,6 +97,39 @@ const push = {
   exit: (dir: number) => (dir > 0 ? { y: 0, zIndex: 0 } : { y: '100%', zIndex: 2 }),
 }
 
+/**
+ * Camada de uma tela na pilha. Enquanto ela se move (a que sobe, ou a que desce ao voltar), marca `data-moving`:
+ * o vidro de dentro perde o desfoque nesses 400 ms (tokens.css). Refazer o blur a cada quadro de uma camada andando
+ * era o que mais engasgava o iPhone. A de trás fica parada e mantém o vidro.
+ */
+function ScreenLayer({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const present = useIsPresent()
+  const dir = usePresenceData() as number
+  const moves = present ? dir > 0 : dir < 0
+  return (
+    <motion.div
+      ref={ref}
+      data-screen
+      custom={dir}
+      variants={push}
+      initial="enter"
+      animate="center"
+      exit="exit"
+      transition={{ type: 'spring', bounce: 0, visualDuration: 0.4 }}
+      onAnimationStart={() => moves && ref.current?.setAttribute('data-moving', '')}
+      onAnimationComplete={(variant) => {
+        ref.current?.removeAttribute('data-moving')
+        // focar durante a subida chama o teclado e a rolagem do iPhone no meio dela: espera terminar
+        if (variant === 'center') document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })
+      }}
+      className="fixed inset-0 will-change-transform overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
+    >
+      {children}
+    </motion.div>
+  )
+}
+
 type StackProps = { session: Session | null; onboarding: boolean; profile: ProfileRow | null | undefined }
 
 /**
@@ -140,22 +173,10 @@ function Stack({ session, onboarding, profile }: StackProps) {
 
   return (
     <AnimatePresence initial={false} custom={nav.dir}>
-      <motion.div
-        key={screen}
-        data-screen
-        custom={nav.dir}
-        variants={push}
-        initial="enter"
-        animate="center"
-        exit="exit"
-        transition={{ type: 'spring', bounce: 0, visualDuration: 0.4 }}
-        // focar durante a subida chama o teclado e a rolagem do iPhone no meio dela: espera terminar
-        onAnimationComplete={(variant) => variant === 'center' && document.querySelector<HTMLElement>('[data-screen] [data-autofocus]')?.focus({ preventScroll: true })}
-        className="fixed inset-0 will-change-transform overflow-x-hidden overflow-y-auto overscroll-contain bg-bg shadow-[0_0_24px_var(--shadow-tint)]"
-      >
+      <ScreenLayer key={screen}>
         {/* telas que sobem de baixo descem puxando no topo; as abas e as boas-vindas não */}
         {screen === 'abas' || screen === '/bem-vinda' ? routes : <PullToDismiss enabled onDismiss={back}>{routes}</PullToDismiss>}
-      </motion.div>
+      </ScreenLayer>
     </AnimatePresence>
   )
 }

@@ -178,3 +178,11 @@
 body:has([data-sheet]) [data-screen] {
   overflow: hidden;
 }
+
+/* tela andando (subindo, descendo ou arrastada para voltar): vidro sem desfoque, na cor sólida dele.
+   O blur de uma camada em movimento é refeito a cada quadro e derrubava o iPhone; parada, o vidro volta. */
+[data-moving] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-solid, var(--surface));
+}
