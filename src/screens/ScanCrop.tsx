@@ -111,12 +111,12 @@ function Crop({ file, spine, onDone }: { file: Blob; spine: boolean; onDone: (bl
       <div className="flex flex-col gap-4">
         <p className="text-sm text-ink-2">Assim ela fica na estante. Está de cabeça para baixo? Toque em Girar.</p>
         <div className="flex items-end justify-center gap-6 rounded-md bg-wood px-4 pt-6 pb-3">
-          {/* mesma moldura da Spine: a foto em pé, cortada para caber */}
+          {/* mesma moldura da Spine: a foto em pé, esticada para caber */}
           <div
             role="img"
             aria-label="Prévia da lombada na estante"
             className="h-[180px] w-12 shrink-0 rounded-t-[4px] rounded-b-[2px] shadow-[inset_-3px_0_0_rgb(0_0_0/0.14),inset_2px_0_0_rgb(255_255_255/0.18),0_6px_12px_var(--shadow-tint)]"
-            style={{ background: `center / cover url("${preview.url}")` }}
+            style={{ background: `center / 100% 100% url("${preview.url}")` }}
           />
           <img src={preview.url} alt="Lombada recortada" className="max-h-[180px] max-w-[60%] rounded-sm object-contain" />
         </div>

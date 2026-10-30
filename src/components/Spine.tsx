@@ -13,7 +13,7 @@ export function Spine({ item: { book, reading } }: { item: ShelfItem }) {
       to={`/livro/${book.id}`}
       aria-label={reading.reading_number >= 2 ? `${book.title}, ${reading.reading_number}ª leitura` : book.title}
       className={`relative flex shrink-0 justify-center overflow-hidden rounded-t-[4px] rounded-b-[2px] pt-2.5 shadow-[inset_-3px_0_0_rgb(0_0_0/0.14),inset_2px_0_0_rgb(255_255_255/0.18),0_6px_12px_var(--shadow-tint)] ${reading.status === 'abandoned' ? 'opacity-50' : ''}`}
-      style={{ ...spineSize(book.page_count, book.id), background: photo ? `center / cover url("${photo}") ${bg}` : bg }}
+      style={{ ...spineSize(book.page_count, book.id), background: photo ? `center / 100% 100% url("${photo}") ${bg}` : bg }}
     >
       {cover && <img src={cover} alt="" aria-hidden decoding="async" className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-40 blur-[3px]" />}
       {/* a foto já mostra o título */}

@@ -99,7 +99,7 @@ Referência: `docs/design/references/07-home-livros-drawer.jpg`. Duas camadas:
   - **Quero ler:** grade de 3 colunas com capa e título. Ordem: os adicionados por último primeiro.
   - **Lidos:** grade de 3 colunas com capa, estrelas e selo "2x" quando houver. Ordem: `finished_on` mais recente primeiro.
   - **Abandonados:** lista com opacidade 0,5 e "parou em 37%".
-- **Visão prateleira:** os livros da aba ativa em prateleiras de vidro horizontais. Cada livro é uma lombada: largura proporcional às páginas (entre 28 e 56 px), altura entre 150 e 180 px (variação fixa por hash do id), cor `spine_color` (ou a foto da lombada, v1.1) e título vertical. Os abandonados ficam esmaecidos. Tocar abre o detalhe.
+- **Visão prateleira:** os livros da aba ativa em prateleiras de vidro horizontais. Cada livro é uma lombada: largura proporcional às páginas (entre 28 e 56 px), altura entre 150 e 180 px (variação fixa por hash do id), cor `spine_color` (ou a foto da lombada, v1.1, esticada para caber inteira) e título vertical. Os abandonados ficam esmaecidos. Tocar abre o detalhe.
 - **Vazio por aba:** Amelie + uma frase ("Nenhum livro aqui ainda").
 - Na aba **Lidos**, o botão **Ver minha jornada** abre a timeline (seção 5.1).
 
