@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BookCover } from '../components/BookCover'
 import { IconButton } from '../components/IconButton'
 import { SearchField } from '../components/SearchField'
@@ -15,7 +15,8 @@ type Result = { term: string; openLibrary: BookCandidate[]; google: BookCandidat
 export default function AddBook() {
   const navigate = useNavigate()
   const nickname = useLiveQuery(() => db.profiles.toCollection().first(), [])?.nickname ?? 'Poquela'
-  const [term, setTerm] = useState('')
+  // o "não é esse" do chat chega com a busca preenchida
+  const [term, setTerm] = useState<string>(useLocation().state?.term ?? '')
   const [result, setResult] = useState<Result>()
   const q = term.trim()
 

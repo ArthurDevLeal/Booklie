@@ -101,6 +101,14 @@ export const firstRewardCheer = (points: number) => `Suas conquistas renderam +$
 /** Fim da retrospectiva (MESSAGES.md, "Retrospectiva"). */
 export const reviewGoodbye = (year: number) => `A Amelie tá orgulhosa de cada página de ${year}. Bora pro próximo? 🐾`
 
+/** Textos fixos do chat (MESSAGES.md, "Chat com a Amelie"); as respostas vêm da IA. */
+export const CHAT = {
+  hello: (nome: string) => `Oi, ${nome}! Quer uma dica de livro, saber da sua meta ou contar quanto leu? 🐾`,
+  offline: 'Sem internet a Amelie não consegue conversar. Volta quando o sinal voltar 🐾',
+  limit: 'A Amelie conversou demais hoje e foi tirar uma soneca. Amanhã tem mais 😴',
+  failed: 'A Amelie se distraiu com um passarinho e não respondeu.',
+}
+
 const NICKNAMES =['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
 
 /**

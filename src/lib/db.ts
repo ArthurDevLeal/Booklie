@@ -80,6 +80,16 @@ export type Quote = Synced & {
  */
 export type PendingUpload = { id: string; book_id: string; kind: 'cover' | 'spine' | 'quote'; quote_id?: string; blob: Blob; taken_at: number }
 
+/** Conversa com a Amelie (IA): só neste aparelho, sem sync. Formato de mensagem do OpenRouter. */
+export type ChatMessage = {
+  id: string
+  role: 'user' | 'assistant' | 'tool'
+  content: string
+  tool_calls?: { id: string; type: 'function'; function: { name: string; arguments: string } }[]
+  tool_call_id?: string // resposta a uma ação: confirmada ou não
+  created_at: string
+}
+
 export type Rows = { profiles: Profile; books: Book; readings: Reading; reading_logs: ReadingLog; collections: Collection; quotes: Quote }
 export type SyncedTable = keyof Rows
 // ordem das foreign keys: o push respeita essa sequência
@@ -95,6 +105,7 @@ export const db = new Dexie('booklie') as Dexie & {
   outbox: EntityTable<{ seq: number; table: SyncedTable; id: string }, 'seq'>
   pending_uploads: EntityTable<PendingUpload, 'id'>
   meta: EntityTable<{ key: string; value: string }, 'key'>
+  chat_messages: EntityTable<ChatMessage, 'id'>
 }
 
 db.version(1).stores({
@@ -111,6 +122,8 @@ db.version(2).stores({ pending_uploads: 'id' })
 db.version(3).stores({ collections: 'id' })
 // citações
 db.version(4).stores({ quotes: 'id, book_id' })
+// chat com a Amelie (local, fora do sync)
+db.version(5).stores({ chat_messages: 'id, created_at' })
 
 /** Única porta de escrita da UI: grava a linha e o outbox juntos, e dispara o sync. */
 export async function save<T extends SyncedTable>(table: T, row: Omit<Rows[T], 'updated_at'>): Promise<Rows[T]> {
@@ -149,6 +162,18 @@ export const abandonReading = (r: Reading) => save('readings', { ...r, status: '
 
 /** Retomar: continua da mesma página (os registros são da mesma leitura). */
 export const resumeReading = (r: Reading) => save('readings', { ...r, status: 'reading' })
+
+/** Registro de leitura de hoje (Registrar e chat). pages negativo = correção. */
+export const addLog = (reading: Reading, pages: number, today: string) =>
+  save('reading_logs', {
+    id: crypto.randomUUID(),
+    user_id: reading.user_id,
+    reading_id: reading.id,
+    logged_on: today,
+    pages,
+    created_at: nowIso(),
+    deleted_at: null,
+  })
 
 const rereading = new Set<string>()
 
@@ -195,3 +220,13 @@ export async function deleteBook(bookId: string) {
     ...logs.filter((l) => !l.deleted_at).map((l) => ['reading_logs', { ...l, deleted_at }] as Entry),
   ])
 }
+
+// ===== chat com a Amelie (local, sem outbox) =====
+
+/** Grava mensagens do chat na ordem: o created_at ganha +1 ms por linha para não empatar. */
+export async function addChatMessages(rows: Omit<ChatMessage, 'id' | 'created_at'>[]) {
+  const now = Date.now()
+  await db.chat_messages.bulkAdd(rows.map((row, i) => ({ ...row, id: crypto.randomUUID(), created_at: new Date(now + i).toISOString() })))
+}
+
+export const clearChat = () => db.chat_messages.clear()

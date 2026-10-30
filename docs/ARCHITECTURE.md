@@ -56,6 +56,7 @@ src/
 supabase/
   migrations/            # SQL de DATA_MODEL.md
   functions/send-reminders/index.ts   # v1.1
+  functions/chat/index.ts             # chat com a Amelie: repassa o streaming do OpenRouter (modelos :free, segredo OPENROUTER_API_KEY), 50 mensagens/dia
 public/                  # ícones, apple-touch-icon
 ```
 

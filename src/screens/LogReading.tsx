@@ -8,7 +8,7 @@ import { Button } from '../components/Button'
 import { Segmented } from '../components/Segmented'
 import { Sheet } from '../components/Sheet'
 import { coverOf } from '../lib/photos'
-import { db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
+import { addLog, db, save, type Book, type Reading, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { currentPage, dailyGoal, pagesFromInput, percent } from '../lib/reading'
 import { PREF, stored } from '../lib/prefs'
@@ -41,15 +41,7 @@ export function LogReading({ book, reading, logs, today, open, onClose, onFinish
   const endSaved = useCallback(() => setSaved(false), [])
 
   async function submit(pages: number) {
-    await save('reading_logs', {
-      id: crypto.randomUUID(),
-      user_id: reading.user_id,
-      reading_id: reading.id,
-      logged_on: today,
-      pages,
-      created_at: new Date().toISOString(),
-      deleted_at: null,
-    })
+    await addLog(reading, pages, today)
     // troca o Registrar pelo "Terminou?" no mesmo lugar do histórico
     if (page + pages === book.page_count) return panel.open('terminou', { params: livro ? { livro } : undefined })
     onClose()

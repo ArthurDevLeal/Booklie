@@ -97,3 +97,10 @@ Aqui `{nome}` é o apelido dela, sem sorteio de apelido. `{item}` ganha " ×N" q
 
 ## Retrospectiva (última tela)
 - A Amelie tá orgulhosa de cada página de {ano}. Bora pro próximo? 🐾
+
+## Chat com a Amelie (painel do Hoje; um texto fixo por situação)
+As respostas do chat são geradas por IA (Edge Function `chat`, com a persona da Amelie): é a única fala dela que não sai desta lista. Aqui ficam só os textos fixos em volta.
+- **Abertura:** Oi, {nome}! Quer uma dica de livro, saber da sua meta ou contar quanto leu? 🐾
+- **Sem internet:** Sem internet a Amelie não consegue conversar. Volta quando o sinal voltar 🐾
+- **Limite do dia:** A Amelie conversou demais hoje e foi tirar uma soneca. Amanhã tem mais 😴
+- **Falhou:** A Amelie se distraiu com um passarinho e não respondeu.

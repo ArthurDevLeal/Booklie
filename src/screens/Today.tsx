@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Flame, Search, Snowflake, Timer } from 'lucide-react'
+import { ChevronRight, Flame, MessageCircleHeart, Search, Snowflake, Timer } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -21,6 +21,7 @@ import type { ShopMe } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
 import { useShopMe } from '../lib/useShop'
 import { useToday } from '../lib/useToday'
+import { ChatSheet } from './Chat'
 import { LogReading } from './LogReading'
 import { RateBook } from './RateBook'
 import { ShareSticker } from './ShareSticker'
@@ -62,7 +63,7 @@ type DayProps = { items: ShelfItem[]; logs: ReadingLog[]; today: string; profile
 function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   const navigate = useNavigate()
   const [active, setActive] = useState(0)
-  // painéis `registrar` e `avaliar` com `livro={book_id}`, e `sequencia`
+  // painéis `registrar` e `avaliar` com `livro={book_id}`, `sequencia` e `chat`
   const panel = usePanel()
   const panelBook = panel.param('livro')
 
@@ -165,6 +166,7 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           </button>
         </div>
 
+        <ChatEntry onOpen={() => panel.open('chat')} />
         <ReadingTimeEntry bookId={current?.book.id} />
         <ShopEntry me={me} />
 
@@ -220,6 +222,8 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
         {ratingItem && <RateBook key={ratingItem.book.id} reading={ratingItem.reading} cheer={(panel.data as { cheer?: string } | undefined)?.cheer} onClose={panel.close} />}
       </AnimatePresence>
 
+      <ChatSheet open={panel.panel === 'chat'} onClose={panel.close} />
+
       {/* aberto só pelo aviso "Leitura salva" do Registrar */}
       <ShareSticker bookId={panelBook} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
 
@@ -265,6 +269,22 @@ function ReadingCard({ item: { book, logs }, onLog }: { item: ShelfItem; onLog: 
         </div>
       </div>
     </article>
+  )
+}
+
+/** Entrada do chat com a Amelie (IA): mesmo desenho dos atalhos de baixo. */
+function ChatEntry({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="flex items-center gap-3 rounded-[22px] bg-surface px-3.5 py-3 text-left shadow-[0_8px_24px_var(--shadow-tint)]">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-rose text-rose-ink-strong">
+        <MessageCircleHeart size={22} aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-display text-[17px] font-bold">Conversar com a Amelie</span>
+        <span className="truncate text-sm text-ink-2">Dicas de livro, sua meta e registrar páginas</span>
+      </span>
+      <ChevronRight size={20} aria-hidden className="shrink-0 text-ink-2" />
+    </button>
   )
 }
 
