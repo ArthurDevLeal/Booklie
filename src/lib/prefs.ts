@@ -41,5 +41,6 @@ export const PREF = {
   chime: 'sininho',
   timerMinutes: 'leitura:minutos',
   timerSound: 'leitura:som',
+  hideBalance: 'loja:ocultar', // saldo da lojinha escondido (olho), como nos apps de banco
   theme: 'tema', // 'auto' (segue o iPhone) | 'light' | 'dark'; o index.html lê esta chave antes do React
 } as const

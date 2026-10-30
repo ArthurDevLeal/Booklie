@@ -5,7 +5,7 @@ import { QuickAdd } from '../components/QuickAdd'
 import * as Form from '../components/Form'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
+import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatPoints as points } from '../lib/points'
 import { formatDay } from '../lib/day'
 import { shrink } from '../lib/photos'
@@ -37,6 +37,7 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
   return (
     <main>
       <ShopHero
+        title={`Cartão de ${shop.customer_name}`}
         balance={shop.balance}
         limit={shop.credit_limit}
         owner={shop.customer_name}
@@ -100,6 +101,8 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
             ))}
           </ListCard>
         </section>
+
+        <RecentMoves key={shop.balance} shopId={shop.id} onAll={() => panel.open('extrato')} />
 
         {closed.length > 0 && (
           <section aria-label="Pedidos fechados">

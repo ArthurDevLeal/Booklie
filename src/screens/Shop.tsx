@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import { Celebration } from '../components/Celebration'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
+import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatDay } from '../lib/day'
 import { db } from '../lib/db'
 import { pickMessage } from '../lib/messages'
@@ -70,6 +70,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
   return (
     <main>
       <ShopHero
+        title={`Oi, ${nickname}`}
         balance={shop.balance}
         limit={shop.credit_limit}
         owner={shop.customer_name}
@@ -87,6 +88,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
             {error}
           </p>
         )}
+        <RecentMoves key={shop.balance} shopId={shop.id} onAll={() => panel.open('extrato')} />
         <GoalCard balance={shop.balance} limit={shop.credit_limit} who="ela" />
 
         <section id="vitrine" aria-label="Vitrine" className="scroll-mt-4">
@@ -101,7 +103,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
                       type="button"
                       aria-pressed={filter === c.value}
                       onClick={() => setFilter(c.value)}
-                      className={`h-9 shrink-0 rounded-full px-4 text-sm font-semibold ${filter === c.value ? 'bg-ink text-surface' : 'bg-surface text-ink-2 shadow-[0_1px_0_var(--separator)]'}`}
+                      className={`h-9 shrink-0 rounded-full px-4 text-sm font-semibold ${filter === c.value ? 'bg-wine text-on-wine' : 'bg-surface-2 text-ink-body'}`}
                     >
                       {c.label}
                     </button>
@@ -173,7 +175,7 @@ function ProductCard({ item, onOpen }: { item: ShopItem; onOpen: () => void }) {
       onClick={onOpen}
       disabled={item.sold_out}
       aria-label={item.sold_out ? `${item.name}, esgotado` : `${item.name}, ${points(item.price)} biscoitinhos`}
-      className="flex w-full flex-col gap-2.5 rounded-[22px] bg-surface p-2 pb-3 text-left shadow-[0_1px_0_var(--separator),0_8px_24px_var(--shadow-tint)] transition-transform duration-150 active:scale-[0.97] disabled:opacity-55 motion-reduce:transition-none"
+      className="flex w-full flex-col gap-2.5 rounded-[22px] bg-surface p-2 pb-3 text-left transition-transform duration-150 active:scale-[0.97] disabled:opacity-55 motion-reduce:transition-none"
     >
       <div className="relative w-full">
         <ItemPhoto item={item} className="w-full" />

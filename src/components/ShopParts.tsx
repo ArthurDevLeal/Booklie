@@ -1,60 +1,65 @@
-import { BookOpen, Bone, Candy, ChevronLeft, CreditCard, Gift, Highlighter, ShoppingBag, type LucideIcon } from 'lucide-react'
+import { BookOpen, Bone, Candy, ChevronLeft, CreditCard, Eye, EyeOff, Gift, Highlighter, Nfc, ShoppingBag, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { formatDay } from '../lib/day'
 import { photoUrl } from '../lib/photos'
 import { card, formatPoints as points, nextMilestone } from '../lib/points'
-import { loadStatement, type Category, type OrderStatus, type ShopItem, type ShopOrder } from '../lib/shop'
+import { PREF, usePref } from '../lib/prefs'
+import { loadStatement, type Category, type OrderStatus, type ShopItem, type ShopOrder, type StatementEntry } from '../lib/shop'
 import { useBack } from '../lib/useBack'
 import { useDayOf, useRemote } from '../lib/useShop'
 import { Amelie } from './Amelie'
+import { IconButton } from './IconButton'
 import { Sheet } from './Sheet'
+import { WineField } from './WineField'
 
 // Peças da lojinha usadas pela tela dela (Shop) e pela do Arthur (ShopAdmin).
 
 export type HeroAction = { label: string; icon: LucideIcon; onClick: () => void; badge?: number }
 
+type HeroProps = { title: string; balance: number; limit: number; owner: string; label: string; actions: HeroAction[] }
+
 /**
- * Topo da lojinha, no jeito de app de banco: fundo vinho com dois brilhos, o saldo enorme e uma fileira de ações de
- * vidro. Devendo, o número fica positivo e a legenda diz que é dívida.
+ * Início da lojinha no jeito de app de banco: saudação, saldo grande com o olho para esconder, o cartão Biscoitinho
+ * (vinho vivo, chip e o disponível) e a fileira de ações redondas. Devendo, o número fica positivo em âmbar e a legenda diz.
  */
-export function ShopHero({ balance, limit, owner, label, actions }: { balance: number; limit: number; owner: string; label: string; actions: HeroAction[] }) {
+export function ShopHero({ title, balance, limit, owner, label, actions }: HeroProps) {
   const goBack = useBack()
   const { debt, available } = card(balance, limit)
+  const [hidden, setHidden] = usePref<boolean>(PREF.hideBalance, false)
+  const show = (n: number) => (hidden ? '••••' : points(n))
   return (
-    <header className="relative overflow-hidden bg-wine px-5 pt-[calc(env(safe-area-inset-top)+12px)] pb-16 text-on-dark">
-      <div aria-hidden className="absolute -top-60 -left-52 size-[560px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--rose)_30%,transparent),transparent)]" />
-      <div aria-hidden className="absolute top-10 -right-56 size-[540px] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--amber)_20%,transparent),transparent)]" />
-
-      <div className="relative flex items-center justify-between">
-        <button type="button" aria-label="Voltar" onClick={goBack} className="glass glass-clear press flex size-11 items-center justify-center rounded-full">
+    <header className="flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+12px)]">
+      <div className="flex items-center gap-3">
+        <IconButton aria-label="Voltar" onClick={goBack}>
           <ChevronLeft size={24} aria-hidden />
-        </button>
-        <span className="glass glass-clear flex h-11 items-center gap-2 rounded-full pr-4 pl-1.5 text-[15px] font-semibold">
-          <Amelie className="size-8" />
-          {owner}
-        </span>
+        </IconButton>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-ink-2">Lojinha da Amelie</p>
+          <h1 className="truncate font-display text-[22px] leading-tight font-bold tracking-[-0.3px]">{title}</h1>
+        </div>
+        <IconButton aria-label={hidden ? 'Mostrar saldo' : 'Esconder saldo'} aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
+          {hidden ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+        </IconButton>
       </div>
 
-      <h1 className="relative mt-8 text-[15px] text-on-dark/75">{debt ? `${label}: devendo` : label}</h1>
-      <p className="relative mt-1 flex flex-wrap items-baseline gap-x-2">
-        <span className="font-display text-[68px] leading-[0.95] font-bold tracking-[-2px] tabular-nums">
+      <div>
+        <p className="text-[15px] text-ink-2">{debt ? `${label}: devendo` : label}</p>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
           {/* sem animação: o saldo chega do servidor mais de uma vez (cache, depois o atual) e o número rolando confundia */}
-          {points(Math.abs(balance))}
-        </span>
-        <span className="font-display text-xl font-semibold text-on-dark/60">biscoitinhos</span>
-      </p>
-      <p className="relative mt-2.5 flex items-center gap-1.5 text-sm text-on-dark/75 tabular-nums">
-        <CreditCard size={15} aria-hidden />
-        {points(available)} disponíveis no cartão, limite {points(limit)}
-      </p>
+          <span className={`font-display text-[52px] leading-none font-extrabold tracking-[-2px] tabular-nums ${debt ? 'text-amber-ink' : ''}`}>{show(Math.abs(balance))}</span>
+          <span className="text-lg font-semibold text-ink-2">biscoitinhos</span>
+        </p>
+      </div>
 
-      <nav aria-label="Ações da lojinha" className="relative mt-7 grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}>
+      <BankCard owner={owner} available={show(available)} limit={show(limit)} />
+
+      <nav aria-label="Ações da lojinha" className="grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}>
         {actions.map(({ label: name, icon: Icon, onClick, badge }) => (
-          <button key={name} type="button" onClick={onClick} className="group flex flex-col items-center gap-2 text-[13px] font-medium text-on-dark/90">
-            <span className="glass glass-clear relative flex h-14 w-full max-w-[78px] items-center justify-center rounded-full transition-transform duration-150 group-active:scale-95 motion-reduce:transition-none">
+          <button key={name} type="button" onClick={onClick} className="group flex flex-col items-center gap-2 text-[13px] font-medium text-ink-body">
+            <span className="relative flex size-14 items-center justify-center rounded-full bg-surface text-accent transition-transform duration-150 group-active:scale-92 motion-reduce:transition-none">
               <Icon size={22} aria-hidden />
               {!!badge && (
-                <span className="absolute -top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1 text-[11px] font-bold text-ink">
+                <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wine px-1 text-[11px] font-bold text-on-wine ring-2 ring-bg">
                   {badge}
                 </span>
               )}
@@ -67,12 +72,79 @@ export function ShopHero({ balance, limit, owner, label, actions }: { balance: n
   )
 }
 
-/** Gaveta rosinha que sobe por cima do topo, como no Hoje. */
-export function ShopDrawer({ children }: { children: ReactNode }) {
+/** O cartão Biscoitinho: proporção de cartão de verdade, no pano vinho vivo, com chip, aproximação e o disponível. */
+function BankCard({ owner, available, limit }: { owner: string; available: string; limit: string }) {
   return (
-    <div className="relative -mt-8 flex flex-col gap-8 rounded-t-xl bg-bg px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+40px)] shadow-[0_-12px_30px_var(--shadow-tint)]">
-      {children}
+    <div className="relative aspect-[1.586] w-full overflow-hidden rounded-[22px] text-on-wine shadow-[0_18px_40px_var(--shadow-wine)]">
+      <WineField className="absolute inset-0" />
+      {/* brilho de plástico: luz no canto de cima, sombra embaixo */}
+      <div aria-hidden className="absolute inset-0 bg-linear-to-br from-on-wine/14 via-transparent to-ink-dark/35" />
+      <div className="relative flex h-full flex-col justify-between p-5">
+        <div className="flex items-start justify-between">
+          <span className="flex items-center gap-2 font-display text-lg font-extrabold tracking-[-0.3px]">
+            <Amelie className="size-7 ring-2 ring-on-wine/30" />
+            BookLie
+          </span>
+          <Nfc size={24} aria-hidden className="text-on-wine/80" />
+        </div>
+        {/* chip dourado */}
+        <span aria-hidden className="grid h-8 w-11 grid-cols-3 gap-px overflow-hidden rounded-md bg-amber-ink/40 bg-linear-to-br from-amber to-paper p-px">
+          {Array.from({ length: 6 }, (_, i) => (
+            <span key={i} className="bg-linear-to-br from-amber/90 to-paper/90" />
+          ))}
+        </span>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-on-wine/70">Titular</p>
+            <p className="truncate text-[17px] font-semibold">{owner}</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-on-wine/70">Disponível para gastar</p>
+            <p className="font-display text-xl leading-tight font-extrabold tabular-nums">{available}</p>
+            <p className="text-xs text-on-wine/70 tabular-nums">limite de {limit}</p>
+          </div>
+        </div>
+      </div>
     </div>
+  )
+}
+
+/** Corpo da lojinha, abaixo do início. */
+export function ShopDrawer({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-8 px-5 pt-8 pb-[calc(env(safe-area-inset-bottom)+40px)]">{children}</div>
+}
+
+/** Últimas movimentações no início, como no banco; o extrato inteiro abre no painel. Remonte com `key` para recarregar. */
+export function RecentMoves({ shopId, onAll }: { shopId: string; onAll: () => void }) {
+  const { data, error, reload } = useRemote(() => loadStatement(shopId))
+  return (
+    <section aria-labelledby="movimentacoes">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 id="movimentacoes" className="font-display text-[21px] font-bold">
+          Últimas movimentações
+        </h2>
+        <button type="button" onClick={onAll} className="text-[15px] font-semibold text-accent">
+          Ver extrato
+        </button>
+      </div>
+      {!data ? (
+        error ? (
+          <RemoteError message={error} onRetry={reload} />
+        ) : (
+          <div aria-busy="true" aria-label="Carregando movimentações" className="flex flex-col gap-2 rounded-[22px] bg-surface p-4">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-10 animate-pulse rounded-xl bg-surface-2 motion-reduce:animate-none" />
+            ))}
+          </div>
+        )
+      ) : (
+        <ListCard empty="Nada por aqui ainda. A primeira página lida já entra no extrato.">
+          {data.slice(0, 4).map((e) => (
+            <StatementRow key={`${e.kind}-${e.at}-${e.day}`} entry={e} />
+          ))}
+        </ListCard>
+      )}
+    </section>
   )
 }
 
@@ -98,9 +170,9 @@ export function GoalCard({ balance, limit, who }: { balance: number; limit: numb
     : null
 
   return (
-    <section aria-label={title} className="flex flex-col gap-4 rounded-[26px] bg-linear-to-br from-rose via-surface to-amber-soft p-5 shadow-[0_10px_30px_var(--shadow-tint)]">
+    <section aria-label={title} className="flex flex-col gap-4 rounded-[26px] bg-surface p-5">
       <div className="flex items-center justify-between">
-        <span className="flex size-9 items-center justify-center rounded-full bg-surface text-accent shadow-[0_2px_8px_var(--shadow-tint)]">
+        <span className="flex size-9 items-center justify-center rounded-full bg-rose text-accent">
           {debt ? <CreditCard size={18} aria-hidden /> : <Bone size={18} aria-hidden />}
         </span>
         <span className="text-[13px] font-medium text-ink-2">{corner}</span>
@@ -108,7 +180,7 @@ export function GoalCard({ balance, limit, who }: { balance: number; limit: numb
       <h2 className="font-display text-xl font-bold">{title}</h2>
       <div className="flex items-end justify-between gap-3">
         <p className="flex items-baseline gap-1">
-          <span className="font-display text-[44px] leading-none font-bold tabular-nums">{pct}</span>
+          <span className="font-display text-[44px] leading-none font-extrabold tracking-[-1.5px] tabular-nums">{pct}</span>
           <span className="font-display text-lg font-bold text-ink-2">%</span>
           <span className="sr-only">{caption}</span>
         </p>
@@ -116,7 +188,7 @@ export function GoalCard({ balance, limit, who }: { balance: number; limit: numb
       </div>
       <div aria-hidden className="flex h-5 gap-[3px]">
         {Array.from({ length: SEGMENTS }, (_, i) => (
-          <span key={i} className={`flex-1 rounded-[3px] ${i < filled ? (debt ? 'bg-amber-ink' : 'bg-ink') : 'bg-ink/12'}`} />
+          <span key={i} className={`flex-1 rounded-[3px] ${i < filled ? (debt ? 'bg-amber-ink' : 'bg-wine') : 'bg-surface-2'}`} />
         ))}
       </div>
       {hint && <p className="-mt-1 text-sm text-amber-ink">{hint}</p>}
@@ -167,7 +239,7 @@ const STATUS: Record<OrderStatus, [label: string, className: string]> = {
 /** Card branco com uma lista; o vazio vira uma frase dentro do card. */
 export function ListCard({ empty, children }: { empty: string; children: ReactNode[] }) {
   return (
-    <div className="rounded-[22px] bg-surface px-4 shadow-[0_1px_0_var(--separator),0_8px_24px_var(--shadow-tint)]">
+    <div className="rounded-[22px] bg-surface px-4">
       {children.length ? <ul className="divide-y divide-separator">{children}</ul> : <p className="py-5 text-[15px] text-ink-2">{empty}</p>}
     </div>
   )
@@ -224,29 +296,34 @@ function Statement({ shopId }: { shopId: string }) {
   if (!data.length) return <p className="py-8 text-center text-[15px] text-ink-2">Nada por aqui ainda. A primeira página lida já entra no extrato.</p>
   return (
     <ul className="divide-y divide-separator">
-      {data.map((e) => {
-        const off = e.status === 'canceled' || e.status === 'refused'
-        const [kind, Icon] = KIND[e.kind]
-        return (
-          <li key={`${e.kind}-${e.at}-${e.day}`} className="flex items-center gap-3 py-3">
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${e.points > 0 ? 'bg-rose text-rose-ink-strong' : 'bg-surface-2 text-ink-body'}`}>
-              <Icon size={18} aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-semibold">{e.kind === 'reading' ? `${points(e.points)} páginas lidas` : (e.label ?? kind)}</p>
-              <p className="text-[13px] text-ink-2">
-                {kind}, {formatDay(e.day)}
-                {off && `, ${STATUS[e.status!][0].toLowerCase()}`}
-              </p>
-            </div>
-            <span className={`font-display text-lg font-bold tabular-nums ${off ? 'text-ink-2 line-through' : e.points > 0 ? 'text-green-ink' : 'text-ink'}`}>
-              {e.points > 0 ? '+' : '−'}
-              {points(Math.abs(e.points))}
-            </span>
-          </li>
-        )
-      })}
+      {data.map((e) => (
+        <StatementRow key={`${e.kind}-${e.at}-${e.day}`} entry={e} />
+      ))}
     </ul>
+  )
+}
+
+/** Uma movimentação: ícone do tipo, o que foi e quando, e o valor (entrada em verde, saída em tinta, cancelada riscada). */
+function StatementRow({ entry: e }: { entry: StatementEntry }) {
+  const off = e.status === 'canceled' || e.status === 'refused'
+  const [kind, Icon] = KIND[e.kind]
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${e.points > 0 ? 'bg-rose text-accent' : 'bg-surface-2 text-ink-body'}`}>
+        <Icon size={18} aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-base font-semibold">{e.kind === 'reading' ? `${points(e.points)} páginas lidas` : (e.label ?? kind)}</p>
+        <p className="text-[13px] text-ink-2">
+          {kind}, {formatDay(e.day)}
+          {off && `, ${STATUS[e.status!][0].toLowerCase()}`}
+        </p>
+      </div>
+      <span className={`font-display text-lg font-bold tabular-nums ${off ? 'text-ink-2 line-through' : e.points > 0 ? 'text-green-ink' : 'text-ink'}`}>
+        {e.points > 0 ? '+' : '−'}
+        {points(Math.abs(e.points))}
+      </span>
+    </li>
   )
 }
 
