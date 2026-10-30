@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown, Flame, Snowflake } from 'lucide-react'
+import { ChevronDown, ChevronRight, Flame, Snowflake } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Amelie } from '../components/Amelie'
 import { BookCover } from '../components/BookCover'
 import { Stars } from '../components/Stars'
 import { formatDay } from '../lib/day'
@@ -54,6 +55,17 @@ export default function Stats() {
           </select>
         </label>
       </div>
+
+      {(totals.books > 0 || totals.pages > 0) && (
+        <Link to={`/retrospectiva/${year}`} className="press flex items-center gap-3.5 rounded-3xl bg-rose-ink-strong p-3.5 pr-4 text-on-dark shadow-[0_10px_24px_var(--shadow-tint)]">
+          <Amelie className="size-12 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-lg leading-tight font-bold">Seu {year} em livros</span>
+            <span className="text-sm opacity-85">{year === thisYear ? 'A retrospectiva até agora' : 'A retrospectiva do ano'}</span>
+          </span>
+          <ChevronRight size={22} aria-hidden />
+        </Link>
+      )}
 
       <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-surface shadow-[0_8px_24px_var(--shadow-tint)]">
         <Tile label="Livros lidos">{totals.books}</Tile>

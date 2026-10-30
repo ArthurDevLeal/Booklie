@@ -94,3 +94,6 @@ Aqui `{nome}` é o apelido dela, sem sorteio de apelido. `{item}` ganha " ×N" q
 - **Uma, sem lojinha:** {titulo}! A Amelie tá orgulhosa 🏅
 - **Várias de uma vez:** {n} conquistas novas! Vem ver 🏅
 - **Primeira vez no aparelho (o que já tinha, pago junto):** Suas conquistas renderam +{pontos} biscoitinhos 🦴
+
+## Retrospectiva (última tela)
+- A Amelie tá orgulhosa de cada página de {ano}. Bora pro próximo? 🐾

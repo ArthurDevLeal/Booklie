@@ -168,6 +168,12 @@ Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para col
 - **Calendário estilo GitHub:** 53 colunas × 7 linhas (seg a dom), com rolagem horizontal começando no fim (hoje). 5 tons de rosa por páginas no dia: 0 / 1–9 / 10–24 / 25–49 / 50+. Dias congelados com ❄️. Tocar num dia mostra uma tooltip "12 de out · 34 páginas". Legenda "menos ▢▢▢▢▢ mais".
 - **Lidos em {ano}:** grade de capas com as estrelas.
 
+### 8.1 Retrospectiva (`/retrospectiva/:ano`)
+- Entrada: cartão vinho "Seu {ano} em livros" nas Estatísticas (do ano escolhido, só se o ano tem livro terminado ou página lida). No ano atual é "até agora".
+- Telas de story em tela cheia, com barrinhas no topo e X para fechar. Tocar no terço da esquerda volta, no resto avança. Cada tela tem a sua cor (rosa, vinho, papel, âmbar).
+- Ordem (as sem dado somem): abertura com a Amelie; livros terminados (número + leque de capas); páginas, dias de leitura e maior sequência do ano; mês mais forte (barras dos 12 meses); favorito (maior nota; empate = o terminado por último; com o comentário); recordes (livrão, devorado mais rápido, autor do ano se 2+ livros); citação do ano (o trecho digitado mais longo); fim com a mensagem da Amelie e "Compartilhar meu ano".
+- Compartilhar gera um PNG 1080×1920 (story): título, até 6 capas, livros/páginas/sequência, favorito e a marca BookLie.
+
 ## 9. Perfil (`/perfil`)
 
 - Avatar da Amelie + "Como a Amelie te chama" (editável).

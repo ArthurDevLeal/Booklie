@@ -17,6 +17,7 @@ import BookDetail from './screens/BookDetail'
 import Collections, { CollectionDetail } from './screens/Collections'
 import AllQuotes from './screens/Quotes'
 import Achievements from './screens/Achievements'
+import Review from './screens/Review'
 import { ConfirmBook } from './screens/ConfirmBook'
 import Journey from './screens/Journey'
 import Onboarding from './screens/Onboarding'
@@ -138,6 +139,7 @@ function Stack({ session, onboarding, profile }: StackProps) {
             <Route path="colecoes" element={<Collections />} />
             <Route path="citacoes" element={<AllQuotes />} />
             <Route path="conquistas" element={<Achievements />} />
+            <Route path="retrospectiva/:year?" element={<Review />} />
             <Route path="colecao/:collectionId" element={<CollectionDetail />} />
             <Route path="loja" element={<Shop />} />
             <Route path="leitura/:bookId?" element={<ReadingTimer />} />

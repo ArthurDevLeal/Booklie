@@ -98,6 +98,9 @@ export function rewardCheer(items: { title: string }[], points: number) {
 /** Primeira vez no aparelho: o que já estava conquistado paga junto, numa comemoração só. */
 export const firstRewardCheer = (points: number) => `Suas conquistas renderam +${points} biscoitinhos 🦴`
 
+/** Fim da retrospectiva (MESSAGES.md, "Retrospectiva"). */
+export const reviewGoodbye = (year: number) => `A Amelie tá orgulhosa de cada página de ${year}. Bora pro próximo? 🐾`
+
 const NICKNAMES =['Calanguda', 'Mocinho', 'Pelacunda', 'Beicuda']
 
 /**
