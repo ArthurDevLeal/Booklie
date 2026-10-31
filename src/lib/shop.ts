@@ -1,3 +1,4 @@
+import type { Activity } from './activity'
 import { db } from './db'
 import { BUCKET } from './photos'
 import { formatPoints } from './points'
@@ -126,6 +127,10 @@ async function fetchShop(): Promise<ShopData> {
 }
 
 export const loadStatement = (shopId: string) => call<StatementEntry[]>('shop_statement', { p_shop: shopId })
+
+/** Atividade dela nos últimos `days` dias (só o Arthur). */
+export const loadActivity = (shopId: string, days = 30) =>
+  call<Activity[]>('shop_activity', { p_shop: shopId, p_since: new Date(Date.now() - days * 86_400_000).toISOString() })
 
 export const loadNotices = () =>
   rows<ShopNotice>(supabase.from('shop_notifications').select('id, kind, data, created_at, read_at').order('created_at', { ascending: false }).limit(50))

@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import * as Form from '../components/Form'
 import { Sheet } from '../components/Sheet'
 import { SoundRing } from '../components/SoundRing'
-import { db } from '../lib/db'
+import { db, track } from '../lib/db'
 import { SOUNDS, chime, playSound, unlockAudio, type SoundKind } from '../lib/sounds'
 import { PRESETS, clampMinutes, clock, isSpotifyLink } from '../lib/timer'
 import { useBack } from '../lib/useBack'
@@ -69,6 +69,7 @@ export default function ReadingTimer() {
       if (t >= phase.endAt && !ended) {
         ended = true
         setPhase({ kind: 'done' })
+        void track('timer', minutes)
         chime()
         // já pergunta quantas páginas ela leu: o mesmo Registrar das outras telas
         if (canLog) panel.open('registrar')
@@ -80,7 +81,7 @@ export default function ReadingTimer() {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps -- canLog e panel são lidos no fim, não reiniciam o relógio
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps -- canLog, panel e minutes são lidos no fim, não reiniciam o relógio
 
   // o som só toca com o timer correndo; trocar de som no meio troca na hora
   useEffect(() => (phase.kind === 'running' ? playSound(sound) : undefined), [phase.kind, sound])
@@ -92,6 +93,14 @@ export default function ReadingTimer() {
     const t = Date.now()
     setNow(t)
     setPhase({ kind: 'running', endAt: t + ms })
+  }
+  /** Encerrar antes do fim: o tempo já lido vira atividade (a partir de 1 min). */
+  // shortcut: sair pelo voltar com o timer correndo não registra; ligar ao desmontar se fizer falta
+  function stop() {
+    const left = phase.kind === 'running' ? phase.endAt - Date.now() : phase.kind === 'paused' ? phase.left : minutes * 60_000
+    const read = Math.round((minutes * 60_000 - left) / 60_000)
+    if (read >= 1) void track('timer', read)
+    setPhase({ kind: 'setup' })
   }
   function setDuration(m: number) {
     const value = clampMinutes(m)
@@ -168,7 +177,7 @@ export default function ReadingTimer() {
                 <Minus size={22} aria-hidden />
               </Round>
             ) : (
-              <Round aria-label="Encerrar" onClick={() => setPhase({ kind: 'setup' })}>
+              <Round aria-label="Encerrar" onClick={stop}>
                 <Square size={18} aria-hidden className="fill-current" />
               </Round>
             )}

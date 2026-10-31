@@ -1,4 +1,4 @@
-import { db, SYNCED_TABLES, type SyncedTable } from './db'
+import { db, SYNCED_TABLES, track, type SyncedTable } from './db'
 import { uploadPhotos } from './photos'
 import { unsubscribePush } from './push'
 import { supabase } from './supabase'
@@ -30,6 +30,7 @@ export async function sync(): Promise<void> {
     // shortcut: sem chip de erro ("Não consegui sincronizar") até a Fase 4
     await uploadPhotos().catch((error) => console.warn('foto não subiu, tenta de novo depois', error))
     await push().catch((error) => console.warn('push falhou, tenta de novo depois', error))
+    await pushEvents().catch((error) => console.warn('atividade não subiu, tenta de novo depois', error))
     await pull().catch((error) => console.warn('pull falhou, tenta de novo depois', error))
   } finally {
     running = false
@@ -54,6 +55,15 @@ async function push() {
     // só as entradas enviadas; uma edição feita durante o upsert continua na fila
     await db.outbox.bulkDelete(entries.map((e) => e.seq))
   }
+}
+
+async function pushEvents() {
+  const events = await db.app_events.toArray()
+  if (!events.length) return
+  // id já enviado (queda de rede depois do insert) é ignorado: reenviar é inofensivo
+  const { error } = await supabase.from('app_events').upsert(events, { ignoreDuplicates: true })
+  if (error) throw error
+  await db.app_events.bulkDelete(events.map((e) => e.id))
 }
 
 async function pull() {
@@ -88,11 +98,12 @@ async function pullTable(table: SyncedTable) {
   if (newest) await db.meta.put({ key, value: newest })
 }
 
-/** Sincroniza ao voltar a internet e ao voltar para o app (ao abrir/logar: App.tsx). */
+/** Sincroniza ao voltar a internet e ao voltar para o app (ao abrir/logar: App.tsx). Abrir e fechar viram atividade. */
 export function startAutoSync() {
   addEventListener('online', () => void sync())
+  if (document.visibilityState === 'visible') void track('open')
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void sync()
+    void track(document.visibilityState === 'visible' ? 'open' : 'close') // o open já chama o sync
   })
 }
 

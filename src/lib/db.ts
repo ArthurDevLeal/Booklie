@@ -90,6 +90,9 @@ export type ChatMessage = {
   created_at: string
 }
 
+/** Abriu, fechou ou terminou um timer: fila local até subir para `app_events` (só insere, sem pull). */
+export type AppEvent = { id: string; kind: 'open' | 'close' | 'timer'; minutes: number | null; occurred_at: string }
+
 export type Rows = { profiles: Profile; books: Book; readings: Reading; reading_logs: ReadingLog; collections: Collection; quotes: Quote }
 export type SyncedTable = keyof Rows
 // ordem das foreign keys: o push respeita essa sequência
@@ -106,6 +109,7 @@ export const db = new Dexie('booklie') as Dexie & {
   pending_uploads: EntityTable<PendingUpload, 'id'>
   meta: EntityTable<{ key: string; value: string }, 'key'>
   chat_messages: EntityTable<ChatMessage, 'id'>
+  app_events: EntityTable<AppEvent, 'id'>
 }
 
 db.version(1).stores({
@@ -124,6 +128,8 @@ db.version(3).stores({ collections: 'id' })
 db.version(4).stores({ quotes: 'id, book_id' })
 // chat com a Amelie (local, fora do sync)
 db.version(5).stores({ chat_messages: 'id, created_at' })
+// atividade no app esperando o sync (a lojinha do Arthur mostra)
+db.version(6).stores({ app_events: 'id' })
 
 /** Única porta de escrita da UI: grava a linha e o outbox juntos, e dispara o sync. */
 export async function save<T extends SyncedTable>(table: T, row: Omit<Rows[T], 'updated_at'>): Promise<Rows[T]> {
@@ -223,6 +229,14 @@ export async function deleteBook(bookId: string) {
     ...readings.filter((r) => !r.deleted_at).map((r) => ['readings', { ...r, deleted_at }] as Entry),
     ...logs.filter((l) => !l.deleted_at).map((l) => ['reading_logs', { ...l, deleted_at }] as Entry),
   ])
+}
+
+// ===== atividade no app (fila própria, sem outbox) =====
+
+/** Registra um evento; sobe no próximo sync. Ao fechar não chama o sync: a rede some junto com o app. */
+export async function track(kind: AppEvent['kind'], minutes: number | null = null) {
+  await db.app_events.add({ id: crypto.randomUUID(), kind, minutes, occurred_at: nowIso() })
+  if (kind !== 'close') void sync()
 }
 
 // ===== chat com a Amelie (local, sem outbox) =====
