@@ -75,7 +75,8 @@ function WithTabBar() {
           <SwiperSlide key={path}>
             {({ isActive }) => (
               // espaço para a tab bar flutuante não cobrir o fim da tela; inert: foco e leitor de tela só na aba à vista
-              <div inert={!isActive} className="h-full overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+108px)]">
+              // overflow-x-hidden: brilho decorativo mais largo que a tela (o do Perfil) não vira rolagem para o lado
+              <div inert={!isActive} className="h-full overflow-x-hidden overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+108px)]">
                 <Tab />
               </div>
             )}
