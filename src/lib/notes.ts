@@ -21,6 +21,8 @@ export async function sendNote(recipientId: string, body: string, photo?: Blob) 
   }
   const { error } = await supabase.from('love_notes').insert({ id, recipient_id: recipientId, body: body.trim() || null, photo_path })
   if (error) throw new Error(failMessage())
+  // push para o app fechado; se falhar, o recado já está salvo e aparece quando ela abrir
+  void supabase.functions.invoke('send-note', { body: { id } }).catch(() => {})
 }
 
 const failMessage = () => (navigator.onLine ? 'Não consegui mandar o recado. Tente de novo.' : 'Sem internet. O recado precisa de conexão.')
