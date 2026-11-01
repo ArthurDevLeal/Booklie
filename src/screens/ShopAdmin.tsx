@@ -1,24 +1,20 @@
-import { Activity as ActivityIcon, BookOpen, Camera, ChevronRight, Gift, MessageCircleHeart, Plus, ReceiptText, Smartphone, SlidersHorizontal, Timer } from 'lucide-react'
+import { Camera, ChevronRight, Gift, Plus, ReceiptText, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import { QuickAdd } from '../components/QuickAdd'
 import * as Form from '../components/Form'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
-import { byDay, duration, type Activity } from '../lib/activity'
-import { sendNote } from '../lib/notes'
+import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatPoints as points } from '../lib/points'
 import { formatDay } from '../lib/day'
 import { shrink } from '../lib/photos'
-import { activateShop, CATEGORIES, loadActivity, closeOrder, giveBonus, saveItem, setLimit, type Category, type Shop, type ShopItem, type ShopOrder } from '../lib/shop'
+import { activateShop, CATEGORIES, closeOrder, giveBonus, saveItem, setLimit, type Category, type Shop, type ShopItem, type ShopOrder } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
-import { useRemote } from '../lib/useShop'
-import { useToday } from '../lib/useToday'
 
 /** Gestão da lojinha (só a conta do Arthur, SCREENS §10.2): o cartão dela, pedidos, vitrine, bônus e limite. */
 export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; items: ShopItem[]; orders: ShopOrder[]; reload: () => void; error?: string }) {
-  // painéis `recado`, `extrato`, `atividade`, `bonus`, `limite` e `vitrine` (com `item={id}` para editar; sem, cria)
+  // painéis `extrato`, `bonus`, `limite` e `vitrine` (com `item={id}` para editar; sem, cria)
   const panel = usePanel()
   const editing = panel.panel === 'vitrine' ? (items.find((i) => i.id === panel.param('item')) ?? null) : undefined
   const pending = orders.filter((o) => o.status === 'pending')
@@ -47,7 +43,6 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
         owner={shop.customer_name}
         label={`Saldo de ${shop.customer_name}`}
         actions={[
-          { label: 'Recado', icon: MessageCircleHeart, onClick: () => panel.open('recado') },
           { label: 'Bônus', icon: Gift, onClick: () => panel.open('bonus') },
           { label: 'Novo item', icon: Plus, onClick: () => panel.open('vitrine') },
           { label: 'Limite', icon: SlidersHorizontal, onClick: () => panel.open('limite') },
@@ -62,17 +57,6 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
           </p>
         )}
         <GoalCard balance={shop.balance} limit={shop.credit_limit} who="você" />
-
-        <button type="button" onClick={() => panel.open('atividade')} className="flex w-full items-center gap-3 rounded-[22px] bg-surface p-4 text-left">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose text-accent">
-            <ActivityIcon size={18} aria-hidden />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-base font-semibold">Atividade de {shop.customer_name}</span>
-            <span className="text-[13px] text-ink-2">Quando abriu o app, quanto leu e o timer</span>
-          </span>
-          <ChevronRight size={18} aria-hidden className="shrink-0 text-ink-2" />
-        </button>
 
         <section aria-label="Pedidos para entregar">
           <SectionTitle title="Para entregar" aside={pending.length ? `${pending.length} ${pending.length === 1 ? 'pedido' : 'pedidos'}` : undefined} />
@@ -133,12 +117,6 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
       </ShopDrawer>
 
       <StatementSheet shopId={shop.id} open={panel.panel === 'extrato'} onClose={panel.close} />
-      <Sheet open={panel.panel === 'atividade'} onClose={panel.close} title={`Atividade de ${shop.customer_name}`} subtitle="Últimos 30 dias">
-        <ActivityLog shopId={shop.id} />
-      </Sheet>
-      <Sheet open={panel.panel === 'recado'} onClose={panel.close} title="Mandar recado" subtitle={`Aparece na hora se ${shop.customer_name} estiver com o app aberto`}>
-        <NoteForm recipientId={shop.customer_id} onDone={panel.close} />
-      </Sheet>
       <Sheet open={panel.panel === 'bonus'} onClose={panel.close} title="Dar bônus" subtitle={`Biscoitinhos extras para ${shop.customer_name}`}>
         <BonusForm shopId={shop.id} onDone={done} />
       </Sheet>
@@ -152,54 +130,8 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
   )
 }
 
-const clockOf = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-
-/** Dia a dia: o resumo (visitas, tempo no app, timer, páginas) e a linha do tempo, do mais novo ao mais antigo. */
-function ActivityLog({ shopId }: { shopId: string }) {
-  const { data, error, reload } = useRemote(() => loadActivity(shopId))
-  const today = useToday()
-  if (!data) return error ? <RemoteError message={error} onRetry={reload} /> : <p className="py-8 text-center text-[15px] text-ink-2">Carregando…</p>
-  const days = byDay(data)
-  if (!days.length) return <p className="py-8 text-center text-[15px] text-ink-2">Nada nos últimos 30 dias. A atividade aparece quando ela abrir o app.</p>
-  return (
-    <div className="flex flex-col gap-6">
-      {days.map((d) => {
-        const summary = [
-          d.visits.length && `${d.visits.length} ${d.visits.length === 1 ? 'visita' : 'visitas'}`,
-          d.appMinutes && `${duration(d.appMinutes)} no app`,
-          d.timerMinutes && `${duration(d.timerMinutes)} de timer`,
-          d.pages && `${d.pages} ${Math.abs(d.pages) === 1 ? 'página' : 'páginas'}`,
-        ].filter(Boolean)
-        const timeline = [
-          ...d.visits.map((v) => ({ at: v.start, Icon: Smartphone, text: v.end ? `No app das ${clockOf(v.start)} às ${clockOf(v.end)}` : `Abriu às ${clockOf(v.start)}`, detail: v.end ? duration(v.minutes) : 'sem fechar' })),
-          ...d.rows.map((r: Activity) =>
-            r.kind === 'timer'
-              ? { at: r.at, Icon: Timer, text: `Timer de ${duration(r.minutes ?? 0)}`, detail: clockOf(r.at) }
-              : { at: r.at, Icon: BookOpen, text: `${r.pages! > 0 ? '' : 'Corrigiu '}${r.pages} ${Math.abs(r.pages!) === 1 ? 'página' : 'páginas'} de ${r.title}`, detail: clockOf(r.at) },
-          ),
-        ].sort((a, b) => b.at.localeCompare(a.at))
-        return (
-          <section key={d.day} aria-label={d.day === today ? 'Hoje' : formatDay(d.day)}>
-            <h3 className="font-display text-lg font-bold">{d.day === today ? 'Hoje' : formatDay(d.day)}</h3>
-            <p className="mb-1 text-[13px] text-ink-2">{summary.join(' · ')}</p>
-            <ul className="divide-y divide-separator">
-              {timeline.map(({ at, Icon, text, detail }) => (
-                <li key={`${at}-${text}`} className="flex items-center gap-3 py-2.5">
-                  <Icon size={18} aria-hidden className="shrink-0 text-accent" />
-                  <span className="min-w-0 flex-1 truncate text-[15px]">{text}</span>
-                  <span className="shrink-0 text-[13px] text-ink-2 tabular-nums">{detail}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
-    </div>
-  )
-}
-
 /** Envio de formulário com "salvando" e a mensagem de erro do servidor. */
-function useSubmit(action: () => Promise<void>) {
+export function useSubmit(action: () => Promise<void>) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const submit = async (e: FormEvent) => {
@@ -219,7 +151,7 @@ function useSubmit(action: () => Promise<void>) {
 
 const digits = (value: string) => value.replace(/\D/g, '').slice(0, 6)
 
-function ErrorLine({ message }: { message: string }) {
+export function ErrorLine({ message }: { message: string }) {
   return message ? (
     <p role="alert" className="text-[15px] text-rose-ink">
       {message}
@@ -250,49 +182,6 @@ function BonusForm({ shopId, onDone }: { shopId: string; onDone: () => void }) {
       <ErrorLine message={error} />
       <Button type="submit" disabled={!value || !reason.trim() || busy}>
         {value ? `Dar ${points(value)} biscoitinhos` : 'Dar bônus'}
-      </Button>
-    </form>
-  )
-}
-
-function NoteForm({ recipientId, onDone }: { recipientId: string; onDone: () => void }) {
-  const [body, setBody] = useState('')
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string }>()
-  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo])
-  const { busy, error, submit } = useSubmit(async () => {
-    await sendNote(recipientId, body, photo?.blob)
-    onDone()
-  })
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-[18px]">
-      <Form.TextArea label="Mensagem" value={body} onChange={(e) => setBody(e.target.value)} maxLength={500} rows={4} className="bg-bg" placeholder="Ex.: tô com saudade" />
-      <div className="flex items-center gap-4">
-        {photo && <img src={photo.url} alt="" className="aspect-square w-24 rounded-[16px] object-cover" />}
-        <label className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-bg px-4 text-[15px] font-semibold text-ink-body has-focus-visible:outline-2 has-focus-visible:outline-rose-ink">
-          <Camera size={18} aria-hidden />
-          {photo ? 'Trocar foto' : 'Adicionar foto'}
-          <input
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            onChange={async (e) => {
-              const file = e.target.files?.[0]
-              e.target.value = ''
-              if (!file) return
-              try {
-                const blob = await shrink(file)
-                setPhoto({ blob, url: URL.createObjectURL(blob) })
-              } catch {
-                alert('Não consegui usar essa foto. Tente outra.')
-              }
-            }}
-          />
-        </label>
-      </div>
-      <p className="text-sm text-ink-2">O celular dela toca e vibra até ela tocar em "Vi!". Se o app estiver fechado, aparece quando ela abrir.</p>
-      <ErrorLine message={error} />
-      <Button type="submit" disabled={(!body.trim() && !photo) || busy}>
-        {busy ? 'Mandando…' : 'Mandar recado'}
       </Button>
     </form>
   )

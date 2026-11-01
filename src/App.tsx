@@ -19,6 +19,7 @@ import { PREF, usePref } from './lib/prefs'
 import AddBook from './screens/AddBook'
 import BookDetail from './screens/BookDetail'
 import Collections, { CollectionDetail } from './screens/Collections'
+import Extras from './screens/Extras'
 import AllQuotes from './screens/Quotes'
 import Achievements from './screens/Achievements'
 import Review from './screens/Review'
@@ -184,6 +185,7 @@ function Stack({ session, onboarding, profile }: StackProps) {
         <Route path="retrospectiva/:year?" element={<Review />} />
         <Route path="colecao/:collectionId" element={<CollectionDetail />} />
         <Route path="loja" element={<Shop />} />
+        <Route path="extras" element={<Extras />} />
         <Route path="leitura/:bookId?" element={<ReadingTimer />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

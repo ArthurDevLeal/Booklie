@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Award, ChevronRight, Cloud, CloudOff, Flame, FolderHeart, LogOut, Quote, RefreshCw, Route, Smartphone, Sparkles, Store, type LucideIcon } from 'lucide-react'
+import { Award, ChevronRight, Cloud, CloudOff, Flame, FolderHeart, LogOut, Quote, RefreshCw, Route, Smartphone, Sparkles, Store, Wand2, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Amelie } from '../components/Amelie'
@@ -306,6 +306,7 @@ function Shortcuts() {
         <LinkRow to="/jornada" icon={Route} label="Minha jornada" />
         <LinkRow to={`/retrospectiva/${year}`} icon={Sparkles} label="Retrospectiva" detail={year} />
         {(me?.shop || me?.is_manager) && <LinkRow to="/loja" icon={Store} label="Lojinha da Amelie" />}
+        {me?.shop?.role === 'manager' && <LinkRow to="/extras" icon={Wand2} label="Extras" detail="Só você vê" />}
       </Form.Group>
     </Section>
   )
