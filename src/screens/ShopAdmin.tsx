@@ -1,4 +1,4 @@
-import { Activity as ActivityIcon, BookOpen, Camera, ChevronRight, Gift, Plus, ReceiptText, Smartphone, SlidersHorizontal, Timer } from 'lucide-react'
+import { Activity as ActivityIcon, BookOpen, Camera, ChevronRight, Gift, MessageCircleHeart, Plus, ReceiptText, Smartphone, SlidersHorizontal, Timer } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import { QuickAdd } from '../components/QuickAdd'
@@ -7,6 +7,7 @@ import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
 import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { byDay, duration, type Activity } from '../lib/activity'
+import { sendNote } from '../lib/notes'
 import { formatPoints as points } from '../lib/points'
 import { formatDay } from '../lib/day'
 import { shrink } from '../lib/photos'
@@ -17,7 +18,7 @@ import { useToday } from '../lib/useToday'
 
 /** Gestão da lojinha (só a conta do Arthur, SCREENS §10.2): o cartão dela, pedidos, vitrine, bônus e limite. */
 export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; items: ShopItem[]; orders: ShopOrder[]; reload: () => void; error?: string }) {
-  // painéis `extrato`, `atividade`, `bonus`, `limite` e `vitrine` (com `item={id}` para editar; sem, cria)
+  // painéis `recado`, `extrato`, `atividade`, `bonus`, `limite` e `vitrine` (com `item={id}` para editar; sem, cria)
   const panel = usePanel()
   const editing = panel.panel === 'vitrine' ? (items.find((i) => i.id === panel.param('item')) ?? null) : undefined
   const pending = orders.filter((o) => o.status === 'pending')
@@ -46,6 +47,7 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
         owner={shop.customer_name}
         label={`Saldo de ${shop.customer_name}`}
         actions={[
+          { label: 'Recado', icon: MessageCircleHeart, onClick: () => panel.open('recado') },
           { label: 'Bônus', icon: Gift, onClick: () => panel.open('bonus') },
           { label: 'Novo item', icon: Plus, onClick: () => panel.open('vitrine') },
           { label: 'Limite', icon: SlidersHorizontal, onClick: () => panel.open('limite') },
@@ -133,6 +135,9 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
       <StatementSheet shopId={shop.id} open={panel.panel === 'extrato'} onClose={panel.close} />
       <Sheet open={panel.panel === 'atividade'} onClose={panel.close} title={`Atividade de ${shop.customer_name}`} subtitle="Últimos 30 dias">
         <ActivityLog shopId={shop.id} />
+      </Sheet>
+      <Sheet open={panel.panel === 'recado'} onClose={panel.close} title="Mandar recado" subtitle={`Aparece na hora se ${shop.customer_name} estiver com o app aberto`}>
+        <NoteForm recipientId={shop.customer_id} onDone={panel.close} />
       </Sheet>
       <Sheet open={panel.panel === 'bonus'} onClose={panel.close} title="Dar bônus" subtitle={`Biscoitinhos extras para ${shop.customer_name}`}>
         <BonusForm shopId={shop.id} onDone={done} />
@@ -245,6 +250,49 @@ function BonusForm({ shopId, onDone }: { shopId: string; onDone: () => void }) {
       <ErrorLine message={error} />
       <Button type="submit" disabled={!value || !reason.trim() || busy}>
         {value ? `Dar ${points(value)} biscoitinhos` : 'Dar bônus'}
+      </Button>
+    </form>
+  )
+}
+
+function NoteForm({ recipientId, onDone }: { recipientId: string; onDone: () => void }) {
+  const [body, setBody] = useState('')
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string }>()
+  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo])
+  const { busy, error, submit } = useSubmit(async () => {
+    await sendNote(recipientId, body, photo?.blob)
+    onDone()
+  })
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-[18px]">
+      <Form.TextArea label="Mensagem" value={body} onChange={(e) => setBody(e.target.value)} maxLength={500} rows={4} className="bg-bg" placeholder="Ex.: tô com saudade" />
+      <div className="flex items-center gap-4">
+        {photo && <img src={photo.url} alt="" className="aspect-square w-24 rounded-[16px] object-cover" />}
+        <label className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-bg px-4 text-[15px] font-semibold text-ink-body has-focus-visible:outline-2 has-focus-visible:outline-rose-ink">
+          <Camera size={18} aria-hidden />
+          {photo ? 'Trocar foto' : 'Adicionar foto'}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (!file) return
+              try {
+                const blob = await shrink(file)
+                setPhoto({ blob, url: URL.createObjectURL(blob) })
+              } catch {
+                alert('Não consegui usar essa foto. Tente outra.')
+              }
+            }}
+          />
+        </label>
+      </div>
+      <p className="text-sm text-ink-2">O celular dela toca e vibra até ela tocar em "Vi!". Se o app estiver fechado, aparece quando ela abrir.</p>
+      <ErrorLine message={error} />
+      <Button type="submit" disabled={(!body.trim() && !photo) || busy}>
+        {busy ? 'Mandando…' : 'Mandar recado'}
       </Button>
     </form>
   )

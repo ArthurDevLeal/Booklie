@@ -85,6 +85,33 @@ export function chime() {
   }
 }
 
+/** Toque de recado: dois bipes agudos que se repetem até parar (ignora o sininho desligado: tem que chamar atenção). */
+export function alarm(): () => void {
+  const c = unlockAudio()
+  const out = gainNode(c, 0.4)
+  out.connect(analyser!)
+  const ring = () => {
+    for (const [freq, delay] of [[1046.5, 0], [1568, 0.16], [1046.5, 0.32], [1568, 0.48]]) {
+      const t = c.currentTime + delay
+      const osc = new OscillatorNode(c, { type: 'square', frequency: freq })
+      const env = gainNode(c, 0)
+      env.gain.setValueAtTime(0.0001, t)
+      env.gain.exponentialRampToValueAtTime(0.5, t + 0.01)
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.14)
+      osc.connect(env).connect(out)
+      osc.start(t)
+      osc.stop(t + 0.15)
+    }
+  }
+  const cleanup: (() => void)[] = []
+  ring()
+  every(1400, 1400, ring, cleanup)
+  return () => {
+    for (const fn of cleanup) fn()
+    out.disconnect()
+  }
+}
+
 // ===== peças =====
 
 type Build = (c: AudioContext, out: AudioNode, cleanup: (() => void)[]) => void

@@ -7,6 +7,7 @@ import type { Swiper as SwiperType } from 'swiper'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import { Celebration } from './components/Celebration'
+import { NoteAlert } from './components/NoteAlert'
 import { PullToDismiss } from './components/PullToDismiss'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
@@ -256,6 +257,7 @@ export default function App() {
       <BrowserRouter>
         <Stack session={session} onboarding={onboarding} profile={profile} />
         {session && !onboarding && <RewardCheer />}
+        {session && !onboarding && <NoteAlert userId={session.user.id} />}
       </BrowserRouter>
     </MotionConfig>
   )
