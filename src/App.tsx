@@ -11,7 +11,7 @@ import { NoteAlert } from './components/NoteAlert'
 import { PullToDismiss } from './components/PullToDismiss'
 import { TabBar } from './components/TabBar'
 import { db, type Profile as ProfileRow } from './lib/db'
-import { supabase } from './lib/supabase'
+import { storedSession, supabase } from './lib/supabase'
 import { sync } from './lib/sync'
 import { useRewardWatcher } from './lib/useAchievements'
 import { useBack } from './lib/useBack'
@@ -228,15 +228,18 @@ function RewardCheer() {
 }
 
 export default function App() {
-  // undefined = ainda lendo a sessão salva; evita piscar a tela de entrar
-  const [session, setSession] = useState<Session | null>()
+  // undefined = ainda lendo a sessão; evita piscar a tela de entrar. A salva no aparelho abre o app sem esperar a rede
+  const [session, setSession] = useState<Session | null | undefined>(() => storedSession() ?? undefined)
 
   useEffect(() => {
+    // sem rede, a renovação falha e volta null: fica a salva. Sair de verdade chega como SIGNED_OUT
     supabase.auth
       .getSession()
-      .then(({ data }) => setSession(data.session))
-      .catch(() => setSession(null)) // armazenamento com problema: mostra o login em vez de tela branca
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+      .then(({ data }) => setSession((cur) => data.session ?? cur ?? null))
+      .catch(() => setSession((cur) => cur ?? null)) // armazenamento com problema: mostra o login em vez de tela branca
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (s || event === 'SIGNED_OUT') setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
