@@ -38,7 +38,10 @@ export async function loadUnseen(userId: string): Promise<LoveNote[]> {
   return data ?? []
 }
 
-export const markSeen = (id: string) => supabase.from('love_notes').update({ seen_at: new Date().toISOString() }).eq('id', id)
+// o query builder do Supabase só envia quando alguém chama .then; `void markSeen()` sozinho nunca gravava
+export const markSeen = async (id: string) => {
+  await supabase.from('love_notes').update({ seen_at: new Date().toISOString() }).eq('id', id)
+}
 
 /** Escuta recados novos para `userId`. Devolve a função que para. */
 export function listenNotes(userId: string, onNote: (note: LoveNote) => void) {

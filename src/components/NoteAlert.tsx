@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { listenNotes, loadUnseen, markSeen, type LoveNote } from '../lib/notes'
 import { photoUrl } from '../lib/photos'
+import { pushSupported, subscribePush } from '../lib/push'
 import { alarm, unlockAudio } from '../lib/sounds'
 import { Button } from './Button'
 
@@ -47,6 +48,9 @@ export function NoteAlert({ userId }: { userId: string }) {
 
   const seen = () => {
     void markSeen(note.id) // offline: volta a aparecer na próxima abertura; inofensivo
+    // o toque no "Vi!" serve de gesto para o iPhone pedir a permissão: assina este aparelho para os próximos recados chegarem com o app fechado
+    // (o lembrete diário continua só com reminder_enabled)
+    if (pushSupported && Notification.permission !== 'denied') void subscribePush().catch(() => {})
     setQueue((q) => q.slice(1))
   }
 
