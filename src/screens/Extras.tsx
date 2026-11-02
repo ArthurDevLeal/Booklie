@@ -1,4 +1,4 @@
-import { Activity as ActivityIcon, BookOpen, Camera, ChevronRight, MessageCircleHeart, Smartphone, Timer, type LucideIcon } from 'lucide-react'
+import { Activity as ActivityIcon, BookOpen, Camera, ChevronRight, MessageCircleHeart, RefreshCw, Smartphone, Timer, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router'
 import { Button } from '../components/Button'
@@ -8,7 +8,7 @@ import { Sheet } from '../components/Sheet'
 import { RemoteError } from '../components/ShopParts'
 import { byDay, duration, type Activity } from '../lib/activity'
 import { formatDay } from '../lib/day'
-import { sendNote } from '../lib/notes'
+import { reloadAllDevices, sendNote } from '../lib/notes'
 import { shrink } from '../lib/photos'
 import { loadActivity } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
@@ -30,6 +30,12 @@ export default function Extras() {
       <div className="mt-4 flex flex-col gap-3">
         <ExtraRow icon={MessageCircleHeart} title="Mandar recado" detail={`Texto ou foto que toca no celular de ${shop.customer_name}`} onClick={() => panel.open('recado')} />
         <ExtraRow icon={ActivityIcon} title={`Atividade de ${shop.customer_name}`} detail="Quando abriu o app, quanto leu e o timer" onClick={() => panel.open('atividade')} />
+        <ExtraRow
+          icon={RefreshCw}
+          title="Reiniciar aparelhos"
+          detail={`Recarrega o app aberto no seu celular e no de ${shop.customer_name} (pega a versão nova)`}
+          onClick={() => void reloadAllDevices(shop.customer_id)}
+        />
       </div>
 
       <Sheet open={panel.panel === 'recado'} onClose={panel.close} title="Mandar recado" subtitle={`Aparece na hora se ${shop.customer_name} estiver com o app aberto`}>

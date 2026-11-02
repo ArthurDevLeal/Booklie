@@ -45,11 +45,38 @@ export const markSeen = async (id: string) => {
 
 /** Escuta recados novos para `userId`. Devolve a função que para. */
 export function listenNotes(userId: string, onNote: (note: LoveNote) => void) {
-  const channel = supabase
-    .channel(`recados:${userId}`)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'love_notes', filter: `recipient_id=eq.${userId}` }, (payload) =>
-      onNote(payload.new as LoveNote),
-    )
-    .subscribe()
-  return () => void supabase.removeChannel(channel)
+  let stopped = false
+  let channel: ReturnType<typeof supabase.channel> | undefined
+  // o app abre com a sessão salva antes do supabase carregar o token: sem isto o Realtime entra como anônimo e o RLS esconde os recados
+  void supabase.auth.getSession().then(({ data }) => {
+    if (stopped) return
+    if (data.session) supabase.realtime.setAuth(data.session.access_token)
+    channel = supabase
+      .channel(`recados:${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'love_notes', filter: `recipient_id=eq.${userId}` }, (payload) =>
+        onNote(payload.new as LoveNote),
+      )
+      .on('broadcast', { event: 'reload' }, () => location.reload())
+      .subscribe()
+  })
+  return () => {
+    stopped = true
+    if (channel) void supabase.removeChannel(channel)
+  }
+}
+
+/** Reinicia o app aberto em todos os aparelhos (botão nos Extras do Arthur). */
+export async function reloadAllDevices(customerId: string) {
+  const { data } = await supabase.auth.getSession()
+  await Promise.all(
+    [customerId, data.session?.user.id].filter((id): id is string => !!id).map(async (id) => {
+      // o meu próprio canal já está aberto pelo NoteAlert: reusa (abrir outro com o mesmo nome derrubaria o dele)
+      const open = supabase.getChannels().find((c) => c.topic === `realtime:recados:${id}`)
+      const channel = open ?? supabase.channel(`recados:${id}`)
+      if (!open) await new Promise<void>((done) => channel.subscribe((status) => status === 'SUBSCRIBED' && done()))
+      await channel.send({ type: 'broadcast', event: 'reload', payload: {} })
+      if (!open) await supabase.removeChannel(channel)
+    }),
+  )
+  location.reload() // o broadcast não volta para quem mandou
 }
