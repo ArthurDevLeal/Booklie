@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { LayoutGrid, Minus, Plus, ReceiptText, ShoppingBag } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { EmptyState } from '../components/Amelie'
+import { KindleGoal } from '../components/KindleGoal'
 import { Button } from '../components/Button'
 import { Celebration } from '../components/Celebration'
 import { Screen } from '../components/Screen'
@@ -88,6 +89,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
             {error}
           </p>
         )}
+        <KindleGoal />
         <RecentMoves key={shop.balance} shopId={shop.id} onAll={() => panel.open('extrato')} />
         <GoalCard balance={shop.balance} limit={shop.credit_limit} who="ela" />
 
