@@ -79,6 +79,7 @@ Widget (impossível em PWA no iOS), número no ícone, exportar dados, excluir c
   - "Primeiro" é em ordem cronológica: pulou seg e qua → seg é perdoada, qua quebra.
   - Hoje nunca gasta o congelamento: enquanto o dia não acaba, hoje sem leitura não conta como falta.
 - Mostrar o congelamento como um floco ❄️ no calendário e no chip da streak ("1 congelamento usado esta semana").
+- **Recuperar um dia** (`recovery` em `reading.ts`): ela leu e esqueceu de registrar. Pode registrar um dos últimos 7 dias sem leitura, **uma vez por semana** (seg–dom, contando a semana em que recupera). Recuperado = registro positivo com `logged_on` antes do dia em que foi criado. "Já somei depois" grava +1 e −1 no dia: o foguinho volta e o livro não muda.
 - `maior_streak` = maior sequência no histórico, com as mesmas regras.
 - O cálculo é feito no cliente a partir dos registros. Nada é salvo.
 

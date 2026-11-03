@@ -17,7 +17,7 @@ import { formatLongDay, hourIn } from '../lib/day'
 import { db, type Profile, type ReadingLog } from '../lib/db'
 import { pickMessage } from '../lib/messages'
 import { formatPoints } from '../lib/points'
-import { amelieSituation, currentPage, dailyGoal, percent, streak, totalLeftToday, weekDays, type WeekDay } from '../lib/reading'
+import { amelieSituation, currentPage, dailyGoal, percent, recovery, streak, totalLeftToday, weekDays, type WeekDay } from '../lib/reading'
 import { buildShelf, byTime, lastLog, type ShelfItem } from '../lib/shelf'
 import { shopDetail, type ShopMe } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
@@ -25,6 +25,8 @@ import { useShopMe } from '../lib/useShop'
 import { useToday } from '../lib/useToday'
 import { ChatSheet } from './Chat'
 import { LogReading } from './LogReading'
+import { RecoverDay } from './RecoverDay'
+import { KindleGoal } from '../components/KindleGoal'
 import { RateBook } from './RateBook'
 import { ShareSticker } from './ShareSticker'
 
@@ -53,6 +55,7 @@ export default function Today() {
             Adicionar livro
           </Button>
         </EmptyState>
+        <KindleGoal me={me} />
         <ShopEntry me={me} />
       </main>
     )
@@ -65,7 +68,7 @@ type DayProps = { items: ShelfItem[]; logs: ReadingLog[]; today: string; profile
 function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   const navigate = useNavigate()
   const [active, setActive] = useState(0)
-  // painéis `registrar` e `avaliar` com `livro={book_id}`, `sequencia` e `chat`
+  // painéis `registrar` e `avaliar` com `livro={book_id}`, `sequencia`, `recuperar` e `chat`
   const panel = usePanel()
   const panelBook = panel.param('livro')
 
@@ -76,6 +79,8 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
   const withGoal = goals.filter((g) => g !== null)
   const left = totalLeftToday(goals)
   const streakNow = streak(logs, today)
+  const recover = recovery(logs, today, profile?.timezone ?? 'America/Sao_Paulo')
+  const canRecover = !recover.used && recover.days.length > 0 && reading.length > 0
   const { kind, days } = amelieSituation(logs, today, hourIn(profile?.timezone ?? 'America/Sao_Paulo'), goals)
   const title = reading[0]?.book.title // o lido por último, não o do carrossel: deslizar não sorteia outra mensagem
   // sorteia de novo só quando a situação ou os números mudam, não a cada render
@@ -155,6 +160,8 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           <p className="flex-1 rounded-[20px_20px_20px_6px] bg-surface px-3.5 py-2.5 text-[15px] leading-snug text-ink-body">{said.text}</p>
         </div>
 
+        <KindleGoal me={me} />
+
         <section aria-label="Meta e semana" className="flex flex-col gap-4 rounded-[28px] bg-surface p-4">
           <div className="flex items-start justify-between gap-3">
             <GoalHeadline goals={withGoal.length} left={left} />
@@ -174,6 +181,11 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
               <WeekDot key={d.day} name={WEEKDAY[i]} day={d} />
             ))}
           </ol>
+          {canRecover && (
+            <button type="button" onClick={() => panel.open('recuperar')} className="-mt-1 self-center text-[15px] font-semibold text-accent">
+              Esqueceu de registrar um dia? Recuperar
+            </button>
+          )}
         </section>
 
         {/* atalhos em fileira de pílulas: rola de lado se não couber */}
@@ -257,7 +269,17 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           </div>
         </dl>
         <p className="mt-3 text-sm leading-snug text-ink-2">Um dia sem leitura por semana é perdoado e não quebra a sequência. Ele volta toda segunda.</p>
+        <p className="mt-2 text-sm leading-snug text-ink-2">
+          Leu e esqueceu de registrar? Você pode recuperar um dos últimos 7 dias, uma vez por semana.{' '}
+          {recover.used ? 'A desta semana já foi usada.' : ''}
+        </p>
+        {canRecover && (
+          <Button variant="compact" className="mt-4 w-full" onClick={() => panel.open('recuperar')}>
+            Recuperar um dia
+          </Button>
+        )}
       </Sheet>
+      <RecoverDay items={reading} days={recover.days} today={today} open={panel.panel === 'recuperar'} onClose={panel.close} />
     </main>
   )
 }

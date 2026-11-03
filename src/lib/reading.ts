@@ -2,7 +2,7 @@
 // A regra da meta também existe em SQL (supabase/migrations/0002_pages_remaining_today.sql):
 // mudou uma, muda a outra, e os casos M1 a M6 continuam passando nos dois.
 import type { Reading, ReadingLog } from './db'
-import { addDays, diffDays, weekStart } from './day'
+import { addDays, diffDays, today as dayAt, weekStart } from './day'
 
 type Log = Pick<ReadingLog, 'logged_on' | 'pages' | 'deleted_at'>
 
@@ -90,6 +90,22 @@ export function streak(logs: Log[], today: string) {
     frozen,
     freezeUsedThisWeek: freezeWeek === weekStart(today),
   }
+}
+
+/**
+ * Recuperar um dia (PRD §4.3): ela leu e esqueceu de registrar. Vale um dos últimos 7 dias sem leitura, uma vez por semana
+ * (seg–dom, pela semana em que recupera). Registro recuperado = página positiva com `logged_on` antes do dia em que foi criado.
+ */
+export function recovery(logs: (Log & Pick<ReadingLog, 'created_at'>)[], today: string, timezone: string) {
+  const positive = live(logs).filter((l) => l.pages > 0)
+  const week = weekStart(today)
+  const used = positive.some((l) => {
+    const created = dayAt(timezone, new Date(l.created_at))
+    return l.logged_on < created && created >= week
+  })
+  const read = new Set(positive.map((l) => l.logged_on))
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, -(i + 1))).filter((d) => !read.has(d))
+  return { used, days }
 }
 
 // ===== avaliação (PRD §4.5) =====

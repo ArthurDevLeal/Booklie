@@ -4,6 +4,7 @@ import { db } from '../lib/db'
 import { diffDays } from '../lib/day'
 import { formatPoints as fmt } from '../lib/points'
 import { pagesBetween } from '../lib/reading'
+import { loadActivity, type ShopMe } from '../lib/shop'
 import { useToday } from '../lib/useToday'
 import { WineField } from './WineField'
 
@@ -26,12 +27,31 @@ function useCountdown() {
   return Math.max(0, Math.floor((DEADLINE - now) / 1000))
 }
 
-/** Cartão do desafio do Kindle no topo da lojinha dela: páginas, barra e a contagem regressiva. */
-export function KindleGoal() {
+/** As páginas dela no período: ela conta pelo aparelho (offline); o Arthur pergunta ao servidor (só com internet). */
+function usePagesRead(me: ShopMe) {
+  const shop = me.shop!
+  const mine = useLiveQuery(() => db.reading_logs.where('logged_on').between(FROM, UNTIL, true, true).toArray(), [])
+  const [hers, setHers] = useState<number>()
   const today = useToday()
-  const logs = useLiveQuery(() => db.reading_logs.where('logged_on').between(FROM, UNTIL, true, true).toArray(), [])
+  useEffect(() => {
+    if (shop.role !== 'manager') return
+    loadActivity(shop.id, diffDays(today, FROM) + 2)
+      .then((rows) => setHers(pagesBetween(rows.filter((r) => r.kind === 'pages').map((r) => ({ logged_on: r.day, pages: r.pages ?? 0, deleted_at: null })), FROM, UNTIL)))
+      .catch(() => {})
+  }, [shop.id, shop.role, today])
+  return shop.role === 'manager' ? hers : mine && pagesBetween(mine, FROM, UNTIL)
+}
+
+/** Cartão do desafio do Kindle no Hoje, acima da semana: páginas, barra e contagem regressiva. Só para os dois da lojinha. */
+export function KindleGoal({ me }: { me?: ShopMe }) {
+  return me?.shop ? <KindleCard me={me} /> : null
+}
+
+function KindleCard({ me }: { me: ShopMe }) {
+  const today = useToday()
   const left = useCountdown()
-  const read = pagesBetween(logs ?? [], FROM, UNTIL)
+  const read = usePagesRead(me) ?? 0
+  const hers = me.shop!.role === 'manager'
   const done = read >= GOAL
   const pct = Math.min(100, (read * 100) / GOAL)
   const missing = GOAL - read
@@ -50,9 +70,13 @@ export function KindleGoal() {
       <div className="relative flex flex-col gap-5 p-5">
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-[28px] leading-[1.05] font-extrabold tracking-[-0.6px]">{done ? 'O Kindle é seu!' : 'Ganhe um Kindle'}</h2>
+            <h2 className="font-display text-[28px] leading-[1.05] font-extrabold tracking-[-0.6px]">{done ? (hers ? 'Ela ganhou o Kindle!' : 'O Kindle é seu!') : hers ? `Kindle de ${me.shop!.customer_name}` : 'Ganhe um Kindle'}</h2>
             <p className="mt-2 text-[15px] leading-snug text-on-wine/85">
-              {done ? `Você leu ${fmt(GOAL)} páginas. Desafio cumprido!` : `Leia ${fmt(GOAL)} páginas até 29 de agosto de 2027 e ele é todo seu.`}
+              {done
+                ? `${hers ? 'Ela leu' : 'Você leu'} ${fmt(GOAL)} páginas. Desafio cumprido!`
+                : hers
+                  ? `Se ela ler ${fmt(GOAL)} páginas até 29 de agosto de 2027, o Kindle é dela.`
+                  : `Leia ${fmt(GOAL)} páginas até 29 de agosto de 2027 e ele é todo seu.`}
             </p>
           </div>
           <div className="w-28 shrink-0 rotate-3 rounded-[18px] bg-on-dark p-1.5 shadow-[0_12px_28px_var(--shadow-dark)]">
@@ -77,7 +101,9 @@ export function KindleGoal() {
           </div>
           <p className="mt-2 text-sm font-semibold text-on-wine/80">
             {done
-              ? 'Agora é só cobrar o Arthur 🎁'
+              ? hers
+                ? 'Hora de entregar o presente 🎁'
+                : 'Agora é só cobrar o Arthur 🎁'
               : left === 0
                 ? `O prazo acabou com ${fmt(read)} páginas.`
                 : `${Math.floor(pct)}% · faltam ${fmt(missing)} páginas, umas ${fmt(Math.ceil(missing / Math.max(daysLeft, 1)))} por dia`}

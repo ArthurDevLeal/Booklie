@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './day'
-import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays, yearCalendar, yearTotals, heatLevel, pagesBetween } from './reading'
+import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays, yearCalendar, yearTotals, heatLevel, pagesBetween, recovery } from './reading'
 
 // Casos do PRD §6. Hoje = quinta, 29/10/2026 (semana de seg 26/10 a dom 01/11).
 const HOJE = '2026-10-29'
@@ -196,5 +196,31 @@ describe('desafio do Kindle', () => {
   it('correção conta, mas o total não fica negativo', () => {
     expect(pagesBetween([log('2026-11-05', 10), log('2026-11-05', -4)], '2026-11-03', '2027-08-29')).toBe(6)
     expect(pagesBetween([log('2026-11-05', -4)], '2026-11-03', '2027-08-29')).toBe(0)
+  })
+})
+
+describe('recuperar um dia (PRD §4.3)', () => {
+  const tz = 'America/Sao_Paulo'
+  // created_at ao meio-dia de Brasília do dia dado
+  const log = (logged_on: string, created: string, pages = 10, deleted_at: string | null = null) => ({ logged_on, pages, deleted_at, created_at: `${created}T15:00:00Z` })
+  const today = '2026-11-05' // quinta; semana começa na seg 2026-11-02
+
+  it('lista os últimos 7 dias sem leitura, do mais recente ao mais antigo', () => {
+    const logs = [log('2026-11-04', '2026-11-04'), log('2026-11-01', '2026-11-01')]
+    expect(recovery(logs, today, tz)).toEqual({ used: false, days: ['2026-11-03', '2026-11-02', '2026-10-31', '2026-10-30', '2026-10-29'] })
+  })
+  it('recuperar um dia gasta a vez da semana em que recuperou', () => {
+    const logs = [log('2026-11-03', '2026-11-04')]
+    expect(recovery(logs, today, tz).used).toBe(true)
+    expect(recovery(logs, '2026-11-09', tz).used).toBe(false) // segunda seguinte: volta
+  })
+  it('recuperação da semana passada, registro do dia e apagado não gastam', () => {
+    expect(recovery([log('2026-10-30', '2026-11-01')], today, tz).used).toBe(false)
+    expect(recovery([log('2026-11-04', '2026-11-04')], today, tz).used).toBe(false)
+    expect(recovery([log('2026-11-03', '2026-11-04', 10, 'x')], today, tz).used).toBe(false)
+  })
+  it('o dia recuperado conta na streak', () => {
+    const logs = [log('2026-11-02', '2026-11-02'), log('2026-11-03', '2026-11-04'), log('2026-11-04', '2026-11-04')]
+    expect(streak(logs, today).current).toBe(3)
   })
 })
