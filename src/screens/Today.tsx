@@ -26,7 +26,6 @@ import { useToday } from '../lib/useToday'
 import { ChatSheet } from './Chat'
 import { LogReading } from './LogReading'
 import { RecoverDay } from './RecoverDay'
-import { KindleGoal } from '../components/KindleGoal'
 import { RateBook } from './RateBook'
 import { ShareSticker } from './ShareSticker'
 
@@ -55,7 +54,6 @@ export default function Today() {
             Adicionar livro
           </Button>
         </EmptyState>
-        <KindleGoal me={me} />
         <ShopEntry me={me} />
       </main>
     )
@@ -159,8 +157,6 @@ function Day({ items, logs, today, profile, nickname, me }: DayProps) {
           {/* balão: a Amelie fala com ela */}
           <p className="flex-1 rounded-[20px_20px_20px_6px] bg-surface px-3.5 py-2.5 text-[15px] leading-snug text-ink-body">{said.text}</p>
         </div>
-
-        <KindleGoal me={me} />
 
         <section aria-label="Meta e semana" className="flex flex-col gap-4 rounded-[28px] bg-surface p-4">
           <div className="flex items-start justify-between gap-3">

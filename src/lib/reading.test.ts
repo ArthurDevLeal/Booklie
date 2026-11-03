@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from './day'
-import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays, yearCalendar, yearTotals, heatLevel, pagesBetween, recovery } from './reading'
+import { amelieSituation, currentPage, dailyGoal, pagesFromInput, pagesPerDayPreview, percent, ratingAt, streak, totalLeftToday, weekDays, yearCalendar, yearTotals, heatLevel, recovery } from './reading'
 
 // Casos do PRD §6. Hoje = quinta, 29/10/2026 (semana de seg 26/10 a dom 01/11).
 const HOJE = '2026-10-29'
@@ -184,18 +184,6 @@ describe('estatísticas (SCREENS §8)', () => {
     expect(days['2026-01-05']).toMatchObject({ pages: 12, level: 2 })
     expect(days['2026-01-06'].frozen).toBe(true) // 1ª falta da semana perdoada
     expect(days['2026-01-09'].future).toBe(true)
-  })
-})
-
-describe('desafio do Kindle', () => {
-  const log = (logged_on: string, pages: number, deleted_at: string | null = null) => ({ logged_on, pages, deleted_at })
-  it('soma só os dias do período, inclusive as pontas, sem os apagados', () => {
-    const logs = [log('2026-11-02', 50), log('2026-11-03', 30), log('2027-01-10', 20), log('2027-01-11', 99, 'x'), log('2027-08-29', 5), log('2027-08-30', 70)]
-    expect(pagesBetween(logs, '2026-11-03', '2027-08-29')).toBe(55)
-  })
-  it('correção conta, mas o total não fica negativo', () => {
-    expect(pagesBetween([log('2026-11-05', 10), log('2026-11-05', -4)], '2026-11-03', '2027-08-29')).toBe(6)
-    expect(pagesBetween([log('2026-11-05', -4)], '2026-11-03', '2027-08-29')).toBe(0)
   })
 })
 

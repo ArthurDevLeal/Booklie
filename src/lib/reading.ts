@@ -184,9 +184,3 @@ export function yearCalendar(logs: Log[], today: string, year: number): Calendar
   }
   return weeks
 }
-
-// ===== desafio do Kindle (lojinha) =====
-
-/** Páginas lidas de `from` a `to` (dias inclusive). Correções contam; o total nunca fica negativo. */
-export const pagesBetween = (logs: Log[], from: string, to: string) =>
-  Math.max(sum(live(logs).filter((l) => l.logged_on >= from && l.logged_on <= to)), 0)
