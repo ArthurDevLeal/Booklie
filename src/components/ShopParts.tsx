@@ -214,7 +214,17 @@ export function ItemPhoto({ item, className = '' }: { item: Pick<ShopItem, 'phot
   const Icon = CATEGORY_ICON[item.category]
   return (
     <div className={`flex aspect-square items-center justify-center overflow-hidden rounded-[16px] bg-linear-to-br from-surface-2 to-rose/60 ${className}`}>
-      {item.photo_path ? <img src={photoUrl(item.photo_path)} alt="" decoding="async" className="size-full object-cover" /> : <Icon size={30} strokeWidth={1.75} aria-hidden className="text-rose-ink" />}
+      {item.photo_path ? (
+        <img
+          src={photoUrl(item.photo_path)}
+          alt=""
+          decoding="async"
+          // PNG/WebP vêm recortados (sem fundo): o produto flutua sobre o degradê com sombra; JPEG cobre o quadrado
+          className={/\.(png|webp)$/.test(item.photo_path) ? 'size-full object-contain p-[9%] drop-shadow-[0_10px_12px_var(--shadow-tint)]' : 'size-full object-cover'}
+        />
+      ) : (
+        <Icon size={30} strokeWidth={1.75} aria-hidden className="text-rose-ink" />
+      )}
     </div>
   )
 }
