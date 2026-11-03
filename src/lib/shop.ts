@@ -24,6 +24,8 @@ export type Shop = {
   customer_id: string
   started_on: string
   credit_limit: number
+  /** fechada para manutenção pelo Arthur (migration 0013) */
+  locked?: boolean
   created_at: string
   role: 'manager' | 'customer'
   /** negativo = dívida */
@@ -75,6 +77,7 @@ const ERRORS: Record<string, string> = {
   not_customer: 'Essa lojinha não é sua.',
   shop_not_found: 'Lojinha não encontrada.',
   invalid_input: 'Confira os valores e tente de novo.',
+  shop_locked: 'A lojinha está fechada para manutenção.',
 }
 
 export class ShopError extends Error {}
@@ -149,6 +152,7 @@ export const cancelOrder = (orderId: string) => call<void>('shop_cancel_order', 
 // ===== ações do Arthur =====
 
 export const activateShop = (customerEmail: string) => call<string>('shop_activate', { p_customer_email: customerEmail })
+export const setLocked = (shopId: string, locked: boolean) => call<void>('shop_set_locked', { p_shop: shopId, p_locked: locked })
 export const setLimit = (shopId: string, limit: number) => call<void>('shop_set_limit', { p_shop: shopId, p_limit: limit })
 export const giveBonus = (shopId: string, points: number, reason: string) => call<void>('shop_give_bonus', { p_shop: shopId, p_points: points, p_reason: reason })
 /** Recompensa de selo/desafio: o servidor dá o valor e paga uma vez só. Devolve o que ganhou agora (0 = já tinha ou sem loja). */

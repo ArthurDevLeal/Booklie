@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, Gift, Plus, ReceiptText, SlidersHorizontal } from 'lucide-react'
+import { Camera, ChevronRight, Gift, Lock, LockOpen, Plus, ReceiptText, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import { QuickAdd } from '../components/QuickAdd'
@@ -9,7 +9,7 @@ import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, SectionTit
 import { formatPoints as points } from '../lib/points'
 import { formatDay } from '../lib/day'
 import { shrink } from '../lib/photos'
-import { activateShop, CATEGORIES, closeOrder, giveBonus, saveItem, setLimit, type Category, type Shop, type ShopItem, type ShopOrder } from '../lib/shop'
+import { activateShop, CATEGORIES, closeOrder, giveBonus, saveItem, setLimit, setLocked, type Category, type Shop, type ShopItem, type ShopOrder } from '../lib/shop'
 import { usePanel } from '../lib/usePanel'
 
 /** Gestão da lojinha (só a conta do Arthur, SCREENS §10.2): o cartão dela, pedidos, vitrine, bônus e limite. */
@@ -34,6 +34,15 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
     reload()
   }
 
+  async function toggleLock() {
+    try {
+      await setLocked(shop.id, !shop.locked)
+    } catch (e) {
+      alert((e as Error).message)
+    }
+    reload()
+  }
+
   return (
     <main>
       <ShopHero
@@ -47,6 +56,7 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
           { label: 'Novo item', icon: Plus, onClick: () => panel.open('vitrine') },
           { label: 'Limite', icon: SlidersHorizontal, onClick: () => panel.open('limite') },
           { label: 'Extrato', icon: ReceiptText, onClick: () => panel.open('extrato') },
+          shop.locked ? { label: 'Liberar', icon: LockOpen, onClick: () => void toggleLock() } : { label: 'Bloquear', icon: Lock, onClick: () => void toggleLock() },
         ]}
       />
 
@@ -54,6 +64,11 @@ export function ShopAdmin({ shop, items, orders, reload, error }: { shop: Shop; 
         {error && (
           <p role="alert" className="text-sm text-amber-ink">
             {error}
+          </p>
+        )}
+        {shop.locked && (
+          <p role="status" className="rounded-[18px] bg-amber-soft px-4 py-3 text-[15px] font-semibold text-amber-ink">
+            A loja de {shop.customer_name} está bloqueada: ela vê as faixas de "fechado para manutenção" e não consegue resgatar.
           </p>
         )}
         <GoalCard balance={shop.balance} limit={shop.credit_limit} who="você" />

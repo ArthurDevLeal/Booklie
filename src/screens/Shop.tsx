@@ -6,7 +6,7 @@ import { Button } from '../components/Button'
 import { Celebration } from '../components/Celebration'
 import { Screen } from '../components/Screen'
 import { Sheet } from '../components/Sheet'
-import { GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
+import { ClosedTape, GoalCard, ItemPhoto, ListCard, OrderRow, Price, RecentMoves, RemoteError, SectionTitle, ShopDrawer, ShopHero, StatementSheet } from '../components/ShopParts'
 import { formatDay } from '../lib/day'
 import { db } from '../lib/db'
 import { pickMessage } from '../lib/messages'
@@ -164,6 +164,7 @@ function Storefront({ shop, items, orders, reload, error }: Props) {
         )}
       </Sheet>
       {cheer && <Celebration message={cheer} onDone={endCheer} />}
+      {shop.locked && <ClosedTape />}
     </main>
   )
 }

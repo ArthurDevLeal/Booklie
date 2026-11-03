@@ -1,4 +1,5 @@
 import { BookOpen, Bone, Candy, ChevronLeft, CreditCard, Eye, EyeOff, Gift, Highlighter, Nfc, ShoppingBag, type LucideIcon } from 'lucide-react'
+import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { formatDay } from '../lib/day'
 import { photoUrl } from '../lib/photos'
@@ -335,6 +336,49 @@ export function RemoteError({ message, onRetry }: { message: string; onRetry: ()
       <button type="button" onClick={onRetry} className="h-11 px-4 text-[15px] font-semibold text-accent">
         Tentar de novo
       </button>
+    </div>
+  )
+}
+
+const TAPE = 'BLOQUEADO • FECHADO PARA MANUTENÇÃO • '
+
+/** Uma faixa de "não ultrapasse" de canto a canto; o texto corre devagar (parado com movimento reduzido). */
+function Tape({ flip }: { flip?: boolean }) {
+  return (
+    <div
+      className="absolute top-1/2 left-1/2 flex h-12 w-[160vmax] items-center overflow-hidden bg-tape text-ink-dark shadow-[0_8px_24px_var(--shadow-dark)]"
+      // atan2 em CSS: o ângulo da diagonal da tela, então a faixa vai de uma ponta à outra em qualquer aparelho
+      style={{ transform: `translate(-50%, -50%) rotate(calc(${flip ? -1 : 1} * atan2(100dvh, 100vw)))` }}
+    >
+      <motion.p
+        className="flex shrink-0 font-display text-lg font-extrabold tracking-wide whitespace-pre"
+        animate={{ x: flip ? ['-50%', '0%'] : ['0%', '-50%'] }}
+        transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
+      >
+        {TAPE.repeat(24)}
+      </motion.p>
+    </div>
+  )
+}
+
+/** A lojinha dela fechada pelo Arthur: faixas amarelas em X por cima de tudo e a placa no meio. Só dá para voltar. */
+export function ClosedTape() {
+  const goBack = useBack()
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Lojinha fechada para manutenção" className="fixed inset-0 z-40 overflow-hidden bg-ink-dark/75">
+      <Tape />
+      <Tape flip />
+      <div className="absolute top-[calc(env(safe-area-inset-top)+12px)] left-5">
+        <IconButton aria-label="Voltar" onClick={goBack}>
+          <ChevronLeft size={24} aria-hidden />
+        </IconButton>
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center p-8">
+        <div className="-rotate-3 rounded-[18px] border-4 border-ink-dark bg-tape px-7 py-5 text-center text-ink-dark shadow-[0_12px_32px_var(--shadow-dark)]">
+          <p className="font-display text-[40px] leading-none font-extrabold tracking-[-1px]">BLOQUEADO</p>
+          <p className="mt-2 text-[15px] font-bold">Fechado para manutenção</p>
+        </div>
+      </div>
     </div>
   )
 }

@@ -19,6 +19,7 @@
   --on-wine:     #FFFFFF;
   --bow:         #FFA6C6;     /* rosa do laço: destaque só sobre o vinho */
   --ink-dark:    #1C1317;     /* tinta escura fixa nos dois temas: título em capa clara, adesivo Escuro, tela do timer */
+  --tape:        #FFD21F;     /* faixa de "não ultrapasse" da lojinha fechada, igual nos dois temas */
   --paper:       #F6EFE4;     /* corte das páginas do livro 3D: papel, igual nos dois temas */
   --paper-line:  #DCCFBE;
   --amber:       #F5A524;     /* foguinho e estrelas */
@@ -106,6 +107,7 @@
   --color-on-wine: var(--on-wine);
   --color-bow: var(--bow);
   --color-ink-dark: var(--ink-dark);
+  --color-tape: var(--tape);
   --color-paper: var(--paper);
   --color-paper-line: var(--paper-line);
   --color-accent: var(--rose-ink);
