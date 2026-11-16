@@ -150,7 +150,7 @@ Layout da tela "Boku no Hero" da referência 01:
 - "Que nota {livro} merece?"
 - 5 estrelas grandes: tocar na metade esquerda = meia estrela. Arrastar desliza a nota.
 - Comentário: textarea "O que você achou?" (até 2.000 caracteres, com contador a partir de 1.800).
-- **Salvar** | **Depois**. Ao salvar pela primeira vez: comemoração "Livro terminado".
+- **Salvar** | **Depois**. Ao salvar pela primeira vez: comemoração "Livro terminado"; vindo do "Terminei", o Salvar já abre o Compartilhar leitura (§7.1) com o adesivo de livro terminado.
 
 ## 7.1 Compartilhar leitura (sheet, painel `compartilhar&livro=…`)
 
@@ -158,9 +158,12 @@ Adesivo PNG **transparente**, no estilo do resumo de corrida do Strava, para col
 
 - **Entradas:** aviso "Leitura salva" depois de registrar (§3) e o botão de vidro ao lado da ação principal do detalhe (§6, itens 3: Registrar leitura, Avaliar ou Reler).
 - **Prévia** em cima, sobre um fundo trocável que nunca entra no PNG: **Transparente** (xadrez) | **Foto clara** | **Foto escura**.
-- **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados) ou **Números** (sem capa, cada número com o nome em cima).
+- **Modelo:** **Capa** (capa grande, título, % e números em linha), **Linha** (capa à esquerda, números empilhados), **Números** (sem capa, cada número com o nome em cima) ou, só com o livro terminado, **Ficha** (ficha de biblioteca: papel pautado com recorte branco, a capa presa com fita, "Terminei!", Comecei/Terminei/Páginas, "14 dias de leitura" grande, as estrelas, o comentário e o carimbo LIDO com a data).
+- **Livro** (Capa, Linha e Ficha): **Capa reta** ou **Em pé (3D)**, o mesmo livro do Book3D da Hoje (virado 32°, corte das páginas, grossura pelo número de páginas), desenhado no canvas. Padrão: em pé.
+- **Cores da Ficha:** **Papel** Creme, Rosinha ou Branco; **Cor do destaque** (número, carimbo, margem) Vinho, Tinta, Verde ou Azul. Os outros modelos usam a **Cor do texto**.
 - **Cor do texto:** Branco (sombra escura, padrão), Escuro ou Vinho (halo claro).
-- **Mostrar** (interruptores): Progresso, Páginas de hoje e Sequência ligados; Meta do dia, Nota e Livros no ano desligados. Só aparece o que existe (ex.: sem leitura hoje, não há "Páginas de hoje"). Marca BookLie no pé do adesivo, à escolha: **Nenhuma | Nome | Amelie | Os dois** (padrão: os dois, a Amelie em círculo ao lado do nome; se a imagem não carregar, cai para o nome).
+- **Prévia rápida:** a prévia é o próprio canvas; o PNG só é gerado quando ela para de mexer (350 ms), e é ele que vai no Copiar e no Salvar ou compartilhar.
+- **Mostrar** (interruptores): lendo, Progresso, Páginas de hoje e Sequência ligados; Meta do dia e Livros no ano desligados. Terminado: "Lido 100%", **Tempo de leitura** ("Li em 12 dias", de `started_on`, ou do primeiro registro, até `finished_on`) e **Nota** ligados; Hoje, Sequência e Livros no ano desligados. Só aparece o que existe (ex.: sem leitura hoje, não há "Páginas de hoje"). Marca BookLie no pé do adesivo, à escolha: **Nenhuma | Nome | Amelie | Os dois** (padrão: os dois, a Amelie em círculo ao lado do nome; se a imagem não carregar, cai para o nome).
 - **Capa:** sempre tenta a capa de verdade. As de fora (Google Books não manda CORS) passam pelo `/api/capa` (função da Vercel que só aceita os sites de capa); se mesmo assim falhar, usa a capa gerada do app (cor do livro + título).
 - **Copiar adesivo** (principal): copia o PNG; o Instagram cola como adesivo no story ("toque e segure na tela e escolha Colar"). **Salvar ou compartilhar:** abre o compartilhar do iOS com o arquivo (Salvar imagem, Instagram, WhatsApp); sem suporte, baixa o PNG.
 

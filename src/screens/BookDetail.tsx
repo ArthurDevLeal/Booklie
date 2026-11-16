@@ -197,7 +197,7 @@ export default function BookDetail() {
         onClose={panel.close}
         onFinished={(message) => panel.open('avaliar', { state: { cheer: message } })}
       />
-      <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} />}</AnimatePresence>
+      <AnimatePresence>{panel.panel === 'avaliar' && <RateBook key="rate" reading={reading} cheer={cheer} onClose={panel.close} onSaved={cheer ? () => panel.open('compartilhar') : panel.close} />}</AnimatePresence>
       <ShareSticker bookId={book.id} open={panel.panel === 'compartilhar'} onClose={panel.close} today={today} />
     </main>
   )

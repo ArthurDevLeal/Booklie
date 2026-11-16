@@ -44,6 +44,16 @@
   /* adesivo de compartilhar (sticker.ts): sombra que segura o texto sobre qualquer foto */
   --sticker-shadow-dark:  rgb(0 0 0 / 0.38);
   --sticker-shadow-light: rgb(255 255 255 / 0.55);
+  /* Ficha de biblioteca e livro 3D do adesivo: cores fixas, iguais nos dois temas (é papel impresso) */
+  --sticker-paper-blush: #FBE6EE;
+  --sticker-paper-white: #FFFFFF;
+  --sticker-green: #2E6B4F;
+  --sticker-blue: #2B4C7E;
+  --sticker-muted: #6E6167;
+  --sticker-body: #43363C;
+  --sticker-tape: rgb(255 255 255 / 0.55);
+  --sticker-crease-dark: rgb(28 19 23 / 0.25);
+  --sticker-crease-light: rgb(255 255 255 / 0.25);
   /* fundos só da prévia do adesivo: nunca entram no PNG */
   --preview-check: #E7E0E3;
   --preview-light: linear-gradient(160deg, #F6E7D8, #E9C9B9 55%, #CFA79A);

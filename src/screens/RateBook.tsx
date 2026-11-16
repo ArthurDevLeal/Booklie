@@ -11,10 +11,11 @@ import { clip } from '../lib/text'
 const WORDS: Record<number, string> = { 1: 'Não gostei', 1.5: 'Não gostei', 2: 'Meh', 2.5: 'Ok', 3: 'Bom', 3.5: 'Muito bom', 4: 'Gostei muito', 4.5: 'Amei!', 5: 'Favorito da vida' }
 const MAX = 2000
 
-type Props = { reading: Reading; cheer?: string; onClose: () => void }
+/** onSaved: depois de salvar (padrão: fechar). Vindo do "Terminei", o detalhe abre o adesivo de livro terminado. */
+type Props = { reading: Reading; cheer?: string; onClose: () => void; onSaved?: () => void }
 
 /** Avaliar (SCREENS §7): nota de 1 a 5 com meia e comentário, os dois opcionais (PRD §4.5). Montado só aberto. */
-export function RateBook({ reading, cheer: initialCheer, onClose }: Props) {
+export function RateBook({ reading, cheer: initialCheer, onClose, onSaved = onClose }: Props) {
   const [rating, setRating] = useState(reading.rating)
   const [review, setReview] = useState(reading.review ?? '')
   const [cheer, setCheer] = useState(initialCheer)
@@ -27,7 +28,7 @@ export function RateBook({ reading, cheer: initialCheer, onClose }: Props) {
       // relê a linha: quem abriu o sheet pode ter uma cópia antiga (ex.: logo depois do "Terminei")
       const current = await db.readings.get(reading.id)
       if (current) await save('readings', { ...current, rating, review: clip(review.trim(), MAX) || null })
-      onClose()
+      onSaved()
     } catch {
       setFailed(true)
     }
