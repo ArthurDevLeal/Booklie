@@ -2,7 +2,7 @@
 <a id="readme-top"></a>
 
 <!-- SHIELDS -->
-[![Feito para Sarinha][poquela-shield]][poquela-url]
+[![Feito para Sarinhah][Sarinhah-shield]][Sarinhah-url]
 [![Demo][demo-shield]][demo-url]
 [![Último commit][commit-shield]][commit-url]
 [![Tamanho do repo][size-shield]][repo-url]
@@ -511,8 +511,8 @@ App: [booklieee.vercel.app](https://booklieee.vercel.app)
 
 <!-- LINKS -->
 [repo-url]: https://github.com/ArthurDevLeal/Booklie
-[poquela-shield]: https://img.shields.io/badge/feito%20para-Poquela-9E1F52?style=for-the-badge
-[poquela-url]: https://github.com/ArthurDevLeal/Booklie
+[Sarinhah-shield]: https://img.shields.io/badge/feito%20para-Sarinhah-9E1F52?style=for-the-badge
+[Sarinhah-url]: https://github.com/ArthurDevLeal/Booklie
 [demo-shield]: https://img.shields.io/badge/demo-booklieee.vercel.app-9E1F52?style=for-the-badge&logo=vercel&logoColor=white
 [demo-url]: https://booklieee.vercel.app
 [commit-shield]: https://img.shields.io/github/last-commit/ArthurDevLeal/Booklie?style=for-the-badge
