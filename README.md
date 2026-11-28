@@ -2,7 +2,7 @@
 <a id="readme-top"></a>
 
 <!-- SHIELDS -->
-[![Feito para Poquela][poquela-shield]][poquela-url]
+[![Feito para Sarinha][poquela-shield]][poquela-url]
 [![Demo][demo-shield]][demo-url]
 [![Último commit][commit-shield]][commit-url]
 [![Tamanho do repo][size-shield]][repo-url]
