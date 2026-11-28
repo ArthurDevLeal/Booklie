@@ -497,7 +497,7 @@ App: [booklieee.vercel.app](https://booklieee.vercel.app)
 ## Agradecimentos
 
 * 🐶 **Amelie**, que dá nome, cara e voz ao app (e que ganha biscoitinhos de verdade)
-* 💗 **Poquela**, a leitora para quem tudo isso foi feito
+* 💗 **Sarinhah**, a leitora para quem tudo isso foi feito
 * [Open Library](https://openlibrary.org/) e [Google Books](https://developers.google.com/books) pelas capas e metadados
 * [Supabase](https://supabase.com/), [Vercel](https://vercel.com/) e [Dexie](https://dexie.org/) pela base que faz o offline-first funcionar
 * [Motion](https://motion.dev/), [Paper Shaders](https://paper.design/), [NumberFlow](https://number-flow.barvian.me/), [Lucide](https://lucide.dev/), [Swiper](https://swiperjs.com/) e [Tesseract.js](https://tesseract.projectnaptha.com/)
